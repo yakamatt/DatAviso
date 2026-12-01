@@ -1,0 +1,55 @@
+/* Nettoyage des fichiers du CCTP avant import Aviso (#139). */
+/* Jetons communs : jetons.css, chargé avant cette feuille. */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5; }
+::selection { background: var(--accent-wash); color: var(--ink); }
+.page { max-width: 960px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+.entete { display: flex; flex-direction: column; gap: 6px; }
+h1 { margin: 0; display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 18px; line-height: 1.3; }
+h1 img { width: 24px; height: 24px; border-radius: 4px; flex-shrink: 0; }
+h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 15.5px; }
+.numero {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
+  background: var(--accent-wash); color: var(--accent-hover); font-size: 12px;
+}
+.hint { margin: 0; color: var(--ink-muted); font-size: 12.5px; line-height: 1.55; }
+.carte { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 16px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.carte[hidden], [hidden] { display: none !important; }
+
+.ligne-action { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 8px 14px;
+  border: none; border-radius: 8px; font: 600 13px var(--font-sans); cursor: pointer;
+}
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn-principal { background: var(--accent); color: var(--accent-ink); }
+.btn-principal:hover:not(:disabled) { background: var(--accent-hover); }
+progress { flex: 1; min-width: 160px; height: 8px; accent-color: var(--accent); }
+
+.options { display: flex; flex-direction: column; gap: 6px; }
+.options label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.options input { margin: 3px 0 0; width: 14px; height: 14px; flex-shrink: 0; accent-color: var(--accent); }
+
+.tableau-defile { max-height: 55vh; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.apercu { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.apercu th {
+  position: sticky; top: 0; background: var(--surface); text-align: left; padding: 7px 10px;
+  color: var(--ink-muted); font-weight: 600; font-size: 12px; border-bottom: 1px solid var(--border);
+}
+.apercu td { padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; width: 50%; }
+.apercu tr:last-child td { border-bottom: none; }
+.apercu .origine { color: var(--ink-muted); }
+.apercu .dest.modifie { font-weight: 600; }
+.apercu .detail { display: block; font-weight: 400; color: var(--info); font-size: 11.5px; }
+
+.resultat { padding: 10px 12px; border-radius: 8px; background: var(--vert-wash); color: var(--ink); }
+.resultat p { margin: 0; }
+.resultat p + p { margin-top: 4px; }
+.resultat.alerte, .alerte { background: none; border: 1px solid var(--danger-border); color: var(--danger-ink); padding: 10px 12px; border-radius: 8px; margin: 0; }
+
+@media (max-width: 640px) {
+  .apercu thead { display: none; }
+  .apercu tr { display: block; border-bottom: 1px solid var(--border); }
+  .apercu td { display: block; width: auto; border: none; }
+  .apercu td.origine { padding-bottom: 0; }
+}

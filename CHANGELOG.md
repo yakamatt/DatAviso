@@ -1,5 +1,14 @@
 # Changelog — DatAviso
 
+## v2.36.0 — 2026-12-01
+- **Nettoyage des fichiers du CCTP avant import Aviso** (#139). Nouveau bouton dans le popup (section « Fichiers du CCTP ») et, sur les pages de documents d'Aviso (adresses en `/revision_documents/` et `/documents_provisoires`), un bouton flottant en bas à droite. Les deux ouvrent la même page de l'extension :
+  1. **Dossier source** : choisi dans une fenêtre de Chrome, ouvert **en lecture seule**, sous-dossiers compris. Les fichiers système (`.DS_Store`, `Thumbs.db`, `desktop.ini`, verrous `~$` d'Office) sont ignorés
+  2. **Modifications proposées**, chacune décochable, avec l'aperçu de chaque nom avant/après : retrait de la mention « reçu le AAAA-MM-JJ » (aussi `recu_le_…`, entre parenthèses, ou date JJ-MM-AAAA), **noms limités à 50 caractères extension comprise** (l'extension est gardée, le nom est coupé), **regroupement de tous les sous-dossiers** dans un seul dossier. Deux fichiers qui prendraient le même nom deviennent « nom.pdf » et « nom (2).pdf », sans distinction de casse comme Windows et macOS
+  3. **Dossier de travail** : un dossier neuf « DatAviso nettoyage AAAA-MM-JJ HHhMM » est créé dans le dossier choisi, puis les fichiers y sont **copiés**. Un dossier choisi à l'intérieur du dossier source est refusé. Le résumé donne le dossier créé, le nombre de fichiers copiés et de noms modifiés, et les erreurs éventuelles
+- **Aucun fichier source n'est modifié**, rien ne quitte l'ordinateur, et aucune permission n'est ajoutée : le choix de dossier (API File System Access) est accordé par l'utilisateur à chaque fois, dans la fenêtre de Chrome. Le navigateur ne donne jamais le chemin complet d'un dossier : le résumé nomme le dossier choisi et le dossier créé
+- Sept compteurs (invariant 9, nature de l'usage seulement) : ouverture depuis le popup ou depuis Aviso, dossier source choisi, dossier de travail créé, et les trois options utilisées lors d'une copie. Colonne « Nettoyage CCTP » en tête de synthèse. **Recopier `Code.gs` dans l'éditeur Apps Script et enregistrer** (libellés seulement : pas de redéploiement, l'API ne change pas)
+- Tutoriel (partie 2), README et politique de confidentialité mis à jour
+
 ## v2.35.6 — 2026-12-01
 - **Refonte de la page Paramètres**, dans la suite de celle du popup :
   - **L'état du Clausier Commun en tête** : nombre de snippets, date de la dernière actualisation et fréquence automatique, au-dessus de « Consulter le Clausier Commun » et « Actualiser maintenant ». La date était reléguée au pied de page. Le long paragraphe de présentation devient deux lignes et un lien vers le **Tutoriel**

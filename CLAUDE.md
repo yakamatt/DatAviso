@@ -27,8 +27,9 @@ jamais avoir « testé », dis ce que tu as vérifié et comment.
 | `jetons.css` | Jetons communs (couleurs, polices, ombre, mode sombre) des quatre pages de l'extension, chargés avant la feuille de chaque page. Système visuel décrit dans `DESIGN.md` |
 | `options.js/html/css` | Page Paramètres : état du Clausier Commun, Clausier Personnel, DatAviso AI, zone de test, réglages « Dans Aviso » (avis, liens réglementaires, liens d'affaire), paramètres avancés repliés (dont l'activation du mode administrateur) |
 | `statistiques.js/html/css` | Page de statistiques du mode administrateur, graphiques SVG écrits à la main |
-| `popup.js/html/css` | Popup de l'icône : ligne d'état (snippets, synchro), lien du tutoriel, liens vers les deux clausiers, import DatAviso AI, formulaire de retour, partage |
+| `popup.js/html/css` | Popup de l'icône : ligne d'état (snippets, synchro), lien du tutoriel, liens vers les deux clausiers, import DatAviso AI, nettoyage des fichiers du CCTP, formulaire de retour, partage |
 | `tutoriel.js/html/css` | Tutoriel visuel sur une seule page (clausiers, puis ergonomie Aviso, #120) : maquettes HTML avec les vraies icônes, pas de captures d'écran |
+| `nettoyage.js/html/css` | Nettoyage des fichiers du CCTP avant import Aviso (#139) : dossier source en lecture seule, copie renommée dans un dossier neuf (File System Access, aucune permission) |
 | `partage.js` | Lien d'installation du Store à copier ou envoyer, utilisé par le popup |
 | `google-apps-script/Code.gs` | Mini-API côté Sheets. **Copie de référence** : le code qui tourne vit dans l'éditeur Apps Script, ce fichier ne se déploie pas tout seul |
 
@@ -178,6 +179,7 @@ Les icônes s'insèrent dans la cellule « Dispositions réalisées », dans l'o
   `MutationObserver`, qui ne suit que `childList`) et les lignes sans « Descendre l'avis » (#115).
   L'élargissement suit le masquage du menu (`masquerMenuAvis` / `demasquerMenuAvis`), marqué par
   `data-dataviso-avis-elargi`, seul critère pour rendre ces styles à Aviso.
+- **Bouton de nettoyage du CCTP** (`scanBoutonNettoyage`, #139) : flottant en bas à droite, Shadow DOM fermé, cadre principal seulement, sur les chemins de `PAGES_NETTOYAGE`. Il n'ouvre que `nettoyage.html` (message `OUVRIR_NETTOYAGE`) : le choix de dossier reste à l'extension, jamais accordé au site. La page ne modifie **jamais** la source (sélecteur en mode `read`) et refuse un dossier de travail situé dans la source (`resolve`).
 - L'intégration est toujours active sur Aviso (le réglage « Intégration Aviso » a été retiré en
   v2.18.0) et sans effet ailleurs (`isAvisoSite`).
 
@@ -261,7 +263,7 @@ et **Version cible**, qui groupe ce qui part dans un même envoi.
     changé, rappeler le redéploiement « Nouvelle version » (section Apps Script).
   - **« push store »** : d'abord « push gh » si le travail n'est pas sur `main`, puis, depuis
     `main`, le zip du paquet seul (`zip -r … manifest.json *.js *.html *.css icons -x '*.DS_Store'`,
-    soit 32 entrées depuis la v2.35.2, dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
+    soit 35 entrées depuis la v2.36.0, dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
     `snippet-expander-vX.Y.Z.zip`. Puis, par **Claude in Chrome** dans le Chrome de l'utilisateur
     (déjà connecté au Developer Dashboard) : fiche de l'extension > Package > envoi du zip,
     contrôle que la version affichée est la nouvelle, **Submit for review**. Avant : vérifier que

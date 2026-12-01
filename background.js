@@ -273,6 +273,8 @@ const STATS_CLES = [
   'lien_sgo', 'lien_sharepoint', 'lien_explorateur',
   'import_dataviso', 'clausier_import', 'clausier_export',
   'popup', 'parametres', 'tutoriel',
+  'nettoyage_popup', 'nettoyage_aviso', 'nettoyage_source', 'nettoyage_copie',
+  'nettoyage_opt_recu', 'nettoyage_opt_longueur', 'nettoyage_opt_regrouper',
   'admin_activation', 'admin_desactivation', 'admin_installations_vues', 'admin_revue_tableau', 'admin_statistiques',
   'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_champ_plus', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
 ];
@@ -598,6 +600,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   if (msg.type === 'STAT') {
     compterUsage(msg.cle);
+    sendResponse({ ok: true });
+    return false;
+  }
+  // Bouton « Nettoyage des fichiers du CCTP » posé sur les pages de documents d'Aviso (#139) : un
+  // script de contenu n'a pas chrome.tabs. L'onglet s'ouvre à côté de celui d'Aviso.
+  if (msg.type === 'OUVRIR_NETTOYAGE') {
+    if (sender.id !== chrome.runtime.id) return false;
+    const onglet = { url: chrome.runtime.getURL('nettoyage.html') };
+    if (sender.tab) { onglet.index = sender.tab.index + 1; onglet.openerTabId = sender.tab.id; }
+    chrome.tabs.create(onglet);
     sendResponse({ ok: true });
     return false;
   }
