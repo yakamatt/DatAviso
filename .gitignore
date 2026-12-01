@@ -1,3 +1,8 @@
 .DS_Store
 *.log
 dist/
+
+# Impeccable : réglages propres au poste
+.claude/settings.local.json
+.impeccable/config.local.json
+.impeccable/hook.cache.json
