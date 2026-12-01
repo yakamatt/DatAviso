@@ -10,13 +10,13 @@ let IMPORTED_ARTICLES = [];
 let MAX_TRIGGER_LEN = 1;
 let EXPANSION_DELAY_MS = 1000;
 // Liens SGO / SharePoint / Explorateur posés sur les affaires dans Aviso, un réglage par lien
-// (Paramètres avancés). Actifs par défaut : un réglage absent vaut "activé".
+// (Paramètres, carte « Dans Aviso »). Actifs par défaut : un réglage absent vaut "activé".
 let LIENS_AFFAIRE = { sgo: true, sharepoint: true, explorateur: true };
-// Menus d'avis et de conformité d'Aviso (Paramètres avancés > Boutons d'avis) : remplacés par des
+// Menus d'avis et de conformité d'Aviso (Paramètres, « Dans Aviso » > Avis et conformité) : remplacés par des
 // boutons, le menu étant alors masqué (par défaut), ou laissés d'origine, sans bouton. Deux choix
 // exclusifs : un menu n'est jamais masqué sans boutons pour le remplacer.
 let BOUTONS_AVIS = true;
-// Sources réglementaires (Paramètres avancés) : pour chaque trame, sitesecurite.com et Légifrance
+// Sources réglementaires (Paramètres, « Dans Aviso ») : pour chaque trame, sitesecurite.com et Légifrance
 // se règlent séparément, tous actifs par défaut (HAND : Légifrance seul). Clés source<Trame><Source> (sourceErpLegifrance…),
 // lues par sourcesReglementaires() — même lecture dans options.js.
 // HAND n'a que Légifrance (l'arrêté du 20 avril 2017 n'est pas sur sitesecurite), de même que
@@ -1435,7 +1435,7 @@ function scanSelecteursAvis() {
 
 // ---------- Liens d'affaire : SGO, SharePoint, Explorateur Windows ----------
 // À partir du numéro d'affaire (8 chiffres en général, parfois 7 : utilisé tel quel), trois
-// liens discrets, monochromes, chacun désactivable dans Paramètres avancés :
+// liens discrets, monochromes, chacun désactivable dans les Paramètres (« Dans Aviso ») :
 // - sur la liste Plans Affaires, à côté de la loupe "Consulter" de chaque ligne ;
 // - dans la barre bleue d'une affaire ouverte, à gauche du sélecteur de métier "BTS".
 // De simples liens dans la page : aucune permission supplémentaire n'est nécessaire.

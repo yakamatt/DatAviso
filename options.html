@@ -2,92 +2,98 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8" />
-<title>DatAviso — Options</title>
+<title>DatAviso — Paramètres</title>
 <link rel="stylesheet" href="jetons.css" />
 <link rel="stylesheet" href="options.css" />
 </head>
 <body>
+  <!-- En-tête hors carte, sur le papier (DESIGN.md, Layout) : le nom de la page, puis l'état du
+       Clausier Commun et ses deux actions. La présentation de l'extension est dans le tutoriel. -->
   <header class="entete">
-    <h1><img src="icons/icon32.png" alt="" /> DatAviso</h1>
-    <p class="subtitle">Tapez un déclencheur court (<code>/GN4</code>) dans n'importe quel champ du navigateur : il se remplace par le texte complet. Les textes viennent de deux sources, le <strong>Clausier Commun</strong>, partagé par l'équipe dans un tableau Google Sheets, et votre <strong>Clausier Personnel</strong>, propre à ce navigateur, qui l'emporte à déclencheur égal. Sur Aviso, des icônes insèrent ces textes et les données <strong>DatAviso AI</strong> dans « Dispositions réalisées », et ouvrent l'article réglementaire sur sitesecurite.com.</p>
-    <div class="button-row">
-      <a class="btn-commun" id="open-sheet-link" href="#" target="_blank" rel="noopener noreferrer">📄 Consulter le Clausier Commun</a>
-      <button id="refresh-btn">🔄 Forcer l'actualisation du Clausier Commun</button>
+    <div class="titre-ligne">
+      <h1><img src="icons/icon32.png" alt="" /> DatAviso <span class="h1-page">Paramètres</span></h1>
+      <a class="tuto-link" href="tutoriel.html" target="_blank" rel="noopener">Tutoriel</a>
     </div>
-    <p class="hint">Le Clausier Commun se met déjà à jour automatiquement (fréquence réglable dans Paramètres avancés) : ce bouton force une actualisation immédiate.</p>
-    <p class="hint" id="refresh-status" role="status"></p>
+    <p class="subtitle">Tapez un déclencheur court (<code>/GN4</code>) dans n'importe quel champ du navigateur : il se remplace par son texte. À déclencheur égal, votre Clausier Personnel l'emporte sur le Clausier Commun.</p>
+
+    <div class="commun">
+      <p class="etat" id="etat-commun" role="status"></p>
+      <div class="button-row">
+        <a class="btn btn-tableau" id="open-sheet-link" href="https://docs.google.com/spreadsheets/d/1H2rBzMQzZk74Bk2Z_Mo8lXAdYea7Mi7WfzVruBahd_I/edit" target="_blank" rel="noopener noreferrer">
+          <span class="tuile"><img src="icons/icon16.png" alt="" /></span>Consulter le Clausier Commun</a>
+        <button type="button" class="btn btn-secondaire" id="refresh-btn">Actualiser maintenant</button>
+      </div>
+      <p class="hint statut" id="refresh-status" role="status"></p>
+    </div>
     <div id="sync-warning" class="sync-warning" role="alert" hidden></div>
     <div id="pin-banner" class="pin-banner" hidden>
-      <span>📌 Pensez à épingler DatAviso dans la barre d'outils : cliquez sur le puzzle 🧩 en haut du navigateur, puis sur l'épingle 📌 à côté de DatAviso.</span>
-      <button id="pin-banner-dismiss" class="pin-btn">J'ai compris</button>
+      <span>Pensez à épingler DatAviso dans la barre d'outils : cliquez sur le puzzle 🧩 en haut du navigateur, puis sur l'épingle 📌 à côté de DatAviso.</span>
+      <button type="button" id="pin-banner-dismiss" class="btn btn-tableau">J'ai compris</button>
     </div>
   </header>
 
   <main>
-    <section class="card">
-      <h2>🧪 Zone de test</h2>
-      <p class="hint">Vous débutez ? Tapez ici un déclencheur de votre Clausier Personnel ou du Clausier Commun (par exemple <code>/GN4</code>) : après une courte pause, il se remplace automatiquement par son contenu — exactement comme dans n'importe quel champ de texte du navigateur (Gmail, un formulaire...). Pratique pour vérifier que tout fonctionne, sans quitter cette page.</p>
-      <textarea id="test-area" aria-label="Zone de test : tapez un déclencheur" placeholder="Tapez un déclencheur ici pour le tester..." rows="4"></textarea>
-    </section>
+    <!-- ---------- Clausier Personnel (jaune, comme ses icônes dans Aviso) ---------- -->
+    <section class="card source-perso" id="clausier" aria-labelledby="titre-perso">
+      <div class="carte-tete">
+        <h2 id="titre-perso"><span class="tuile tuile-perso"><img src="icons/local16.svg" alt="" /></span>Clausier Personnel <span class="compte" id="local-count">0</span></h2>
+        <input type="search" id="local-search" placeholder="Rechercher…" aria-label="Rechercher dans le Clausier Personnel" />
+      </div>
+      <p class="hint">Vos propres snippets. Sur Aviso, ils s'insèrent avec l'icône jaune, et le crayon jaune à côté les modifie sans quitter la page.</p>
 
-    <section class="card" id="clausier">
-      <div class="row-between">
-        <h2>📒 Clausier Personnel (<span id="local-count">0</span>)</h2>
-        <div class="filters">
-          <input type="search" id="local-search" placeholder="Rechercher..." aria-label="Rechercher dans le Clausier Personnel" />
+      <div class="sauvegarde">
+        <p class="sauvegarde-texte"><strong>Ils ne vivent que dans ce navigateur</strong> : désinstaller l'extension les efface. Exportez-les régulièrement, c'est la seule façon de les retrouver.</p>
+        <div class="button-row">
+          <button type="button" class="btn btn-neutre" id="local-export-xlsx">Exporter en .xlsx</button>
+          <button type="button" class="btn btn-neutre" id="local-export-csv">Exporter en .csv</button>
+          <button type="button" class="btn btn-neutre" data-fichier="local-import-file">Importer un fichier…</button>
+          <input type="file" id="local-import-file" accept=".xlsx,.csv,.xls,text/csv" hidden />
         </div>
+        <p class="hint">Import en .xlsx ou .csv, une ligne par snippet, colonnes <code>declencheur</code> et <code>contenu</code> (<button type="button" class="link-btn inline-link" id="local-template-xlsx">modèle .xlsx</button>, <button type="button" class="link-btn inline-link" id="local-template-csv">modèle .csv</button>). Le <code>/</code> initial est ajouté s'il manque ; si un déclencheur existe déjà, l'import vous demande quoi faire.</p>
       </div>
-      <p class="hint">Vos propres snippets. Au clavier, un snippet personnel l'emporte sur celui du Clausier Commun de même déclencheur ; sur Aviso, il s'insère avec l'icône jaune, et le crayon jaune à côté permet de le modifier sans quitter la page.</p>
-      <p class="hint local-warning">⚠️ Ils sont enregistrés <strong>dans ce navigateur</strong> : désinstaller l'extension les efface. Pour garder votre copie, <strong>exportez-les régulièrement</strong> — c'est la seule façon de les retrouver.</p>
-      <p class="hint">🛟 Une copie <strong>anonyme</strong> de vos snippets est aussi envoyée au tableau du Clausier Commun, à chaque actualisation, pour l'enrichir des formulations utiles à tous. Elle ne permet pas de les restaurer. Désactivable dans Paramètres avancés.</p>
-      <div class="button-row">
-        <button type="button" data-fichier="local-import-file">📥 Importer un fichier (.xlsx, .csv)</button>
-        <input type="file" id="local-import-file" accept=".xlsx,.csv,.xls,text/csv" hidden />
-        <button type="button" class="secondary" id="local-export-xlsx">📤 Exporter en .xlsx</button>
-        <button type="button" class="secondary" id="local-export-csv">📤 Exporter en .csv</button>
-      </div>
-      <p class="hint">Pour préparer un import : <button type="button" class="link-btn inline-link" id="local-template-xlsx">modèle vierge .xlsx</button> ou <button type="button" class="link-btn inline-link" id="local-template-csv">modèle vierge .csv</button>, une ligne par snippet, colonnes <code>declencheur</code> et <code>contenu</code>. Le <code>/</code> initial est ajouté s'il manque. Si un déclencheur existe déjà, l'import vous demande quoi faire.</p>
-      <p class="hint" id="local-status" role="status"></p>
+      <p class="hint statut" id="local-status" role="status"></p>
 
       <div class="local-add">
-        <h3>➕ Ajouter un snippet</h3>
-        <label for="local-new-trigger">Déclencheur</label>
-        <input type="text" id="local-new-trigger" placeholder="/GN4" />
-        <label for="local-new-content">Contenu</label>
-        <textarea id="local-new-content" rows="5"></textarea>
+        <h3>Ajouter un snippet</h3>
+        <div class="local-add-grille">
+          <label for="local-new-trigger">Déclencheur</label>
+          <input type="text" id="local-new-trigger" placeholder="/GN4" spellcheck="false" />
+          <label for="local-new-content">Contenu</label>
+          <textarea id="local-new-content" rows="4"></textarea>
+        </div>
         <div class="button-row">
-          <button type="button" id="local-add-btn">Ajouter au Clausier Personnel</button>
+          <button type="button" class="btn btn-perso" id="local-add-btn">Ajouter au Clausier Personnel</button>
         </div>
       </div>
 
       <details id="local-details" class="table-details" open>
-        <summary>Afficher les snippets (<span id="local-count-list">0</span>)</summary>
+        <summary>Mes snippets (<span id="local-count-list">0</span>)</summary>
         <table id="local-table">
           <thead>
             <tr><th>Déclencheur</th><th>Contenu</th></tr>
           </thead>
           <tbody id="local-body"></tbody>
         </table>
-        <div class="button-row">
-          <button type="button" class="danger" id="local-clear">🗑️ Supprimer tout le Clausier Personnel</button>
+        <div class="button-row fin">
+          <button type="button" class="btn btn-danger" id="local-clear">Supprimer tout le Clausier Personnel</button>
         </div>
       </details>
+      <p class="hint discret">Une copie anonyme de vos snippets part aussi vers le tableau du Clausier Commun, pour l'enrichir des formulations utiles à tous. Elle ne permet pas de les restaurer. Désactivable dans Paramètres avancés.</p>
     </section>
 
-    <section class="card">
-      <div class="row-between">
-        <h2>📥 DatAviso AI (<span id="imported-count">0</span>)</h2>
-        <div class="filters">
-          <input type="search" id="imported-search" placeholder="Rechercher..." aria-label="Rechercher dans les données DatAviso AI" />
-        </div>
+    <!-- ---------- DatAviso AI (vert, comme son icône dans Aviso) ---------- -->
+    <section class="card source-dossier" aria-labelledby="titre-dossier">
+      <div class="carte-tete">
+        <h2 id="titre-dossier"><span class="tuile tuile-dossier"><img src="icons/imported16.svg" alt="" /></span>DatAviso AI <span class="compte" id="imported-count">0</span></h2>
+        <input type="search" id="imported-search" placeholder="Rechercher…" aria-label="Rechercher dans les données DatAviso AI" />
       </div>
-      <p class="hint" id="imported-meta">Importez vos données DatAviso AI (fichier .txt), ici ou depuis le popup de l'icône. Sur Aviso, une icône verte apparaît sur les lignes dont le Référentiel figure ci-dessous et ajoute ces champs dans "Dispositions réalisées" — sans le titre de l'article.</p>
+      <p class="hint" id="imported-meta">Importez vos données DatAviso AI (fichier .txt), ici ou depuis le popup de l'icône. Sur Aviso, une icône verte apparaît sur les lignes dont le Référentiel figure ci-dessous et ajoute ces champs dans « Dispositions réalisées », sans le titre de l'article.</p>
       <div class="button-row">
-        <button type="button" data-fichier="imported-file">📄 Importer un fichier .txt</button>
+        <button type="button" class="btn btn-dossier" data-fichier="imported-file">Importer un fichier .txt</button>
         <input type="file" id="imported-file" accept=".txt,text/plain" hidden />
-        <button type="button" class="danger" id="imported-clear">🗑️ Effacer les données DatAviso AI</button>
+        <button type="button" class="btn btn-danger" id="imported-clear">Effacer les données DatAviso AI</button>
       </div>
-      <p class="hint" id="imported-status" role="status"></p>
+      <p class="hint statut" id="imported-status" role="status"></p>
       <details id="imported-details" class="table-details">
         <summary>Afficher les articles</summary>
         <table id="imported-table">
@@ -113,180 +119,157 @@
       </div>
       <p class="hint" id="conflit-reste"></p>
       <form method="dialog" class="button-row">
-        <button value="remplacer">Remplacer</button>
-        <button value="ignorer" class="secondary">Ignorer</button>
-        <button value="remplacer-tout">Remplacer tout</button>
-        <button value="ignorer-tout" class="secondary">Ignorer tout</button>
+        <button value="remplacer" class="btn btn-primaire">Remplacer</button>
+        <button value="ignorer" class="btn btn-secondaire">Ignorer</button>
+        <button value="remplacer-tout" class="btn btn-primaire">Remplacer tout</button>
+        <button value="ignorer-tout" class="btn btn-secondaire">Ignorer tout</button>
         <button value="annuler" class="link-btn">Annuler l'import</button>
       </form>
     </dialog>
 
-    <section class="card">
-      <button type="button" id="toggle-advanced" class="link-btn" aria-expanded="false" aria-controls="advanced-panel">⚙️ Paramètres avancés ▾</button>
+    <!-- ---------- Zone de test ---------- -->
+    <section class="card" aria-labelledby="titre-test">
+      <h2 id="titre-test">Zone de test</h2>
+      <p class="hint">Tapez un déclencheur de l'un ou l'autre clausier : après une courte pause, il se remplace par son contenu, comme dans n'importe quel champ du navigateur.</p>
+      <textarea id="test-area" aria-label="Zone de test : tapez un déclencheur" placeholder="Tapez un déclencheur ici pour le tester…" rows="3" spellcheck="false"></textarea>
+    </section>
+
+    <!-- ---------- Réglages de l'intégration Aviso ----------
+         Visibles sans dépliage : ce sont les choix qu'un contrôleur fait le plus souvent, et ils
+         s'appliquent aussitôt aux onglets Aviso ouverts (content.js écoute syncSettings). -->
+    <section class="card" id="reglages-aviso" aria-labelledby="titre-aviso">
+      <h2 id="titre-aviso">Dans Aviso</h2>
+
+      <div class="reglage">
+        <h3>Avis et conformité</h3>
+        <p class="hint">Les menus déroulants d'avis (Favorable, Observations…) et de conformité (Conforme, Non conforme…) peuvent devenir une rangée de boutons colorés, qui choisit d'un clic.</p>
+        <div class="choix">
+          <label class="case"><input type="radio" name="mode-avis" id="mode-avis-boutons" value="boutons" checked /><span>Boutons colorés <small class="hint">le menu reste en place, masqué : l'avis est enregistré comme avant</small></span></label>
+          <label class="case"><input type="radio" name="mode-avis" id="mode-avis-menu" value="menu" /><span>Menu déroulant d'origine <small class="hint">aucun bouton</small></span></label>
+        </div>
+      </div>
+
+      <div class="reglage">
+        <h3>Liens réglementaires</h3>
+        <p class="hint">À côté des icônes d'insertion, une icône ouvre l'article de la ligne dans un nouvel onglet. Choisissez les sources de chaque trame.</p>
+        <table class="grille-sources">
+          <thead>
+            <tr>
+              <th scope="col">Trame</th>
+              <th scope="col" class="col-source"><img src="icons/sitesecurite32.png" alt="" />sitesecurite</th>
+              <th scope="col" class="col-source"><img src="icons/legifrance32.png" alt="" />Légifrance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Sécurité incendie ERP <small>règlement du 25 juin 1980</small></th>
+              <td><input type="checkbox" id="sourceErpSitesecurite" aria-label="Sécurité incendie ERP sur sitesecurite" checked /></td>
+              <td><input type="checkbox" id="sourceErpLegifrance" aria-label="Sécurité incendie ERP sur Légifrance" checked /></td>
+            </tr>
+            <tr>
+              <th scope="row">Sécurité incendie Habitation <small>arrêté du 31 janvier 1986</small></th>
+              <td><input type="checkbox" id="sourceHabSitesecurite" aria-label="Sécurité incendie Habitation sur sitesecurite" checked /></td>
+              <td><input type="checkbox" id="sourceHabLegifrance" aria-label="Sécurité incendie Habitation sur Légifrance" checked /></td>
+            </tr>
+            <tr>
+              <th scope="row">Incendie BUP, code du travail <small>articles R. 4216 et R. 4227</small></th>
+              <td><input type="checkbox" id="sourceBupIncendieSitesecurite" aria-label="Incendie BUP sur sitesecurite" checked /></td>
+              <td><input type="checkbox" id="sourceBupIncendieLegifrance" aria-label="Incendie BUP sur Légifrance" checked /></td>
+            </tr>
+            <tr>
+              <th scope="row">Accessibilité BUP, code du travail <small>articles R. 4214-26 à 28</small></th>
+              <td><input type="checkbox" id="sourceBupAccesSitesecurite" aria-label="Accessibilité BUP sur sitesecurite" checked /></td>
+              <td><input type="checkbox" id="sourceBupAccesLegifrance" aria-label="Accessibilité BUP sur Légifrance" checked /></td>
+            </tr>
+            <tr>
+              <th scope="row">HAND, ERP neufs <small>arrêté du 20 avril 2017</small></th>
+              <td class="absent"><span aria-hidden="true">–</span><span class="sr">non publié sur sitesecurite</span></td>
+              <td><input type="checkbox" id="sourceHandLegifrance" aria-label="HAND, ERP neufs, sur Légifrance" checked /></td>
+            </tr>
+            <tr>
+              <th scope="row">HAND, habitation neuve <small>arrêtés du 24 décembre 2015 et du 14 mars 2014</small></th>
+              <td class="absent"><span aria-hidden="true">–</span><span class="sr">non publié sur sitesecurite</span></td>
+              <td><input type="checkbox" id="sourceHandHabLegifrance" aria-label="HAND, habitation neuve, sur Légifrance" checked /></td>
+            </tr>
+            <tr>
+              <th scope="row">HAND, lieux de travail <small>arrêté du 27 juin 1994</small></th>
+              <td class="absent"><span aria-hidden="true">–</span><span class="sr">non publié sur sitesecurite</span></td>
+              <td><input type="checkbox" id="sourceHandTravailLegifrance" aria-label="HAND, lieux de travail, sur Légifrance" checked /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="reglage">
+        <h3>Liens vers l'affaire</h3>
+        <p class="hint">Sur la liste Plans Affaires, à côté de la loupe, et dans la barre bleue d'une affaire ouverte, à gauche de « BTS » : de petits liens ouvrent l'affaire à partir de son numéro.</p>
+        <div class="choix">
+          <label class="case"><input type="checkbox" id="lien-sgo" checked /><span>Fiche de l'affaire dans SGO</span></label>
+          <label class="case"><input type="checkbox" id="lien-sharepoint" checked /><span>Recherche du numéro dans SharePoint</span></label>
+          <label class="case"><input type="checkbox" id="lien-explorateur" checked /><span>Recherche du numéro dans l'Explorateur Windows <small class="hint">dans <code>C:\Users</code>, qui contient votre dossier « Bureau Veritas ». Chrome demande d'abord « Ouvrir Explorateur Windows ? », ce que l'on peut autoriser une fois pour toutes ; la recherche prend quelques secondes</small></span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- Paramètres avancés (repliés) ---------- -->
+    <section class="card avance">
+      <button type="button" id="toggle-advanced" class="depliant" aria-expanded="false" aria-controls="advanced-panel">
+        <span>Paramètres avancés</span>
+        <svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <div id="advanced-panel" hidden>
 
-        <div class="advanced-block">
+        <div class="reglage">
+          <h3>Saisie et actualisation</h3>
+          <div class="champ-ligne">
+            <label for="expansion-delay">Temporisation avant expansion <small class="hint">pause après la frappe du déclencheur, pour ne pas remplacer pendant que vous tapez encore</small></label>
+            <span class="inline-input"><input type="number" id="expansion-delay" min="0" max="5000" step="100" value="500" /><span>ms</span></span>
+          </div>
+          <div class="champ-ligne">
+            <label for="autosync-minutes">Actualisation automatique du Clausier Commun <small class="hint">intervalle entre deux lectures du tableau</small></label>
+            <span class="inline-input"><input type="number" id="autosync-minutes" min="0" max="1440" step="5" value="60" /><span>min</span></span>
+          </div>
+        </div>
+
+        <div class="reglage">
+          <h3>Participation anonyme</h3>
+          <div class="choix">
+            <label class="case"><input type="checkbox" id="sauvegarde-clausier" checked /><span>Partager une copie anonyme de mon Clausier Personnel <small class="hint">pour enrichir le Clausier Commun</small></span></label>
+            <label class="case"><input type="checkbox" id="statistiques-utilisation" checked /><span>Partager des statistiques d'utilisation anonymes <small class="hint">le nombre d'utilisations de chaque fonction par jour, jamais le texte tapé ou inséré, ni les pages visitées, ni les données d'Aviso</small></span></label>
+          </div>
+        </div>
+
+        <div class="reglage">
           <h3>Tableau de référence</h3>
-          <p class="hint">Pour pointer l'extension vers un autre tableau Google Sheets. Les deux adresses vont ensemble : l'application Web est l'URL du script Apps Script déployé sur ce tableau (<code>.../exec</code>), c'est elle qui sert réellement les données. Voir le README, section 3, pour le déploiement.</p>
-          <label for="sheet-url">Adresse du tableau Google Sheets</label>
-          <input type="text" id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/.../edit" />
-          <label for="webapp-url">Adresse de l'application Web (Apps Script)</label>
-          <input type="text" id="webapp-url" placeholder="https://script.google.com/macros/s/.../exec" />
-          <p class="hint" id="sheet-url-status" role="status"></p>
+          <p class="hint">Pour pointer l'extension vers un autre tableau Google Sheets. Les deux adresses vont ensemble : l'application Web est l'URL du script Apps Script déployé sur ce tableau (<code>…/exec</code>), c'est elle qui sert les données. Voir le README, section 3.</p>
+          <label class="etiquette" for="sheet-url">Adresse du tableau Google Sheets</label>
+          <input type="text" id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/…/edit" spellcheck="false" />
+          <label class="etiquette" for="webapp-url">Adresse de l'application Web (Apps Script)</label>
+          <input type="text" id="webapp-url" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false" />
+          <p class="hint statut" id="sheet-url-status" role="status"></p>
         </div>
 
-        <div class="advanced-block">
-          <h3>Fréquence d'actualisation des données</h3>
-          <p class="hint">Intervalle entre deux récupérations automatiques des données depuis le tableau Google Sheets.</p>
-          <div class="row-between">
-            <label for="autosync-minutes">Fréquence</label>
-            <div class="inline-input">
-              <input type="number" id="autosync-minutes" min="0" max="1440" step="5" value="60" /> min
-            </div>
-          </div>
-        </div>
-
-        <div class="advanced-block">
-          <h3>Sauvegarde anonyme du Clausier Personnel</h3>
-          <p class="hint">Participez à l'amélioration du Clausier Commun.</p>
-          <div class="row-between">
-            <label for="sauvegarde-clausier">Partager une copie anonyme de mon Clausier Personnel</label>
-            <input type="checkbox" id="sauvegarde-clausier" checked />
-          </div>
-        </div>
-
-        <div class="advanced-block">
-          <h3>Statistiques d'utilisation anonymes</h3>
-          <p class="hint">Aidez à savoir quelles fonctions servent vraiment. Seul le nombre d'utilisations de chaque fonction, par jour, est envoyé au tableau du Clausier Commun : jamais le texte tapé ou inséré, ni les pages visitées, ni les données d'Aviso.</p>
-          <div class="row-between">
-            <label for="statistiques-utilisation">Partager des statistiques d'utilisation anonymes</label>
-            <input type="checkbox" id="statistiques-utilisation" checked />
-          </div>
-        </div>
-
-        <div class="advanced-block" id="admin-block">
+        <div class="reglage" id="admin-block">
           <h3>Mode administrateur</h3>
-          <p class="hint">Réservé au garant du Clausier Commun. Le code se définit dans le tableau Google Sheets (menu Clausier &gt; Définir le code administrateur) et n'est vérifié que par lui : il n'est retenu que sur ce poste.</p>
-          <div id="admin-inactif" class="row-between">
+          <p class="hint">Réservé au garant du Clausier Commun. Le code se définit dans le tableau (menu Clausier &gt; Définir le code administrateur) et n'est vérifié que par lui ; il n'est retenu que sur ce poste.</p>
+          <div id="admin-inactif" class="champ-ligne">
             <input type="password" id="admin-code" placeholder="Code administrateur" aria-label="Code administrateur" autocomplete="off" />
-            <button type="button" class="secondary" id="admin-activer">Activer</button>
+            <button type="button" class="btn btn-secondaire" id="admin-activer">Activer</button>
           </div>
-          <div id="admin-actif" class="row-between" hidden>
-            <span>✅ Mode administrateur actif sur ce poste</span>
-            <button type="button" class="secondary" id="admin-desactiver">Désactiver</button>
+          <div id="admin-actif" class="champ-ligne" hidden>
+            <span>Mode administrateur actif sur ce poste</span>
+            <button type="button" class="btn btn-secondaire" id="admin-desactiver">Désactiver</button>
           </div>
-          <p class="hint" id="admin-status" role="status"></p>
-        </div>
-
-        <div class="advanced-block">
-          <h3>Liens vers l'affaire</h3>
-          <p class="hint">Sur Aviso, de petites icônes ouvrent l'affaire à partir de son numéro : sur la liste Plans Affaires, à côté de la loupe de chaque ligne, et dans la barre bleue d'une affaire ouverte, à gauche de « BTS ». Décochez celles dont vous ne vous servez pas.</p>
-          <div class="row-between">
-            <label for="lien-sgo">Fiche de l'affaire dans SGO</label>
-            <input type="checkbox" id="lien-sgo" checked />
-          </div>
-          <div class="row-between">
-            <label for="lien-sharepoint">Recherche du numéro dans SharePoint</label>
-            <input type="checkbox" id="lien-sharepoint" checked />
-          </div>
-          <div class="row-between">
-            <label for="lien-explorateur">Recherche du numéro dans l'Explorateur Windows (dossier C:\Users, Windows uniquement)</label>
-            <input type="checkbox" id="lien-explorateur" checked />
-          </div>
-          <p class="hint">L'Explorateur s'ouvre après une confirmation de Chrome (« Ouvrir Explorateur Windows ? »), que l'on peut autoriser une fois pour toutes. La recherche porte sur le dossier <code>C:\Users</code>, qui contient votre dossier « Bureau Veritas », et peut prendre quelques secondes.</p>
-        </div>
-
-        <div class="advanced-block">
-          <h3>Liens réglementaires</h3>
-          <p class="hint">Sur Aviso, à côté des icônes d'insertion, une icône ouvre l'article réglementaire de la ligne dans un nouvel onglet : sitesecurite.com, Légifrance, ou les deux côte à côte. Choisissez pour chaque trame les sources à afficher.</p>
-          <div class="row-between">
-            <span>Sécurité incendie ERP <small class="hint">(règlement de sécurité du 25 juin 1980)</small></span>
-            <span class="sources-cases">
-              <label><input type="checkbox" id="sourceErpSitesecurite" checked /> sitesecurite</label>
-              <label><input type="checkbox" id="sourceErpLegifrance" checked /> Légifrance</label>
-            </span>
-          </div>
-          <div class="row-between">
-            <span>Sécurité incendie Habitation <small class="hint">(arrêté du 31 janvier 1986)</small></span>
-            <span class="sources-cases">
-              <label><input type="checkbox" id="sourceHabSitesecurite" checked /> sitesecurite</label>
-              <label><input type="checkbox" id="sourceHabLegifrance" checked /> Légifrance</label>
-            </span>
-          </div>
-          <div class="row-between">
-            <span>Incendie BUP (code du travail) <small class="hint">(articles R. 4216 et R. 4227)</small></span>
-            <span class="sources-cases">
-              <label><input type="checkbox" id="sourceBupIncendieSitesecurite" checked /> sitesecurite</label>
-              <label><input type="checkbox" id="sourceBupIncendieLegifrance" checked /> Légifrance</label>
-            </span>
-          </div>
-          <div class="row-between">
-            <span>Accessibilité BUP (code du travail) <small class="hint">(articles R. 4214-26 à 28)</small></span>
-            <span class="sources-cases">
-              <label><input type="checkbox" id="sourceBupAccesSitesecurite" checked /> sitesecurite</label>
-              <label><input type="checkbox" id="sourceBupAccesLegifrance" checked /> Légifrance</label>
-            </span>
-          </div>
-          <div class="row-between">
-            <span>Accessibilité ERP neufs, trame HAND <small class="hint">(arrêté du 20 avril 2017, sur Légifrance seulement)</small></span>
-            <span class="sources-cases">
-              <label><input type="checkbox" id="sourceHandLegifrance" checked /> Légifrance</label>
-            </span>
-          </div>
-          <div class="row-between">
-            <span>Accessibilité habitation neuve, trame HAND <small class="hint">(arrêtés du 24 décembre 2015 et du 14 mars 2014, sur Légifrance seulement)</small></span>
-            <span class="sources-cases">
-              <label><input type="checkbox" id="sourceHandHabLegifrance" checked /> Légifrance</label>
-            </span>
-          </div>
-          <div class="row-between">
-            <span>Accessibilité lieux de travail, trame HAND <small class="hint">(arrêté du 27 juin 1994, sur Légifrance seulement)</small></span>
-            <span class="sources-cases">
-              <label><input type="checkbox" id="sourceHandTravailLegifrance" checked /> Légifrance</label>
-            </span>
-          </div>
-        </div>
-
-        <div class="advanced-block">
-          <h3>Boutons d'avis</h3>
-          <p class="hint">Sur Aviso, les menus déroulants d'avis (Aucun, Favorable, Observations…) et de conformité (Conforme, Non conforme…) peuvent être remplacés par une rangée de boutons colorés, qui choisit d'un clic.</p>
-          <div class="row-between">
-            <label for="mode-avis-boutons">Remplacer le menu déroulant par des boutons</label>
-            <input type="radio" name="mode-avis" id="mode-avis-boutons" value="boutons" checked />
-          </div>
-          <div class="row-between">
-            <label for="mode-avis-menu">Utiliser le menu déroulant d'origine (sans bouton)</label>
-            <input type="radio" name="mode-avis" id="mode-avis-menu" value="menu" />
-          </div>
-          <p class="hint">Remplacé, le menu reste en place, masqué : l'avis choisi par un bouton est enregistré comme avant.</p>
-        </div>
-
-        <div class="advanced-block">
-          <h3>Temporisation avant expansion</h3>
-          <p class="hint">Délai d'attente après la fin de la frappe du déclencheur avant remplacement, pour éviter une expansion prématurée si vous continuez à taper.</p>
-          <div class="row-between">
-            <label for="expansion-delay">Délai</label>
-            <div class="inline-input">
-              <input type="number" id="expansion-delay" min="0" max="5000" step="100" value="500" /> ms
-            </div>
-          </div>
-        </div>
-
-        <div class="advanced-block">
-          <h3>Mise à jour de l'extension</h3>
-          <p class="hint">
-            Les mises à jour se font automatiquement en arrière-plan, gérées par Chrome depuis le Chrome Web Store. Aucune action de votre part n'est nécessaire.
-          </p>
-          <p class="hint" id="update-status-store"></p>
+          <p class="hint statut" id="admin-status" role="status"></p>
         </div>
 
       </div>
     </section>
 
-    <footer id="version-footer"></footer>
-    <footer class="credits">
-      <h3>Crédits</h3>
-      <p><a href="https://github.com/yakamatt/DatAviso" target="_blank" rel="noopener noreferrer">📦 Code source sur GitHub</a></p>
+    <footer class="pied">
+      <span id="version-footer"></span>
+      <a href="https://github.com/yakamatt/DatAviso" target="_blank" rel="noopener noreferrer">Code source sur GitHub</a>
+      <span class="hint">Mises à jour installées automatiquement par Chrome</span>
     </footer>
   </main>
 

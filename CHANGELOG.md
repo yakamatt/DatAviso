@@ -1,5 +1,17 @@
 # Changelog — DatAviso
 
+## v2.35.6 — 2026-12-01
+- **Refonte de la page Paramètres**, dans la suite de celle du popup :
+  - **L'état du Clausier Commun en tête** : nombre de snippets, date de la dernière actualisation et fréquence automatique, au-dessus de « Consulter le Clausier Commun » et « Actualiser maintenant ». La date était reléguée au pied de page. Le long paragraphe de présentation devient deux lignes et un lien vers le **Tutoriel**
+  - **Les réglages d'Aviso sortent des Paramètres avancés** dans une carte « Dans Aviso », toujours visible : avis et conformité, liens réglementaires, liens vers l'affaire. Ce sont les choix courants d'un contrôleur ; restent repliés la temporisation, la fréquence, la participation anonyme, le tableau de référence et le mode administrateur
+  - **Liens réglementaires en grille** : une ligne par trame, une colonne par source (avec leurs logos), un tiret là où la source ne publie pas le texte. Les cases étaient en vrac au bout de chaque ligne
+  - **Cases et boutons radio à gauche de leur libellé**, à la taille du texte courant ; ils étaient renvoyés au bord droit, à 700 px du libellé
+  - **Les couleurs des sources**, comme dans Aviso et le popup : « Ajouter au Clausier Personnel » en jaune, import DatAviso AI en vert, liseré vert sur sa carte ; export et import du Clausier Personnel en boutons neutres. Les vraies icônes d'Aviso remplacent les emojis des titres
+  - **L'export à côté de l'avertissement qui le demande** (« Ils ne vivent que dans ce navigateur »), dans un encart jaune ; la zone de test passe après les deux clausiers
+  - Le bloc « Mise à jour de l'extension » est retiré : la version reste en pied de page
+- Finitions : dates d'import en français, cases et barres de défilement natives sombres en mode sombre, unités des champs numériques alignées
+- README, tutoriel et politique de confidentialité mis à jour avec les nouveaux emplacements des réglages. Aucune action nouvelle (le lien Tutoriel est compté à l'ouverture du tutoriel, comme depuis le popup), donc aucun compteur ; `Code.gs` ne change pas
+
 ## v2.35.5 — 2026-12-01
 - **Refonte du popup**, suite à la critique d'interface du 1er décembre (24/40) :
   - **Une ligne d'état en tête** : nombre de snippets communs et personnels, et date de la dernière synchro du Clausier Commun. Elle répond sans ouvrir les Paramètres à « pourquoi je ne vois pas d'icônes dans Aviso ? ». Si la synchro a échoué (tableau revenu vide), la ligne passe en alerte, contour rouge, avec un lien vers les Paramètres. Elle se met à jour si une synchro se termine popup ouvert

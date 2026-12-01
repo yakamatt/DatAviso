@@ -16,7 +16,10 @@ function load(ouverture = false) {
     renderLocal();
     // Lien "Modifier le Clausier Personnel" du popup : la page s'ouvre sur options.html#clausier.
     if (ouverture && location.hash === '#clausier') document.getElementById('clausier').scrollIntoView({ block: 'start' });
-    renderVersionFooter(res.lastSync);
+    etatCommun.nombre = snippets.length;
+    etatCommun.lastSync = res.lastSync;
+    renderEtatCommun();
+    renderVersionFooter();
     renderSyncWarning(res.syncWarning);
     document.getElementById('pin-banner').hidden = !!res.pinBannerDismissed;
   });
@@ -36,9 +39,9 @@ function load(ouverture = false) {
     document.getElementById('sheet-url').value = s.sheetUrl || '';
     document.getElementById('webapp-url').value = s.webAppUrl || '';
     document.getElementById('open-sheet-link').href = s.sheetUrl || DEFAULT_SHEET_URL;
+    etatCommun.minutes = s.autoSyncMinutes ?? 60;
+    renderEtatCommun();
   });
-  document.getElementById('update-status-store').textContent =
-    `Version installée : v${chrome.runtime.getManifest().version}`;
   loadImported();
 }
 
@@ -46,7 +49,12 @@ function load(ouverture = false) {
 // créé ou modifié depuis Aviso pendant que cette page est ouverte.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
-  if (changes.snippets) snippets = changes.snippets.newValue || [];
+  if (changes.snippets) {
+    snippets = changes.snippets.newValue || [];
+    etatCommun.nombre = snippets.length;
+  }
+  if (changes.lastSync) etatCommun.lastSync = changes.lastSync.newValue;
+  if (changes.snippets || changes.lastSync) renderEtatCommun();
   if (changes.localSnippets) {
     localSnippets = changes.localSnippets.newValue || [];
     renderLocal();
@@ -208,6 +216,7 @@ function ligneEdition(s) {
   const actions = document.createElement('div');
   actions.className = 'button-row';
   const enregistrer = document.createElement('button');
+  enregistrer.className = 'btn btn-perso';
   enregistrer.textContent = 'Enregistrer';
   enregistrer.addEventListener('click', () => {
     if (!textarea.value.trim()) {
@@ -219,7 +228,7 @@ function ligneEdition(s) {
     sauverLocal(localSnippets.map(x => x.trigger === s.trigger ? { ...x, content: normaliserContenu(textarea.value) } : x));
   });
   const annuler = document.createElement('button');
-  annuler.className = 'secondary';
+  annuler.className = 'btn btn-secondaire';
   annuler.textContent = 'Annuler';
   annuler.addEventListener('click', () => {
     localEnEdition = null;
@@ -413,10 +422,10 @@ const importedMetaEl = document.getElementById('imported-meta');
 const IMPORTED_META_DEFAUT = importedMetaEl.textContent; // texte d'aide d'avant tout import
 
 function renderImportedMeta(meta) {
-  const quand = meta && meta.importedAt && importedArticles.length ? new Date(meta.importedAt).toLocaleString() : null;
+  const quand = meta && meta.importedAt && importedArticles.length ? new Date(meta.importedAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : null;
   importedMetaEl.textContent = quand
     ? `Dernier import DatAviso AI : ${quand}${meta.source ? ` (${meta.source})` : ''}. ` +
-      `Sur Aviso, une icône verte apparaît sur les lignes dont le Référentiel figure ci-dessous et ajoute ces champs dans "Dispositions réalisées" — sans le titre de l'article.`
+      `Sur Aviso, une icône verte apparaît sur les lignes dont le Référentiel figure ci-dessous et ajoute ces champs dans « Dispositions réalisées », sans le titre de l'article.`
     : IMPORTED_META_DEFAUT;
 }
 
@@ -548,15 +557,18 @@ chrome.storage.onChanged.addListener((changes, area) => {
 // --- Paramètres avancés ---
 
 document.getElementById('autosync-minutes').addEventListener('change', (e) => {
-  const autoSyncMinutes = parseInt(e.target.value, 10);
-  updateSyncSettings({ autoSyncMinutes: Number.isFinite(autoSyncMinutes) ? autoSyncMinutes : 60 });
+  const saisi = parseInt(e.target.value, 10);
+  const autoSyncMinutes = Number.isFinite(saisi) ? saisi : 60;
+  updateSyncSettings({ autoSyncMinutes });
+  etatCommun.minutes = autoSyncMinutes;
+  renderEtatCommun();
 });
 
 document.getElementById('toggle-advanced').addEventListener('click', () => {
   const panel = document.getElementById('advanced-panel');
   panel.hidden = !panel.hidden;
+  // Le chevron suit aria-expanded en CSS : le libellé ne change pas.
   const bouton = document.getElementById('toggle-advanced');
-  bouton.textContent = panel.hidden ? '⚙️ Paramètres avancés ▾' : '⚙️ Paramètres avancés ▴';
   bouton.setAttribute('aria-expanded', String(!panel.hidden));
 });
 
@@ -758,11 +770,38 @@ function renderSyncWarning(warning) {
   el.textContent = `⚠️ ${warning.message}`;
 }
 
-function renderVersionFooter(lastSync) {
+function renderVersionFooter() {
   const version = chrome.runtime.getManifest().version;
-  const footer = document.getElementById('version-footer');
-  const syncTxt = lastSync ? `Dernière mise à jour : ${new Date(lastSync).toLocaleString()}` : 'Aucune mise à jour effectuée';
-  footer.textContent = `DatAviso v${version} — build du ${BUILD_DATE} — ${syncTxt}`;
+  document.getElementById('version-footer').textContent = `DatAviso v${version}, build du ${BUILD_DATE}`;
+}
+
+// État du Clausier Commun en tête de page, comme la ligne d'état du popup : combien de snippets
+// sont chargés et depuis quand. C'est la première chose à vérifier quand une icône manque dans
+// Aviso. La date de synchro était auparavant reléguée au pied de page.
+const etatCommun = { nombre: null, lastSync: null, minutes: null };
+
+function depuis(iso) {
+  const t = typeof iso === 'number' ? iso : Date.parse(iso);
+  if (!t) return '';
+  const min = Math.round((Date.now() - t) / 60000);
+  if (min < 1) return "à l'instant";
+  if (min < 60) return `il y a ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `il y a ${h} h`;
+  return `le ${new Date(t).toLocaleDateString('fr-FR')}`;
+}
+
+function renderEtatCommun() {
+  const el = document.getElementById('etat-commun');
+  if (etatCommun.nombre === null) return;
+  el.textContent = '';
+  const nombre = document.createElement('strong');
+  const n = etatCommun.nombre;
+  nombre.textContent = `${n} snippet${n > 1 ? 's' : ''}`;
+  const quand = etatCommun.lastSync ? `actualisé ${depuis(etatCommun.lastSync)}` : 'jamais actualisé';
+  const m = etatCommun.minutes;
+  const auto = m === null ? '' : m > 0 ? `, puis automatiquement toutes les ${m} min` : ', actualisation automatique désactivée';
+  el.append('Clausier Commun : ', nombre, `, ${quand}${auto}.`);
 }
 
 // ---------- Zone de test ----------
