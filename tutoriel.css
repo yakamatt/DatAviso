@@ -309,6 +309,14 @@ h2 {
   border-radius: 4px;
 }
 
+/* Nettoyage des fichiers du CCTP (#139) : nom d'origine estompé, nom nettoyé en gras. */
+.noms-fichiers { display: flex; flex-direction: column; width: 100%; max-width: 440px; padding: 4px 0; font-size: 12.5px; }
+.nf-ligne { display: flex; flex-direction: column; gap: 2px; padding: 8px 14px; border-bottom: 1px solid var(--border); }
+.nf-ligne:last-child { border-bottom: none; }
+.nf-avant { color: var(--ink-muted); text-decoration: line-through; text-decoration-color: var(--ink-faint); overflow-wrap: anywhere; }
+.nf-apres { font-weight: 600; color: var(--ink); }
+.nf-apres::before { content: "→ "; color: var(--accent); }
+
 /* ---------- Fin ---------- */
 
 .fin { text-align: center; }

@@ -112,6 +112,14 @@ document.getElementById('open-clausier').addEventListener('click', () => {
   window.close();
 });
 
+// Nettoyage des fichiers du CCTP (#139) : page à part, le popup se fermerait pendant le choix
+// d'un dossier.
+document.getElementById('open-nettoyage').addEventListener('click', () => {
+  compterUsage('nettoyage_popup');
+  chrome.tabs.create({ url: chrome.runtime.getURL('nettoyage.html') });
+  window.close();
+});
+
 // ---------- DatAviso AI : import des données de dossier ----------
 // Chaque import REMPLACE entièrement les données précédentes : le fichier importé fait foi, ce
 // qui évite de laisser traîner des articles d'un dossier précédent qui réapparaîtraient dans Aviso.

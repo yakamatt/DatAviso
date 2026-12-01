@@ -676,7 +676,8 @@ const STATS_REGROUPEMENTS = [
   ['Lien sitesecurite', ['aviso_sitesecurite']],
   ['Lien Légifrance', ['aviso_legifrance']],
   ['Lien Explorateur', ['lien_explorateur']],
-  ['Boutons d\'avis', ['aviso_avis', 'aviso_conformite']]
+  ['Boutons d\'avis', ['aviso_avis', 'aviso_conformite']],
+  ['Nettoyage CCTP', ['nettoyage_copie']]
 ];
 const STATS_COLONNES_FIXES = ['Ref_User', 'Date', 'Version', 'Snippets personnels', 'Articles DatAviso'];
 const STATS_CONSERVATION_MOIS = 24;
@@ -744,6 +745,14 @@ const STATS_LIBELLES = {
   popup: 'Ouvertures du popup',
   parametres: 'Ouvertures des Paramètres',
   tutoriel: 'Ouvertures du tutoriel',
+  // Nettoyage des fichiers du CCTP avant import Aviso (v2.36.0, #139).
+  nettoyage_popup: 'Nettoyage CCTP : ouvert depuis le popup',
+  nettoyage_aviso: 'Nettoyage CCTP : ouvert depuis Aviso',
+  nettoyage_source: 'Nettoyage CCTP : dossier source choisi',
+  nettoyage_copie: 'Nettoyage CCTP : dossier de travail créé',
+  nettoyage_opt_recu: 'Nettoyage CCTP : … avec retrait de « reçu le »',
+  nettoyage_opt_longueur: 'Nettoyage CCTP : … avec limite à 50 caractères',
+  nettoyage_opt_regrouper: 'Nettoyage CCTP : … avec regroupement des sous-dossiers',
   admin_activation: 'Mode administrateur activé',
   admin_desactivation: 'Mode administrateur désactivé',
   admin_installations_vues: 'Administration : nouvelles installations marquées vues',

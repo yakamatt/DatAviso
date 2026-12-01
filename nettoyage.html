@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DatAviso — Nettoyage des fichiers du CCTP</title>
+<link rel="stylesheet" href="jetons.css" />
+<link rel="stylesheet" href="nettoyage.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="entete">
+      <h1><img src="icons/icon32.png" alt="" /> Nettoyage des fichiers du CCTP avant import Aviso</h1>
+      <p class="hint">Les fichiers d'origine ne sont jamais modifiés : le dossier source est ouvert en lecture seule, et les fichiers nettoyés sont <strong>copiés</strong> dans un nouveau dossier de travail. Rien ne quitte votre ordinateur.</p>
+    </header>
+
+    <p class="alerte" id="non-pris-en-charge" role="alert" hidden>Ce navigateur ne permet pas de choisir un dossier (il faut Chrome 86 ou plus récent, sur ordinateur).</p>
+
+    <!-- 1. Dossier source : lecture seule (mode 'read' du sélecteur). -->
+    <section class="carte" aria-labelledby="titre-source">
+      <h2 id="titre-source"><span class="numero">1</span> Dossier source</h2>
+      <p class="hint">Le dossier des fichiers reçus, sous-dossiers compris. Chrome demande seulement l'autorisation de le <strong>lire</strong>.</p>
+      <div class="ligne-action">
+        <button type="button" class="btn btn-principal" id="choisir-source">Choisir le dossier source…</button>
+        <span class="hint" id="source-etat" role="status"></span>
+      </div>
+    </section>
+
+    <!-- 2. Propositions de nettoyage, appliquées à l'aperçu en direct. -->
+    <section class="carte" aria-labelledby="titre-options" id="carte-options" hidden>
+      <h2 id="titre-options"><span class="numero">2</span> Modifications proposées</h2>
+      <div class="options">
+        <label><input type="checkbox" id="opt-recu" checked /> Supprimer la mention « reçu le AAAA-MM-JJ » des noms de fichiers</label>
+        <label><input type="checkbox" id="opt-longueur" checked /> Limiter les noms à <strong id="longueur-max">50</strong> caractères, extension comprise (l'extension est conservée)</label>
+        <label><input type="checkbox" id="opt-regrouper" checked /> Regrouper les fichiers de tous les sous-dossiers dans un seul dossier</label>
+      </div>
+      <p class="hint" id="apercu-resume" role="status"></p>
+      <div class="tableau-defile">
+        <table class="apercu">
+          <thead><tr><th>Fichier d'origine</th><th>Nom dans le dossier de travail</th></tr></thead>
+          <tbody id="apercu"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Copie dans un dossier neuf, créé à l'endroit choisi. -->
+    <section class="carte" aria-labelledby="titre-copie" id="carte-copie" hidden>
+      <h2 id="titre-copie"><span class="numero">3</span> Dossier de travail</h2>
+      <p class="hint">Choisissez où créer le dossier de travail : un dossier <strong>DatAviso nettoyage</strong> daté y est créé, puis rempli. Chrome refuse de choisir directement Téléchargements, Bureau ou Documents : prenez un sous-dossier, ou créez-en un avec « Nouveau dossier » dans la fenêtre. Il ne peut pas se trouver dans le dossier source.</p>
+      <div class="ligne-action">
+        <button type="button" class="btn btn-principal" id="copier">Créer le dossier de travail…</button>
+        <progress id="progression" max="1" value="0" hidden></progress>
+      </div>
+      <div class="resultat" id="resultat" role="status" hidden></div>
+    </section>
+  </main>
+  <script src="nettoyage.js"></script>
+</body>
+</html>
