@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.36.3 — 2026-12-01
+- Page « Documents provisoires » d'Aviso : le bouton « Nettoyage des fichiers du CCTP avant import Aviso » passe à droite de « Inclure les documents dans @VISO » (il était entre « Ajout multiple » et ce bouton), en haut et en bas de la liste
+
 ## v2.36.2 — 2026-12-01
 - **Nettoyage des fichiers du CCTP : les fichiers OneDrive « en ligne seulement » sont pris en compte.** Sur un dossier OneDrive, une bonne partie des fichiers restaient de côté comme illisibles : l'API de choix de dossier de Chrome (File System Access) les liste mais refuse de les ouvrir, sans demander à OneDrive de les télécharger. Le dossier source se choisit maintenant par le champ « dossier » classique de Chrome, qui ouvre les fichiers comme toute application au moment de la copie : OneDrive les télécharge alors, comme pour le script PowerShell que l'outil remplace. Chrome demande de confirmer l'« importation » des fichiers : ils ne sont que lus, rien n'est envoyé
 - Sans regroupement, les **noms des sous-dossiers** suivent les mêmes règles que ceux des fichiers (retrait de « reçu le », 50 caractères), comme dans le script ; deux dossiers frères devenus homonymes restent distincts (« (2) »)
