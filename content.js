@@ -1829,6 +1829,68 @@ function scanBoutonNettoyage() {
   document.body.appendChild(hote);
 }
 
+// Champ « Etendue mission » de la fiche Plan d'affaire (/plans_affaires/edit/…) : Aviso fige son
+// bloc à 22em (`.plan_affaire_container_1 .input-group`), soit ~300 px pour un texte de plusieurs
+// lignes, illisible. Sa largeur est triplée : il déborde dans la moitié droite du panneau, vide
+// sur cette fiche, sans rien déplacer. La largeur d'origine est lue une fois dans le style calculé
+// et retenue dans l'attribut, pour ne jamais tripler deux fois.
+// Plafond : le bord droit de la fenêtre, pour ne pas créer de défilement horizontal. Il ne se
+// mesure que champ visible : la fiche est un onglet, que l'on ouvre sans que le DOM change
+// (invisible au MutationObserver). Un IntersectionObserver reprend donc la mesure à l'affichage,
+// et le redimensionnement de la fenêtre aussi.
+const ETENDUE_MISSION_SELECTEUR = 'textarea[name^="plans_affaire["][name$="[etendue_mission]"]';
+const ETENDUE_MISSION_ATTR = 'data-dataviso-largeur-origine';
+const ETENDUE_MISSION_FACTEUR = 3;
+const champsEtendueSuivis = new WeakSet();
+let etendueObservateur = null;
+
+function ajusterEtendueMission(champ) {
+  const bloc = champ.parentElement && champ.parentElement.classList.contains('input-group')
+    ? champ.parentElement : champ;
+  let origine = parseFloat(bloc.getAttribute(ETENDUE_MISSION_ATTR));
+  if (!origine) {
+    origine = parseFloat(getComputedStyle(bloc).width);
+    if (!origine) return;
+    bloc.setAttribute(ETENDUE_MISSION_ATTR, String(origine));
+  }
+  const ligne = bloc.closest('.form-group');
+  const libelle = ligne && ligne.querySelector(':scope > label');
+  const repere = (libelle || bloc).getBoundingClientRect();
+  if (!repere.width) return; // onglet masqué : mesure à l'affichage
+  const depart = libelle ? repere.right : repere.left;
+  const disponible = document.documentElement.clientWidth - depart - 24;
+  const largeur = Math.max(origine, Math.min(Math.round(origine * ETENDUE_MISSION_FACTEUR), Math.floor(disponible)));
+  bloc.style.width = `${largeur}px`;
+  // La ligne (`.form-group`) reçoit une marge négative de ce qui dépasse : elle s'étend d'autant
+  // vers la droite et le bloc reste à côté du libellé flottant. Sans elle, trop large pour la
+  // colonne, il passe sous le libellé (une marge sur le bloc lui-même n'y suffit pas). Le bord
+  // d'origine de la ligne se déduit de sa marge actuelle, pour que la mesure ne s'emballe pas.
+  if (ligne) {
+    const bordLigne = ligne.getBoundingClientRect().right + (parseFloat(ligne.style.marginRight) || 0);
+    const depassement = Math.ceil(depart + largeur - bordLigne);
+    ligne.style.marginRight = depassement > 0 ? `${-depassement}px` : '';
+  }
+}
+
+function elargirEtendueMission() {
+  if (window.top !== window || !location.pathname.startsWith('/plans_affaires/')) return;
+  document.querySelectorAll(ETENDUE_MISSION_SELECTEUR).forEach(champ => {
+    if (!champsEtendueSuivis.has(champ)) {
+      champsEtendueSuivis.add(champ);
+      if (!etendueObservateur) {
+        etendueObservateur = new IntersectionObserver(entrees => entrees.forEach(entree => {
+          if (entree.isIntersecting) ajusterEtendueMission(entree.target);
+        }));
+        window.addEventListener('resize', () => {
+          document.querySelectorAll(ETENDUE_MISSION_SELECTEUR).forEach(ajusterEtendueMission);
+        });
+      }
+      etendueObservateur.observe(champ);
+    }
+    ajusterEtendueMission(champ);
+  });
+}
+
 function scanAvisoTable() {
   lierEditeursRiches();
   scanBoutonNettoyage();
@@ -1871,6 +1933,7 @@ function scanAvisoTable() {
   });
 
   scanLiensAffaire();
+  elargirEtendueMission();
 }
 
 let avisoScanTimeoutId = null;

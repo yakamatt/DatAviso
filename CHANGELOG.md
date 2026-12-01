@@ -1,5 +1,9 @@
 # Changelog — DatAviso
 
+## v2.36.4 — 2026-12-01
+- **Champ « Etendue mission » trois fois plus large**, sur l'onglet « Détail du Plan d'Affaire » d'une affaire (`/plans_affaires/edit/…`). Aviso le fige à environ 300 px : un texte de quelques lignes y devenait illisible. Il s'étend maintenant dans la moitié droite du panneau, vide à cet endroit, sans rien déplacer d'autre ; sur une fenêtre étroite, il s'arrête au bord droit (pas de défilement horizontal). Hauteur et contenu inchangés
+- Retouche d'affichage seulement : aucun réglage, aucun compteur (pas d'action de l'utilisateur), rien à recopier dans `Code.gs`
+
 ## v2.36.3 — 2026-12-01
 - Page « Documents provisoires » d'Aviso : le bouton « Nettoyage des fichiers du CCTP avant import Aviso » passe à droite de « Inclure les documents dans @VISO » (il était entre « Ajout multiple » et ce bouton), en haut et en bas de la liste
 
