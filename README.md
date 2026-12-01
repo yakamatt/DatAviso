@@ -164,7 +164,7 @@ Le menu **Clausier** du Google Sheets (ajouté par `Code.gs`, visible des édite
 
 **Clausier > Définir le code administrateur** fixe le code du **mode administrateur** de l'extension (12 caractères au moins, stocké en empreinte dans les propriétés du script). Saisi dans Paramètres avancés > Mode administrateur, il donne au garant, sur ce poste seulement :
 - un **compteur sur l'icône** : nouvelles installations (rouge) et propositions pas encore dans la revue (jaune), détaillées dans le popup ;
-- une **page de statistiques** avec graphiques (popup > Statistiques d'utilisation) ;
+- une **page de statistiques** avec graphiques (popup > Statistiques d'utilisation), sur 7, 30 ou 90 jours, 12 mois, un seul jour ou entre deux dates choisies ;
 - un **clic droit** sur tout champ de saisie ou texte sélectionné : créer un snippet personnel, ou proposer un snippet au Clausier Commun. La proposition arrive dans la prochaine revue, en tête, marquée 🛡️ *proposé par le garant* ; rien n'est écrit dans `Snippets` avant « Appliquer les décisions ». Le champ cliqué est **retenu** : à chaque retour sur la page, les icônes d'Aviso flottent à son coin haut droit. Le « + » gris apparaît tant qu'il n'y a pas de snippet personnel, sinon l'icône jaune, puis l'icône bleue dès que le snippet existe dans le Clausier Commun. Un clic ajoute le snippet à la fin du champ ; le ✕, au survol, oublie le champ.
 
 Le script doit être redéployé en « Nouvelle version » (API v7). Après 10 codes faux en un quart d'heure, le mode administrateur est suspendu un quart d'heure pour tous.

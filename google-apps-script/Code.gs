@@ -759,6 +759,8 @@ const STATS_LIBELLES = {
   admin_installations_vues: 'Administration : nouvelles installations marquées vues',
   admin_revue_tableau: 'Administration : tableau ouvert depuis le compteur de revue',
   admin_statistiques: 'Administration : ouvertures de la page de statistiques',
+  admin_statistiques_jour: 'Administration : statistiques d\'un seul jour',
+  admin_statistiques_intervalle: 'Administration : statistiques entre deux dates',
   admin_clic_droit_perso: 'Administration : clic droit, snippet personnel',
   admin_clic_droit_commun: 'Administration : clic droit, proposition au Clausier Commun',
   admin_champ_plus: 'Administration : champ retenu, « + » (création)',
@@ -1034,7 +1036,7 @@ function administrer_(body) {
   if (!acces.ok) return { ...acces, api: 'admin' };
   if (body.demande === 'verifier') return { ok: true, api: 'admin', version: API_VERSION };
   if (body.demande === 'etat') return { ok: true, api: 'admin', ...etatAdmin_(body) };
-  if (body.demande === 'statistiques') return { ok: true, api: 'admin', ...statistiquesAdmin_() };
+  if (body.demande === 'statistiques') return { ok: true, api: 'admin', ...statistiquesAdmin_(body) };
   if (body.demande === 'proposer') return proposerAuClausierCommun_(body);
   return { ok: false, api: 'admin', error: 'Demande inconnue : ' + body.demande };
 }
@@ -1124,7 +1126,11 @@ function etatAdmin_(body) {
 
 // Page de statistiques de l'extension : les totaux par jour, jamais les lignes par utilisateur.
 // Les installations y restent anonymes et ne sont que comptées.
-function statistiquesAdmin_() {
+// `debut` et `fin` (« AAAA-MM-JJ », facultatifs, #148) : intervalle choisi sur la page, dont on
+// rend aussi les postes distincts (`intervalle`). Une extension plus ancienne ne les envoie pas,
+// et une page récente face à ce script resté à la version précédente n'a pas `intervalle` : elle
+// affiche ces deux tuiles en « — », sans rien casser.
+function statistiquesAdmin_(body) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(STATS_SHEET_NAME);
   const reponse = { jours: [], versions: {}, libelles: STATS_LIBELLES, regroupements: STATS_REGROUPEMENTS,
     conservationMois: STATS_CONSERVATION_MOIS };
@@ -1156,6 +1162,10 @@ function statistiquesAdmin_() {
   const ilYa = n => Utilities.formatDate(new Date(Date.now() - (n - 1) * 86400000), Session.getScriptTimeZone(), 'yyyy-MM-dd');
   const PERIODES = [7, 30, 90, 365];
   const seuils = PERIODES.map(ilYa);
+  const date = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+  let debut = date(body && body.debut), fin = date(body && body.fin);
+  if (debut && fin && debut > fin) [debut, fin] = [fin, debut];
+  const intervalle = debut && fin ? { installes: {}, actifs: {} } : null;
   const parPeriode = PERIODES.map(() => ({ installes: {}, actifs: {} }));
   const parSemaine = {};
   valeurs.slice(1).forEach(r => {
@@ -1167,6 +1177,10 @@ function statistiquesAdmin_() {
     w.installes[ref] = true;
     if (actif) w.actifs[ref] = true;
     if (premiers[ref] === jour) w.nouveaux++;
+    if (intervalle && jour >= debut && jour <= fin) {
+      intervalle.installes[ref] = true;
+      if (actif) intervalle.actifs[ref] = true;
+    }
     seuils.forEach((seuil, k) => {
       if (jour < seuil) return;
       parPeriode[k].installes[ref] = true;
@@ -1184,6 +1198,11 @@ function statistiquesAdmin_() {
       actifs: Object.keys(parPeriode[k].actifs).length,
       nouveaux: Object.keys(premiers).filter(ref => premiers[ref] >= seuils[k]).length };
   });
+  if (intervalle) {
+    reponse.intervalle = { debut, fin, installes: Object.keys(intervalle.installes).length,
+      actifs: Object.keys(intervalle.actifs).length,
+      nouveaux: Object.keys(premiers).filter(ref => premiers[ref] >= debut && premiers[ref] <= fin).length };
+  }
   reponse.aujourdhui = aujourdhui;
   Object.values(derniereVersion).forEach(x => { reponse.versions[x.v] = (reponse.versions[x.v] || 0) + 1; });
   return reponse;

@@ -12,13 +12,23 @@
     <header class="entete">
       <h1><img src="icons/icon32.png" alt="" /> Statistiques d'utilisation</h1>
       <div class="filtres" role="group" aria-label="Période">
+        <button type="button" data-mode="jour">1 jour</button>
         <button type="button" data-periode="7">7 jours</button>
         <button type="button" data-periode="30" class="actif">30 jours</button>
         <button type="button" data-periode="90">90 jours</button>
         <button type="button" data-periode="365">12 mois</button>
+        <button type="button" data-mode="intervalle">Entre deux dates</button>
         <button type="button" id="actualiser" class="secondaire" title="Relire le tableau">⟳</button>
       </div>
     </header>
+    <div class="choix-dates" id="choix-jour" hidden>
+      <label>Jour <input type="date" id="jour" /></label>
+    </div>
+    <div class="choix-dates" id="choix-intervalle" hidden>
+      <label>Du <input type="date" id="debut" /></label>
+      <label>au <input type="date" id="fin" /></label>
+    </div>
+    <p class="periode" id="periode-affichee"></p>
     <p class="hint" id="statut">⏳ Lecture du tableau…</p>
 
     <section class="tuiles" id="tuiles"></section>

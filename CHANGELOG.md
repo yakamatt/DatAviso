@@ -1,5 +1,13 @@
 # Changelog — DatAviso
 
+## v2.36.7 — 2026-12-01
+- **Page de statistiques du mode administrateur : un seul jour, ou entre deux dates** (#148). Deux choix s'ajoutent à 7 jours, 30 jours, 90 jours et 12 mois :
+  - **1 jour** : un champ date (aujourd'hui par défaut). Tuiles et détail par fonction portent sur ce jour seul ; le graphique des utilisations le montre en couleur pleine parmi les 13 jours qui le précèdent, estompés
+  - **Entre deux dates** : deux champs « Du … au … », bornés aux données conservées (24 mois). Le graphique des utilisations passe par jour jusqu'à 90 jours, par semaine au-delà ; les graphiques par semaine finissent avec la période choisie
+  - La période affichée est rappelée en tête de page (« Du 1 août 2026 au 28 novembre 2026 (120 jours) »)
+- Les **postes en service et utilisateurs actifs** d'un intervalle sont des postes **distincts** (un poste venu dix jours compte une fois) : le script du tableau les calcule sur demande, à partir des deux dates seulement. Un script pas encore redéployé affiche ces deux tuiles en « — », avec la marche à suivre ; le reste de la page fonctionne
+- Deux compteurs : `admin_statistiques_jour`, `admin_statistiques_intervalle`. **Recopier `Code.gs` et redéployer en « Nouvelle version »** (la réponse de la demande `statistiques` change ; l'API reste en v7)
+
 ## v2.36.6 — 2026-12-01
 - **« Prépare les PDF avant import »** remplace « Nettoyage des fichiers du CCTP » (#147) : étape du tutoriel, bouton des pages de documents d'Aviso (« Prépare les PDF avant import Aviso ») et titre de la page de l'outil. Libellés seulement : l'outil, ses réglages et ses compteurs sont inchangés, rien à recopier dans `Code.gs`
 
