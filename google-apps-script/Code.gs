@@ -74,6 +74,14 @@
 //    └─ L'extension s'en protège : elle vérifie la version avant d'envoyer quoi que ce soit
 //    └─ Si le script n'a pas été redéployé, la sauvegarde et les statistiques attendent
 //
+// ⚠️ UN SEUL DÉPLOIEMENT ACTIF : archiver tous les autres (Gérer les déploiements > Archiver)
+//    └─ Chaque déploiement reste figé sur la version qu'il servait, et tous écrivent dans ce
+//       même tableau. Un ancien déploiement oublié garde donc ses anciennes failles : celui
+//       de l'API v3 (…AKfycbwlew…, dont l'adresse est publique dans background.js) acceptait
+//       encore l'ajout public dans "Snippets" retiré en API v6 (#123)
+//    └─ Après un nouveau déploiement sous une nouvelle adresse : archiver l'ancien dès que
+//       l'extension a basculé (ANCIENNES_WEBAPP_URLS, background.js)
+//
 // DÉPANNAGE
 // =========
 //
