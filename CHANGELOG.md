@@ -1,5 +1,9 @@
 # Changelog — DatAviso
 
+## v2.36.5 — 2026-12-01
+- **Nettoyage des fichiers du CCTP : bouton « Ouvrir le dossier créé »** sous le résumé, une fois la copie faite. Chrome ne donne pas le chemin complet d'un dossier et ne peut pas lancer l'Explorateur lui-même : le bouton ouvre l'**Explorateur Windows sur une recherche** du dossier créé dans `C:\Users\` (protocole `search-ms:`, comme le lien « C:\ » des liens d'affaire). Son nom horodaté est unique, il est donc le seul résultat. Chrome demande d'abord « Ouvrir Explorateur Windows ? ». Sur Mac, seul « Copier le nom du dossier » est proposé, à coller dans la recherche du Finder
+- Deux compteurs : `nettoyage_ouvrir_dossier`, `nettoyage_copier_nom`. **Recopier `Code.gs` et enregistrer** (libellés seulement, sans redéploiement)
+
 ## v2.36.4 — 2026-12-01
 - **Champ « Etendue mission » trois fois plus large**, sur l'onglet « Détail du Plan d'Affaire » d'une affaire (`/plans_affaires/edit/…`). Aviso le fige à environ 300 px : un texte de quelques lignes y devenait illisible. Il s'étend maintenant dans la moitié droite du panneau, vide à cet endroit, sans rien déplacer d'autre ; sur une fenêtre étroite, il s'arrête au bord droit (pas de défilement horizontal). Hauteur et contenu inchangés
 - Retouche d'affichage seulement : aucun réglage, aucun compteur (pas d'action de l'utilisateur), rien à recopier dans `Code.gs`

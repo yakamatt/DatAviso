@@ -275,6 +275,7 @@ const STATS_CLES = [
   'popup', 'parametres', 'tutoriel',
   'nettoyage_aviso', 'nettoyage_source', 'nettoyage_copie',
   'nettoyage_opt_recu', 'nettoyage_opt_longueur', 'nettoyage_opt_regrouper',
+  'nettoyage_ouvrir_dossier', 'nettoyage_copier_nom',
   'admin_activation', 'admin_desactivation', 'admin_installations_vues', 'admin_revue_tableau', 'admin_statistiques',
   'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_champ_plus', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
 ];

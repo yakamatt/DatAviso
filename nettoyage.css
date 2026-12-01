@@ -47,6 +47,12 @@ progress { flex: 1; min-width: 160px; height: 8px; accent-color: var(--accent); 
 .resultat p + p { margin-top: 4px; }
 .resultat.alerte, .alerte { background: none; border: 1px solid var(--danger-border); color: var(--danger-ink); padding: 10px 12px; border-radius: 8px; margin: 0; }
 
+.btn-secondaire { background: var(--accent-wash); color: var(--accent-hover); }
+.btn-secondaire:hover { filter: brightness(0.95); }
+a.btn { text-decoration: none; }
+.actions-dossier { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+.resultat .hint { margin-top: 6px; }
+
 @media (max-width: 640px) {
   .apercu thead { display: none; }
   .apercu tr { display: block; border-bottom: 1px solid var(--border); }
