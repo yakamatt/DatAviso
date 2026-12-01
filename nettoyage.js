@@ -342,6 +342,61 @@ async function copier() {
   ];
   if (erreurs.length) lignes.push('Ces fichiers n\'ont pas été copiés. Dans OneDrive ou Google Drive, rendez le dossier disponible hors connexion (clic droit > « Toujours conserver sur cet appareil »), puis relancez.');
   afficherResultat(lignes.concat(erreurs.map(e => `⚠️ ${echapper(e)}`)), erreurs.length > 0, true);
+  afficherActionsDossier(racine.name);
+}
+
+// ---------- Ouvrir le dossier créé ----------
+// Une page web, même d'extension, ne connaît pas le chemin complet du dossier (File System Access
+// ne donne que son nom) et ne peut pas lancer l'Explorateur. Sous Windows, le protocole search-ms:
+// l'ouvre sur une recherche, comme le lien « C:\ » des liens d'affaire (content.js) : le nom du
+// dossier de travail est horodaté, donc unique, et la recherche sous C:\Users\ (qui contient
+// OneDrive, Téléchargements, Documents…) le trouve. Chrome demande d'abord « Ouvrir Explorateur
+// Windows ? ». Ailleurs (macOS), le nom se copie, à coller dans la recherche du Finder.
+const EST_WINDOWS = /Windows/i.test(navigator.userAgent);
+const DOSSIER_RECHERCHE = 'C:\\Users\\';
+
+function urlRechercheDossier(nom) {
+  return `search-ms:displayname=${encodeURIComponent(nom)}` +
+    `&crumb=location:${encodeURIComponent(DOSSIER_RECHERCHE)}&query=${encodeURIComponent('"' + nom + '"')}`;
+}
+
+function afficherActionsDossier(nom) {
+  const ligne = document.createElement('div');
+  ligne.className = 'actions-dossier';
+  if (EST_WINDOWS) {
+    const ouvrir = document.createElement('a');
+    ouvrir.className = 'btn btn-principal';
+    ouvrir.href = urlRechercheDossier(nom); // pas de target : search-ms ouvre l'Explorateur, pas un onglet
+    ouvrir.textContent = 'Ouvrir le dossier créé';
+    ouvrir.title = 'Ouvre l\'Explorateur Windows sur une recherche du dossier dans C:\\Users';
+    ouvrir.addEventListener('click', () => compterUsage('nettoyage_ouvrir_dossier'));
+    ligne.appendChild(ouvrir);
+  }
+  const copier = document.createElement('button');
+  copier.type = 'button';
+  copier.className = 'btn btn-secondaire';
+  copier.textContent = 'Copier le nom du dossier';
+  const etatCopie = document.createElement('span');
+  etatCopie.className = 'hint';
+  etatCopie.setAttribute('role', 'status');
+  copier.addEventListener('click', async () => {
+    compterUsage('nettoyage_copier_nom');
+    try {
+      await navigator.clipboard.writeText(nom);
+      etatCopie.textContent = EST_WINDOWS ? 'Copié.' : 'Copié : collez-le dans la recherche du Finder (⌘F).';
+    } catch {
+      etatCopie.textContent = 'Copie refusée par le navigateur.';
+    }
+  });
+  ligne.append(copier, etatCopie);
+  if (EST_WINDOWS) {
+    const note = document.createElement('p');
+    note.className = 'hint';
+    note.textContent = 'Chrome demande d\'abord « Ouvrir Explorateur Windows ? ». La recherche peut prendre quelques secondes à trouver un dossier tout juste créé.';
+    $('resultat').append(ligne, note);
+  } else {
+    $('resultat').appendChild(ligne);
+  }
 }
 
 function echapper(texte) {
