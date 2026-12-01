@@ -11,20 +11,20 @@
   <main class="page">
     <header class="entete">
       <h1><img src="icons/icon32.png" alt="" /> Nettoyage des fichiers du CCTP avant import Aviso</h1>
-      <p class="hint">Les fichiers d'origine ne sont jamais modifiés : le dossier source est ouvert en lecture seule, et les fichiers nettoyés sont <strong>copiés</strong> dans un nouveau dossier de travail. Rien ne quitte votre ordinateur.</p>
+      <p class="hint">Les fichiers d'origine ne sont jamais modifiés : le dossier source est seulement lu, et les fichiers nettoyés sont <strong>copiés</strong> dans un nouveau dossier de travail. Rien ne quitte votre ordinateur.</p>
     </header>
 
     <p class="alerte" id="non-pris-en-charge" role="alert" hidden>Ce navigateur ne permet pas de choisir un dossier (il faut Chrome 86 ou plus récent, sur ordinateur).</p>
 
-    <!-- 1. Dossier source : lecture seule (mode 'read' du sélecteur). -->
+    <!-- 1. Dossier source : champ « dossier » classique, en lecture seulement (voir nettoyage.js). -->
     <section class="carte" aria-labelledby="titre-source">
       <h2 id="titre-source"><span class="numero">1</span> Dossier source</h2>
-      <p class="hint">Le dossier des fichiers reçus, sous-dossiers compris. Chrome demande seulement l'autorisation de le <strong>lire</strong>.</p>
+      <p class="hint">Le dossier des fichiers reçus, sous-dossiers compris. Chrome demande de confirmer l'« importation » des fichiers : ils ne sont que <strong>lus</strong>, sur cet ordinateur, rien n'est envoyé. Les fichiers OneDrive en ligne seulement sont téléchargés au moment de la copie.</p>
       <div class="ligne-action">
         <button type="button" class="btn btn-principal" id="choisir-source">Choisir le dossier source…</button>
         <span class="hint" id="source-etat" role="status"></span>
+        <input type="file" id="source-champ" webkitdirectory multiple hidden />
       </div>
-      <div class="alerte illisibles" id="illisibles" hidden></div>
     </section>
 
     <!-- 2. Propositions de nettoyage, appliquées à l'aperçu en direct. -->
@@ -47,7 +47,7 @@
     <!-- 3. Copie dans un dossier neuf, créé à l'endroit choisi. -->
     <section class="carte" aria-labelledby="titre-copie" id="carte-copie" hidden>
       <h2 id="titre-copie"><span class="numero">3</span> Dossier de travail</h2>
-      <p class="hint">Choisissez où créer le dossier de travail : un dossier <strong>DatAviso nettoyage</strong> daté y est créé, puis rempli. Chrome refuse de choisir directement Téléchargements, Bureau ou Documents : prenez un sous-dossier, ou créez-en un avec « Nouveau dossier » dans la fenêtre. Il ne peut pas se trouver dans le dossier source.</p>
+      <p class="hint">Choisissez où créer le dossier de travail : un dossier <strong>DatAviso nettoyage</strong> daté y est créé, puis rempli. Chrome refuse de choisir directement Téléchargements, Bureau ou Documents : prenez un sous-dossier, ou créez-en un avec « Nouveau dossier » dans la fenêtre. Il peut se trouver dans le dossier source : rien n'y est modifié, un dossier neuf s'y ajoute seulement.</p>
       <div class="ligne-action">
         <button type="button" class="btn btn-principal" id="copier">Créer le dossier de travail…</button>
         <progress id="progression" max="1" value="0" hidden></progress>

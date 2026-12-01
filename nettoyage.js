@@ -12,6 +12,7 @@
 // le résumé nomme donc « dossier choisi / dossier créé ». Rien ne sort de l'ordinateur.
 
 const LONGUEUR_MAX = 50;
+const PREFIXE_DOSSIER_TRAVAIL = 'DatAviso nettoyage ';
 
 // « reçu le 2024-03-12 », « recu_le_2024_03_12 », « (Reçu le 12-03-2024) »… avec les séparateurs
 // qui la précèdent, pour que « CCTP - reçu le 2024-03-12 - lot 2 » donne « CCTP - lot 2 ».
@@ -66,10 +67,47 @@ function couper(base, n) {
 // Attribue à chaque fichier son nom final, unique dans son dossier de destination. La comparaison
 // ignore la casse : Windows et macOS confondent « Plan.pdf » et « plan.pdf ». Un doublon reçoit
 // « (2) », « (3) »… avant l'extension, en raccourcissant le nom si la limite l'exige.
+// Sans regroupement, les sous-dossiers sont recréés, et leurs noms suivent les mêmes règles que
+// ceux des fichiers (comme le script PowerShell d'origine) : un chemin trop long gêne autant
+// qu'un nom trop long sous Windows. Deux dossiers frères qui deviendraient homonymes restent
+// distincts (« (2) »), sans quoi leurs fichiers se mélangeraient.
+function nettoyerNomDossier(nom, { recu, longueur }) {
+  let base = nom.normalize('NFC');
+  if (recu) base = base.replace(RECU_RE, ' ').replace(/\s{2,}/g, ' ').replace(BORDS_RE, '');
+  if (!base) base = 'dossier';
+  if (longueur && Array.from(base).length > LONGUEUR_MAX) base = couper(base, LONGUEUR_MAX);
+  return base;
+}
+
+function cheminsDossiers(fichiers, options) {
+  const dest = new Map([['', []]]); // chemin d'origine -> segments de destination
+  const pris = new Map();           // chemin de destination du parent -> Set des noms pris
+  for (const f of fichiers) {
+    for (let i = 1; i <= f.dossiers.length; i++) {
+      const cle = f.dossiers.slice(0, i).join('/');
+      if (dest.has(cle)) continue;
+      const parent = dest.get(f.dossiers.slice(0, i - 1).join('/'));
+      const cleParent = parent.join('/');
+      if (!pris.has(cleParent)) pris.set(cleParent, new Set());
+      const noms = pris.get(cleParent);
+      const base = nettoyerNomDossier(f.dossiers[i - 1], options);
+      let nom = base;
+      for (let n = 2; noms.has(nom.toLowerCase()); n++) {
+        const suffixe = ` (${n})`;
+        nom = (options.longueur ? couper(base, LONGUEUR_MAX - suffixe.length) : base) + suffixe;
+      }
+      noms.add(nom.toLowerCase());
+      dest.set(cle, [...parent, nom]);
+    }
+  }
+  return dest;
+}
+
 function attribuerNoms(fichiers, options) {
   const pris = new Map(); // dossier de destination -> Set des noms en minuscules
+  const dossiers = options.regrouper ? null : cheminsDossiers(fichiers, options);
   return fichiers.map(f => {
-    const dossier = options.regrouper ? [] : f.dossiers;
+    const dossier = options.regrouper ? [] : dossiers.get(f.dossiers.join('/'));
     const cle = dossier.join('/');
     if (!pris.has(cle)) pris.set(cle, new Set());
     const noms = pris.get(cle);
@@ -88,44 +126,38 @@ function attribuerNoms(fichiers, options) {
 }
 
 // ---------- Lecture du dossier source ----------
-
-// Un élément illisible ne doit pas arrêter tout le parcours. Chrome lève « NotFoundError » sur
-// un fichier qu'il liste mais ne peut pas ouvrir : fichier en ligne seulement d'un dossier
-// synchronisé (Google Drive, OneDrive), raccourci ou alias cassé, fichier déplacé pendant la
-// lecture… Jusqu'à la v2.36.0, une seule de ces erreurs annulait la lecture du dossier entier.
-// Chaque fichier est donc ouvert dès la lecture (getFile ne lit que ses métadonnées) : ce qui
-// échoue est mis de côté avec son chemin et sa raison, affiché, et ne sera pas copié.
-async function listerFichiers(dossier, chemin = [], resultat = { fichiers: [], ignores: 0, illisibles: [] }) {
-  const iterateur = dossier.values();
-  for (;;) {
-    let pas;
-    try {
-      pas = await iterateur.next();
-    } catch (e) {
-      // L'itérateur ne repart pas après une erreur : le reste de ce dossier est perdu, pas les autres.
-      resultat.illisibles.push({ chemin: [...chemin, '(contenu du dossier)'], raison: raisonLisible(e) });
-      break;
-    }
-    if (pas.done) break;
-    const entree = pas.value;
-    if (fichierIgnore(entree.name)) { resultat.ignores++; continue; }
-    if (entree.kind === 'directory') {
-      await listerFichiers(entree, [...chemin, entree.name], resultat);
+//
+// Par le champ « dossier » classique de Chrome (`<input type="file" webkitdirectory>`), pas par
+// showDirectoryPicker. Sur un dossier OneDrive ou Google Drive, une bonne partie des fichiers
+// sont « en ligne seulement » : l'API File System Access de Chrome les liste mais refuse de les
+// ouvrir (NotFoundError), sans demander au service de les télécharger (v2.36.0 et v2.36.1). Le
+// champ classique ouvre les fichiers comme n'importe quelle application, au moment de les lire :
+// le système les fait alors télécharger, comme pour le Copy-Item du script PowerShell que
+// l'outil remplace. Il ne donne qu'une liste de fichiers en lecture : la source ne peut pas être
+// modifiée.
+//
+// webkitRelativePath vaut « Dossier choisi/sous-dossier/fichier.pdf ».
+function lireSelection(liste) {
+  const resultat = { racine: '', fichiers: [], ignores: 0 };
+  for (const fichier of liste) {
+    const segments = (fichier.webkitRelativePath || fichier.name).split('/');
+    resultat.racine = resultat.racine || segments[0];
+    const dossiers = segments.slice(1, -1);
+    const nom = segments[segments.length - 1];
+    // Fichiers système, et dossiers de travail d'un nettoyage précédent créés dans la source :
+    // les reprendre ferait des doublons à chaque passage.
+    if ([...dossiers, nom].some(fichierIgnore) || dossiers.some(d => d.startsWith(PREFIXE_DOSSIER_TRAVAIL))) {
+      resultat.ignores++;
       continue;
     }
-    try {
-      await entree.getFile();
-      resultat.fichiers.push({ handle: entree, dossiers: chemin, nom: entree.name });
-    } catch (e) {
-      resultat.illisibles.push({ chemin: [...chemin, entree.name], raison: raisonLisible(e) });
-    }
+    resultat.fichiers.push({ fichier, dossiers, nom });
   }
   return resultat;
 }
 
 function raisonLisible(e) {
-  if (e && e.name === 'NotFoundError') return 'introuvable pour Chrome (fichier en ligne seulement, raccourci, ou déplacé)';
-  if (e && e.name === 'NotReadableError') return 'illisible (fichier ouvert ou verrouillé par une autre application ?)';
+  if (e && e.name === 'NotFoundError') return 'introuvable (fichier en ligne seulement non téléchargé, raccourci, ou déplacé depuis le choix du dossier)';
+  if (e && e.name === 'NotReadableError') return 'illisible (fichier en ligne seulement non téléchargé, ou ouvert par une autre application)';
   if (e && e.name === 'SecurityError') return 'refusé par Chrome';
   return (e && e.message) || String(e);
 }
@@ -138,7 +170,7 @@ function trierFichiers(fichiers) {
 
 // ---------- Page ----------
 
-const etat = { source: null, fichiers: [], ignores: 0, illisibles: [], plan: [] };
+const etat = { racine: '', fichiers: [], ignores: 0, plan: [] };
 const $ = (id) => document.getElementById(id);
 
 function options() {
@@ -194,51 +226,28 @@ function afficherApercu() {
   $('copier').disabled = !etat.plan.length;
 }
 
-async function choisirSource() {
-  let dossier;
-  try {
-    dossier = await window.showDirectoryPicker({ id: 'dataviso-cctp-source', mode: 'read' });
-  } catch (e) {
-    if (e.name !== 'AbortError') $('source-etat').textContent = `Dossier refusé : ${e.message}`;
+function choisirSource() {
+  const champ = $('source-champ');
+  champ.value = ''; // choisir deux fois le même dossier relance la lecture
+  champ.click();
+}
+
+function sourceChoisie() {
+  const liste = $('source-champ').files;
+  if (!liste || !liste.length) {
+    $('source-etat').textContent = 'Aucun fichier dans ce dossier.';
     return;
   }
   compterUsage('nettoyage_source');
-  $('source-etat').textContent = 'Lecture du dossier…';
-  try {
-    const { fichiers, ignores, illisibles } = await listerFichiers(dossier);
-    etat.source = dossier;
-    etat.fichiers = trierFichiers(fichiers);
-    etat.ignores = ignores;
-    etat.illisibles = illisibles;
-  } catch (e) {
-    $('source-etat').textContent = `Lecture impossible : ${e.message}`;
-    return;
-  }
-  $('source-etat').textContent = `« ${dossier.name} » : ${pluriel(etat.fichiers.length, 'fichier')}` +
-    (etat.illisibles.length ? `, ${pluriel(etat.illisibles.length, 'élément illisible', 'éléments illisibles')} (voir ci-dessous)` : '');
-  afficherIllisibles();
+  const { racine, fichiers, ignores } = lireSelection(liste);
+  etat.racine = racine;
+  etat.fichiers = trierFichiers(fichiers);
+  etat.ignores = ignores;
+  $('source-etat').textContent = `« ${racine} » : ${pluriel(etat.fichiers.length, 'fichier')}`;
   $('carte-options').hidden = false;
   $('carte-copie').hidden = false;
   $('resultat').hidden = true;
   afficherApercu();
-}
-
-// Liste des éléments mis de côté, pour que l'utilisateur sache quoi rendre disponible hors ligne
-// ou copier à la main.
-function afficherIllisibles() {
-  const zone = $('illisibles');
-  zone.textContent = '';
-  zone.hidden = !etat.illisibles.length;
-  if (!etat.illisibles.length) return;
-  const titre = document.createElement('p');
-  titre.textContent = `${pluriel(etat.illisibles.length, 'élément n\'a pas pu être lu', 'éléments n\'ont pas pu être lus')} et ne ${etat.illisibles.length > 1 ? 'seront' : 'sera'} pas copié${etat.illisibles.length > 1 ? 's' : ''}. Dans un dossier Google Drive ou OneDrive, rendez-les disponibles hors connexion, puis choisissez à nouveau le dossier.`;
-  const liste = document.createElement('ul');
-  for (const i of etat.illisibles) {
-    const li = document.createElement('li');
-    li.textContent = `${i.chemin.join(' / ')} : ${i.raison}`;
-    liste.appendChild(li);
-  }
-  zone.append(titre, liste);
 }
 
 function horodatage(d = new Date()) {
@@ -253,7 +262,7 @@ async function existe(dossier, nom) {
 
 // Dossier neuf, jamais un dossier existant : un second nettoyage dans la même minute prend « (2) ».
 async function creerDossierTravail(parent) {
-  const base = `DatAviso nettoyage ${horodatage()}`;
+  const base = `${PREFIXE_DOSSIER_TRAVAIL}${horodatage()}`;
   let nom = base;
   for (let n = 2; await existe(parent, nom); n++) nom = `${base} (${n})`;
   return parent.getDirectoryHandle(nom, { create: true });
@@ -262,11 +271,10 @@ async function creerDossierTravail(parent) {
 async function copierFichier(f, racine) {
   let dossier = racine;
   for (const nom of f.dossierDest) dossier = await dossier.getDirectoryHandle(nom, { create: true });
-  const fichier = await f.handle.getFile();
   const cible = await dossier.getFileHandle(f.nomDest, { create: true });
   const ecriture = await cible.createWritable();
   try {
-    await ecriture.write(fichier);
+    await ecriture.write(f.fichier); // lecture à ce moment : OneDrive télécharge le fichier s'il le faut
     await ecriture.close();
   } catch (e) {
     await ecriture.abort().catch(() => {});
@@ -275,7 +283,7 @@ async function copierFichier(f, racine) {
 }
 
 async function copier() {
-  if (!etat.source || !etat.plan.length) return;
+  if (!etat.fichiers.length) return;
   let parent;
   try {
     parent = await window.showDirectoryPicker({ id: 'dataviso-cctp-travail', mode: 'readwrite', startIn: 'downloads' });
@@ -283,12 +291,9 @@ async function copier() {
     if (e.name !== 'AbortError') afficherResultat([`Dossier refusé : ${e.message}`], true);
     return;
   }
-  // resolve() rend un chemin (éventuellement vide) si le dossier choisi est le dossier source ou
-  // l'un de ses sous-dossiers : y écrire ajouterait des fichiers dans la source.
-  if (await etat.source.resolve(parent) !== null) {
-    afficherResultat(['Ce dossier est le dossier source ou l\'un de ses sous-dossiers. Choisissez un dossier en dehors : la source n\'est jamais modifiée.'], true);
-    return;
-  }
+  // Le dossier de travail peut être créé dans le dossier source, comme le faisait le script
+  // PowerShell (_temp_touslesfichiers) : rien d'existant n'y est modifié, seul un dossier neuf
+  // s'ajoute, et lireSelection l'ignore si le dossier source est choisi à nouveau.
 
   const opts = options();
   const plan = attribuerNoms(etat.fichiers, opts); // l'aperçu affiché, recalculé à l'identique
@@ -308,7 +313,7 @@ async function copier() {
       try {
         await copierFichier(f, racine);
       } catch (e) {
-        erreurs.push(`${[...f.dossiers, f.nom].join(' / ')} : ${e.message}`);
+        erreurs.push(`${[...f.dossiers, f.nom].join(' / ')} : ${raisonLisible(e)}`);
       }
       barre.value++;
     }
@@ -333,8 +338,9 @@ async function copier() {
     `${pluriel(copies, 'fichier copié', 'fichiers copiés')} sur ${plan.length}.`,
     `${compte('recu')} sans la mention « reçu le », ${pluriel(compte('longueur'), 'raccourci')} à ${LONGUEUR_MAX} caractères, ${pluriel(compte('doublon'), 'doublon renuméroté', 'doublons renumérotés')}.`,
     opts.regrouper ? 'Tous les fichiers sont réunis dans ce seul dossier.' : 'Les sous-dossiers d\'origine sont conservés.',
-    `Le dossier source « ${echapper(etat.source.name)} » n'a pas été modifié.`
+    `Aucun fichier du dossier source « ${echapper(etat.racine)} » n'a été modifié.`
   ];
+  if (erreurs.length) lignes.push('Ces fichiers n\'ont pas été copiés. Dans OneDrive ou Google Drive, rendez le dossier disponible hors connexion (clic droit > « Toujours conserver sur cet appareil »), puis relancez.');
   afficherResultat(lignes.concat(erreurs.map(e => `⚠️ ${echapper(e)}`)), erreurs.length > 0, true);
 }
 
@@ -359,6 +365,7 @@ if (typeof window.showDirectoryPicker !== 'function') {
   $('non-pris-en-charge').hidden = false;
   $('choisir-source').disabled = true;
 }
+$('source-champ').addEventListener('change', sourceChoisie);
 $('longueur-max').textContent = LONGUEUR_MAX;
 $('choisir-source').addEventListener('click', choisirSource);
 $('copier').addEventListener('click', copier);
