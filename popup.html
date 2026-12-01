@@ -26,18 +26,18 @@
         <a href="#" id="admin-revue-tableau" target="_blank" rel="noopener noreferrer" class="mini-btn" hidden>Tableau</a>
       </div>
       <button type="button" id="admin-stats" class="btn-secondary">📊 Statistiques d'utilisation</button>
-      <p class="hint" id="admin-status"></p>
+      <p class="hint" id="admin-status" role="status"></p>
     </section>
 
     <section class="import">
       <h2>📥 DatAviso AI</h2>
       <p class="hint" id="import-count"></p>
       <div class="import-actions">
-        <label class="file-btn" for="import-file">📄 Importer un fichier .txt</label>
+        <button type="button" class="file-btn" data-fichier="import-file">📄 Importer un fichier .txt</button>
         <input type="file" id="import-file" accept=".txt,text/plain" hidden />
         <button id="import-clear" class="danger-btn">🗑️ Effacer les données DatAviso AI</button>
       </div>
-      <p class="hint" id="import-status"></p>
+      <p class="hint" id="import-status" role="status"></p>
     </section>
 
     <section class="feedback">
@@ -52,7 +52,7 @@
         <button type="button" id="share-copy" class="btn-secondary">🔗 Copier le lien</button>
         <a href="#" id="share-mail" class="btn-secondary">✉️ Par e-mail</a>
       </div>
-      <p class="hint" id="share-status"></p>
+      <p class="hint" id="share-status" role="status"></p>
     </section>
 
     <a href="#" id="open-options" class="link-btn">⚙️ Paramètres</a>

@@ -1,5 +1,17 @@
 # Changelog — DatAviso
 
+## v2.35.4 — 2026-12-01
+- **Accessibilité des Paramètres et du popup**, suite à l'audit d'interface du 1er décembre :
+  - **L'import de fichier se fait au clavier** (DatAviso AI dans le popup et les Paramètres, Clausier Personnel). Le bouton était une étiquette liée à un champ masqué : ni l'un ni l'autre n'entraient dans l'ordre de tabulation, la touche Tab sautait par-dessus. C'est désormais un vrai bouton qui ouvre le choix du fichier
+  - **Focus visible sur les cases à cocher et les boutons radio.** La règle des champs de saisie leur retirait le contour et le remplaçait par un halo invisible sur fond blanc. Un contour commun (`:focus-visible`, 2 px bleu) est posé dans `jetons.css` pour les quatre pages ; les champs de saisie gardent leur halo, doublé d'un trait bleu plein
+  - **Contrastes au niveau AA** : texte du bandeau « Pensez à épingler » (3,6:1 → encre), boutons sarcelle (4,1:1 → 5,6:1, jeton `--info-plein`), contour des champs (1,6:1 → 3,5:1, jeton `--border-champ`), numéro de version et « Crédits » du pied de page
+  - Champs de recherche, zone de test, code administrateur et zone d'édition d'un snippet nommés pour les lecteurs d'écran ; messages d'état (`role="status"`) et alerte de synchro (`role="alert"`) annoncés ; « Paramètres avancés » indique s'il est ouvert ; « Modifier » et « Supprimer » disent de quel déclencheur il s'agit
+  - Après Enregistrer, Annuler ou Supprimer dans le tableau du Clausier Personnel, le focus revient sur la ligne au lieu de repartir en haut de la page
+- **La suppression d'un article DatAviso AI demande confirmation**, comme celle d'un snippet : un clic de travers le retirait sans retour
+- **Paramètres lisibles en fenêtre étroite** (moins de 640 px, ou zoom fort) : les tableaux s'empilent, déclencheur au-dessus du contenu, et la fenêtre de conflit d'import passe sur une colonne. La colonne « Contenu » tombait auparavant à une soixantaine de pixels
+- Finitions : l'en-tête des Paramètres s'aligne sur la colonne des cartes, les boutons secondaires réagissent au survol, le champ du code administrateur prend le style des autres champs, le bandeau d'alerte de synchro lit ses couleurs dans les jetons (`--danger-ink` ajouté), et le popup ne garde plus de ligne vide sous chaque section
+- Aucune action nouvelle, donc aucun compteur ; `Code.gs` et le tutoriel ne changent pas
+
 ## v2.35.3 — 2026-12-01
 - **Tutoriel : finitions visuelles, sans changement de contenu.** Les arrondis reprennent l'échelle de `DESIGN.md` (4, 8, 12 px) au lieu de valeurs isolées (5, 6, 14, 16 px), et le liseré des cartes des clausiers passe à 4 px comme dans les Paramètres. En mode sombre, l'ombre des maquettes était une lueur marine sur fond marine : elle passe au noir et détache enfin les maquettes du fond
 - Le bouton « C'est parti ! » et « Fermer le tutoriel » montrent le halo de focus au clavier, la sélection de texte prend le voile bleu, et le curseur de la démonstration ne clignote plus quand le système demande moins d'animations

@@ -11,6 +11,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* L'en-tête suit la colonne des cartes au lieu de s'étirer sur toute la fenêtre. */
+header.entete { max-width: 900px; margin: 0 auto 20px; }
+
 header h1 {
   display: flex;
   align-items: center;
@@ -43,10 +46,10 @@ main { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; 
 }
 .card h2 span { color: var(--ink-muted); font-weight: 500; }
 
-input[type=text], input[type=number], select, textarea {
+input[type=text], input[type=search], input[type=number], input[type=password], select, textarea {
   width: 100%;
   padding: 9px 12px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-champ);
   background: var(--surface);
   color: var(--ink);
   border-radius: 8px;
@@ -54,11 +57,16 @@ input[type=text], input[type=number], select, textarea {
   font-family: var(--font-sans);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-input:focus, select:focus, textarea:focus {
+/* Champs de saisie seulement : cases à cocher et boutons radio gardent le contour commun de
+   jetons.css (la règle visait tout input, et leur retirait tout focus visible). Le trait
+   intérieur de 1 px double le contour en bleu plein, le voile reste le halo de DESIGN.md. */
+input[type=text]:focus, input[type=search]:focus, input[type=number]:focus, input[type=password]:focus,
+select:focus, textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-wash);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-wash);
 }
+#admin-code { width: auto; flex: 1; min-width: 0; }
 textarea { min-height: 90px; resize: vertical; }
 
 button {
@@ -76,18 +84,19 @@ button {
 button:hover { background: var(--accent-hover); }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button.secondary { background: var(--accent-wash); color: var(--accent-hover); }
+button.secondary:hover { background: color-mix(in srgb, var(--accent-wash) 82%, var(--accent)); }
 
 .button-row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 
 /* Lien vers le Google Sheets, présenté en bouton : même gabarit que "Forcer l'actualisation"
    à côté, dans la teinte "info" pour ne pas le confondre avec cette action. */
 .btn-commun {
-  display: inline-flex; align-items: center; background: var(--info); color: var(--surface);
+  display: inline-flex; align-items: center; background: var(--info-plein); color: var(--info-plein-ink);
   padding: 9px 16px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
   text-decoration: none; transition: filter 0.15s ease;
 }
 .btn-commun:hover { filter: brightness(0.92); }
-.btn-commun:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.btn-commun:focus-visible { outline: 2px solid var(--info-plein); outline-offset: 2px; }
 
 /* Action destructrice : contour rouge discret, pour ne pas la confondre avec un import. */
 button.danger { background: none; color: var(--danger); border: 1px solid var(--danger-border); }
@@ -133,11 +142,6 @@ code {
 /* Le jaune reprend celui des icônes du Clausier Personnel sur Aviso. */
 #clausier { border-top: 4px solid var(--jaune); }
 .local-warning { margin-top: -4px; }
-.file-label {
-  display: inline-block; background: var(--accent); color: var(--accent-ink); padding: 9px 16px;
-  border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.15s ease;
-}
-.file-label:hover { background: var(--accent-hover); }
 .link-btn.inline-link { padding: 0; font-size: inherit; }
 .row-action { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 2px 10px 0 0; }
 textarea.local-edit { min-height: 160px; }
@@ -184,32 +188,31 @@ details > summary:hover { text-decoration: underline; }
 
 
 .sync-warning {
-  background: #fbeceb; color: #8c1d18; border: 1px solid #eccbc8;
+  background: var(--danger-wash); color: var(--danger-ink); border: 1px solid var(--danger-border);
   border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-top: 12px; line-height: 1.5;
 }
 .sync-warning[hidden] { display: none; }
-@media (prefers-color-scheme: dark) {
-  .sync-warning { background: #2a1614; color: #f2b8b5; border-color: #5c2a27; }
-}
 
+/* Texte en encre : c'est une consigne à suivre, et la sarcelle sur son voile ne donnait que
+   3,6:1. La sarcelle reste au contour et au bouton. */
 .pin-banner {
-  background: var(--info-bg); color: var(--info); border-radius: 10px; padding: 10px 14px;
+  background: var(--info-bg); color: var(--ink); border-radius: 10px; padding: 10px 14px;
   font-size: 13px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
   border: 1px solid color-mix(in srgb, var(--info) 25%, transparent);
 }
 .pin-banner[hidden] { display: none; }
-.pin-btn { background: var(--info); color: var(--surface); white-space: nowrap; }
+.pin-btn { background: var(--info-plein); color: var(--info-plein-ink); white-space: nowrap; }
 .pin-btn:hover { filter: brightness(0.92); }
 
 #version-footer {
-  text-align: center; color: var(--ink-faint); font-size: 11.5px; padding: 10px 0;
+  text-align: center; color: var(--ink-muted); font-size: 11.5px; padding: 10px 0;
   font-family: var(--font-mono); font-variant-numeric: tabular-nums;
 }
 
 .credits { text-align: center; padding: 4px 0 30px; }
 .credits h3 {
   margin: 0 0 6px; font-family: var(--font-mono); font-size: 10.5px;
-  font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint);
+  font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted);
 }
 .credits p { margin: 0; }
 .credits a { color: var(--accent-hover); font-weight: 600; font-size: 12.5px; text-decoration: none; }
@@ -221,3 +224,25 @@ details > summary:hover { text-decoration: underline; }
 
 /* Mode administrateur : .row-between impose display:flex, qui l’emporterait sur l’attribut hidden. */
 #admin-block [hidden] { display: none; }
+
+/* ---------- Fenêtre étroite ----------
+   Fenêtre réduite, écran partagé ou fort zoom (WCAG 1.4.10) : sans ce bloc, la colonne
+   « Contenu » tombait à une soixantaine de pixels, un mot par ligne. Les tableaux s'empilent
+   (déclencheur au-dessus du contenu), la fenêtre de conflit passe sur une colonne. */
+@media (max-width: 640px) {
+  body { padding: 18px 14px 40px; }
+  .card { padding: 18px 16px; }
+  .row-between { flex-wrap: wrap; }
+  .filters { flex: 1 1 100%; }
+  .sources-cases { flex-wrap: wrap; }
+  .pin-banner { flex-direction: column; align-items: stretch; }
+
+  #local-table thead, #imported-table thead { display: none; }
+  #local-table, #local-table tbody, #local-table tr, #local-table td,
+  #imported-table, #imported-table tbody, #imported-table tr, #imported-table td { display: block; width: auto; }
+  #local-table td.trigger, #imported-table td.trigger { width: auto; border-bottom: none; padding-bottom: 2px; }
+  #local-table tr, #imported-table tr { border-bottom: 1px solid var(--border); }
+  #local-table td, #imported-table td { border-bottom: none; }
+
+  .conflit-grille { grid-template-columns: 1fr; }
+}

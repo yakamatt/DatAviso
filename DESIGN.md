@@ -153,7 +153,7 @@ Une base froide et neutre, bleu marine sur papier bleuté, où chaque teinte viv
 
 ### Secondary
 - **Jaune Personnel** (#f2b705) : tout ce qui touche au Clausier Personnel. Liseré supérieur de sa carte (4 px) et de la fenêtre d'édition (5 px), fond des icônes jaune et crayon, bouton « Enregistrer » de la fenêtre. Toujours avec l'**encre jaune** (#3d2e00) par-dessus, jamais du blanc. Voile associé : #fdf3d0 (fond de `code` et halo de focus dans la fenêtre).
-- **Sarcelle Tableau** (#1c8a92) : ce qui mène au Google Sheets (bouton « Consulter le Clausier Commun ») et les bandeaux d'information (épingler l'extension). Voile : #e2f4f5. En sombre : #4fc2c9 sur #123033.
+- **Sarcelle Tableau** (#1c8a92) : ce qui mène au Google Sheets (bouton « Consulter le Clausier Commun ») et les bandeaux d'information (épingler l'extension). Voile : #e2f4f5. En sombre : #4fc2c9 sur #123033. Sous un texte blanc, un bouton plein prend la sarcelle foncée `--info-plein` (#15737b, 5,6:1) ; le texte d'un bandeau sur le voile reste en encre, la sarcelle n'y sert qu'au contour.
 
 ### Tertiary
 - **Vert Dossier** (#0f8a5f) : l'icône DatAviso AI dans Aviso. Le tutoriel utilise une variante proche (#1f8a4c) pour ses repères verts.
@@ -223,7 +223,7 @@ Coins doux et réguliers, jamais tranchants ni bulles : 4 px pour un `code`, 8 p
 ### Buttons
 - **Shape :** coins doux (8 px), sans bordure, 600, 13.5 px.
 - **Primary :** bleu commun sur blanc, 9 × 16 px ; survol en bleu profond, transition de fond 0.15 s.
-- **Focus :** contour 2 px de la couleur du bouton, décalé de 2 px (`:focus-visible`).
+- **Focus :** contour 2 px de la couleur du bouton, décalé de 2 px (`:focus-visible`). Règle commune dans `jetons.css` (bleu Commun) pour tout élément qui n'en définit pas d'autre, cases à cocher et boutons radio compris : ne jamais retirer le contour d'un `input` sans le remplacer.
 - **Secondary :** voile bleu, texte bleu profond ; survol par `brightness(0.95)`.
 - **Tableau :** sarcelle, pour le lien vers le Google Sheets, à côté d'un bouton principal de même gabarit.
 - **Danger :** fond transparent, texte rouge, contour rouge pâle ; survol en voile rouge.
@@ -238,7 +238,7 @@ Coins doux et réguliers, jamais tranchants ni bulles : 4 px pour un `code`, 8 p
 - **Internal Padding :** 22 × 24 px. Encarts internes (formulaire d'ajout) : papier bleuté, 10 px de rayon, 12 × 14 px.
 
 ### Inputs / Fields
-- **Style :** surface blanche, bordure 1 px trait appuyé, 8 px, 9 × 12 px, 14 px.
+- **Style :** surface blanche, bordure 1 px `--border-champ` (#7d89b0, 3:1 au moins sur fiche et papier ; #66739e en sombre), 8 px, 9 × 12 px, 14 px. Au focus : bordure bleue, trait intérieur bleu de 1 px et halo voile bleu de 3 px.
 - **Focus :** bordure bleu commun et halo voile bleu de 3 px, sans contour natif. Dans la fenêtre d'édition d'Aviso : bordure jaune foncé (#c99700) et halo voile jaune.
 - **Error :** message rouge 12.5 px sous le champ.
 

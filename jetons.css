@@ -16,6 +16,9 @@
   --ink-faint: #97a3c2;
   --border: #dde3f3;
   --border-strong: #c3cdea;
+  /* Contour des champs de saisie : 3:1 au moins sur la fiche et sur le papier (WCAG 1.4.11),
+     ce que --border-strong (1,6:1) n'atteint pas. */
+  --border-champ: #7d89b0;
 
   /* Bleu : l'extension et le Clausier Commun. */
   --accent: #2d51b2;
@@ -26,6 +29,9 @@
   /* Sarcelle : le tableau Google Sheets et les bandeaux d'information. */
   --info: #1c8a92;
   --info-bg: #e2f4f5;
+  /* Sarcelle des boutons pleins : #1c8a92 ne donne que 4,1:1 sous un texte blanc. */
+  --info-plein: #15737b;
+  --info-plein-ink: #ffffff;
 
   /* Jaune : le Clausier Personnel, comme ses icônes sur Aviso. */
   --jaune: #f2b705;
@@ -38,6 +44,7 @@
   --danger: #b3261e;
   --danger-border: #eccbc8;
   --danger-wash: #fbeceb;
+  --danger-ink: #8c1d18;
 
   --shadow: 0 1px 2px rgba(15, 25, 55, 0.06), 0 4px 14px rgba(15, 25, 55, 0.06);
 }
@@ -51,6 +58,7 @@
     --ink-faint: #576088;
     --border: #26304e;
     --border-strong: #333f63;
+    --border-champ: #66739e;
 
     --accent: #6a8ce0;
     --accent-hover: #8aa6ea;
@@ -59,6 +67,8 @@
 
     --info: #4fc2c9;
     --info-bg: #123033;
+    --info-plein: #4fc2c9;
+    --info-plein-ink: #0b1224;
 
     --jaune-wash: #3a3014;
     --vert-wash: #13301f;
@@ -66,7 +76,16 @@
     --danger: #f2938c;
     --danger-border: #5c2a27;
     --danger-wash: #2a1614;
+    --danger-ink: #f2b8b5;
 
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 16px rgba(0, 0, 0, 0.3);
   }
+}
+
+/* Focus clavier commun aux quatre pages : un contour franc partout où une feuille n'en définit
+   pas d'autre. Les cases à cocher et boutons radio n'en avaient aucun de visible dans les
+   Paramètres (WCAG 2.4.7). :focus-visible ne s'affiche qu'au clavier, pas au clic. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

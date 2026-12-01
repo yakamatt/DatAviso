@@ -73,6 +73,9 @@ button:disabled { opacity: 0.6; cursor: default; }
 .btn-secondary:hover { filter: brightness(0.95); }
 
 .hint { margin: 0; color: var(--ink-muted); font-size: 12px; line-height: 1.5; min-height: 1.5em; }
+/* Un message d'état vide ne réserve pas de ligne : il laissait un trou sous chaque section.
+   Il reste rendu (hauteur nulle), pour que role="status" annonce le texte quand il arrive. */
+.hint:empty { min-height: 0; }
 
 .share-actions { display: flex; gap: 6px; }
 .share-actions .btn-secondary { flex: 1; padding: 8px 10px; font-size: 12.5px; }
@@ -107,7 +110,10 @@ button:disabled { opacity: 0.6; cursor: default; }
   cursor: pointer;
   transition: filter 0.15s ease;
 }
-.file-btn:hover { filter: brightness(0.95); }
+/* .file-btn est un vrai <button> : sans ce fond, button:hover (plus précis que .file-btn)
+   posait le bleu plein sous un texte bleu foncé. */
+.file-btn:hover { background: var(--accent-wash); filter: brightness(0.95); }
+.file-btn { border: none; font-family: var(--font-sans); width: 100%; }
 
 /* Action destructrice : teinte rouge discrète, pour ne pas la confondre au clic avec le bouton
    d'import juste au-dessus. Masquée tant qu'il n'y a rien à effacer. */

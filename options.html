@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="options.css" />
 </head>
 <body>
-  <header>
+  <header class="entete">
     <h1><img src="icons/icon32.png" alt="" /> DatAviso</h1>
     <p class="subtitle">Tapez un déclencheur court (<code>/GN4</code>) dans n'importe quel champ du navigateur : il se remplace par le texte complet. Les textes viennent de deux sources, le <strong>Clausier Commun</strong>, partagé par l'équipe dans un tableau Google Sheets, et votre <strong>Clausier Personnel</strong>, propre à ce navigateur, qui l'emporte à déclencheur égal. Sur Aviso, des icônes insèrent ces textes et les données <strong>DatAviso AI</strong> dans « Dispositions réalisées », et ouvrent l'article réglementaire sur sitesecurite.com.</p>
     <div class="button-row">
@@ -15,8 +15,8 @@
       <button id="refresh-btn">🔄 Forcer l'actualisation du Clausier Commun</button>
     </div>
     <p class="hint">Le Clausier Commun se met déjà à jour automatiquement (fréquence réglable dans Paramètres avancés) : ce bouton force une actualisation immédiate.</p>
-    <p class="hint" id="refresh-status"></p>
-    <div id="sync-warning" class="sync-warning" hidden></div>
+    <p class="hint" id="refresh-status" role="status"></p>
+    <div id="sync-warning" class="sync-warning" role="alert" hidden></div>
     <div id="pin-banner" class="pin-banner" hidden>
       <span>📌 Pensez à épingler DatAviso dans la barre d'outils : cliquez sur le puzzle 🧩 en haut du navigateur, puis sur l'épingle 📌 à côté de DatAviso.</span>
       <button id="pin-banner-dismiss" class="pin-btn">J'ai compris</button>
@@ -27,27 +27,27 @@
     <section class="card">
       <h2>🧪 Zone de test</h2>
       <p class="hint">Vous débutez ? Tapez ici un déclencheur de votre Clausier Personnel ou du Clausier Commun (par exemple <code>/GN4</code>) : après une courte pause, il se remplace automatiquement par son contenu — exactement comme dans n'importe quel champ de texte du navigateur (Gmail, un formulaire...). Pratique pour vérifier que tout fonctionne, sans quitter cette page.</p>
-      <textarea id="test-area" placeholder="Tapez un déclencheur ici pour le tester..." rows="4"></textarea>
+      <textarea id="test-area" aria-label="Zone de test : tapez un déclencheur" placeholder="Tapez un déclencheur ici pour le tester..." rows="4"></textarea>
     </section>
 
     <section class="card" id="clausier">
       <div class="row-between">
         <h2>📒 Clausier Personnel (<span id="local-count">0</span>)</h2>
         <div class="filters">
-          <input type="text" id="local-search" placeholder="Rechercher..." />
+          <input type="search" id="local-search" placeholder="Rechercher..." aria-label="Rechercher dans le Clausier Personnel" />
         </div>
       </div>
       <p class="hint">Vos propres snippets. Au clavier, un snippet personnel l'emporte sur celui du Clausier Commun de même déclencheur ; sur Aviso, il s'insère avec l'icône jaune, et le crayon jaune à côté permet de le modifier sans quitter la page.</p>
       <p class="hint local-warning">⚠️ Ils sont enregistrés <strong>dans ce navigateur</strong> : désinstaller l'extension les efface. Pour garder votre copie, <strong>exportez-les régulièrement</strong> — c'est la seule façon de les retrouver.</p>
       <p class="hint">🛟 Une copie <strong>anonyme</strong> de vos snippets est aussi envoyée au tableau du Clausier Commun, à chaque actualisation, pour l'enrichir des formulations utiles à tous. Elle ne permet pas de les restaurer. Désactivable dans Paramètres avancés.</p>
       <div class="button-row">
-        <label class="file-label" for="local-import-file">📥 Importer un fichier (.xlsx, .csv)</label>
+        <button type="button" data-fichier="local-import-file">📥 Importer un fichier (.xlsx, .csv)</button>
         <input type="file" id="local-import-file" accept=".xlsx,.csv,.xls,text/csv" hidden />
         <button type="button" class="secondary" id="local-export-xlsx">📤 Exporter en .xlsx</button>
         <button type="button" class="secondary" id="local-export-csv">📤 Exporter en .csv</button>
       </div>
       <p class="hint">Pour préparer un import : <button type="button" class="link-btn inline-link" id="local-template-xlsx">modèle vierge .xlsx</button> ou <button type="button" class="link-btn inline-link" id="local-template-csv">modèle vierge .csv</button>, une ligne par snippet, colonnes <code>declencheur</code> et <code>contenu</code>. Le <code>/</code> initial est ajouté s'il manque. Si un déclencheur existe déjà, l'import vous demande quoi faire.</p>
-      <p class="hint" id="local-status"></p>
+      <p class="hint" id="local-status" role="status"></p>
 
       <div class="local-add">
         <h3>➕ Ajouter un snippet</h3>
@@ -78,16 +78,16 @@
       <div class="row-between">
         <h2>📥 DatAviso AI (<span id="imported-count">0</span>)</h2>
         <div class="filters">
-          <input type="text" id="imported-search" placeholder="Rechercher..." />
+          <input type="search" id="imported-search" placeholder="Rechercher..." aria-label="Rechercher dans les données DatAviso AI" />
         </div>
       </div>
       <p class="hint" id="imported-meta">Importez vos données DatAviso AI (fichier .txt), ici ou depuis le popup de l'icône. Sur Aviso, une icône verte apparaît sur les lignes dont le Référentiel figure ci-dessous et ajoute ces champs dans "Dispositions réalisées" — sans le titre de l'article.</p>
       <div class="button-row">
-        <label class="file-label" for="imported-file">📄 Importer un fichier .txt</label>
+        <button type="button" data-fichier="imported-file">📄 Importer un fichier .txt</button>
         <input type="file" id="imported-file" accept=".txt,text/plain" hidden />
         <button type="button" class="danger" id="imported-clear">🗑️ Effacer les données DatAviso AI</button>
       </div>
-      <p class="hint" id="imported-status"></p>
+      <p class="hint" id="imported-status" role="status"></p>
       <details id="imported-details" class="table-details">
         <summary>Afficher les articles</summary>
         <table id="imported-table">
@@ -122,7 +122,7 @@
     </dialog>
 
     <section class="card">
-      <button id="toggle-advanced" class="link-btn">⚙️ Paramètres avancés ▾</button>
+      <button type="button" id="toggle-advanced" class="link-btn" aria-expanded="false" aria-controls="advanced-panel">⚙️ Paramètres avancés ▾</button>
       <div id="advanced-panel" hidden>
 
         <div class="advanced-block">
@@ -132,7 +132,7 @@
           <input type="text" id="sheet-url" placeholder="https://docs.google.com/spreadsheets/d/.../edit" />
           <label for="webapp-url">Adresse de l'application Web (Apps Script)</label>
           <input type="text" id="webapp-url" placeholder="https://script.google.com/macros/s/.../exec" />
-          <p class="hint" id="sheet-url-status"></p>
+          <p class="hint" id="sheet-url-status" role="status"></p>
         </div>
 
         <div class="advanced-block">
@@ -168,14 +168,14 @@
           <h3>Mode administrateur</h3>
           <p class="hint">Réservé au garant du Clausier Commun. Le code se définit dans le tableau Google Sheets (menu Clausier &gt; Définir le code administrateur) et n'est vérifié que par lui : il n'est retenu que sur ce poste.</p>
           <div id="admin-inactif" class="row-between">
-            <input type="password" id="admin-code" placeholder="Code administrateur" autocomplete="off" />
+            <input type="password" id="admin-code" placeholder="Code administrateur" aria-label="Code administrateur" autocomplete="off" />
             <button type="button" class="secondary" id="admin-activer">Activer</button>
           </div>
           <div id="admin-actif" class="row-between" hidden>
             <span>✅ Mode administrateur actif sur ce poste</span>
             <button type="button" class="secondary" id="admin-desactiver">Désactiver</button>
           </div>
-          <p class="hint" id="admin-status"></p>
+          <p class="hint" id="admin-status" role="status"></p>
         </div>
 
         <div class="advanced-block">
