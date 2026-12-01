@@ -8,54 +8,75 @@
 </head>
 <body>
   <div class="popup">
-    <div class="entete">
+    <header class="entete">
       <h1><img src="icons/icon32.png" alt="" /> DatAviso</h1>
-      <a href="#" id="open-tutoriel" class="tuto-link" title="Revoir le tutoriel">🎓 Tutoriel</a>
-    </div>
-    <button id="open-clausier">📒 Modifier le Clausier Personnel</button>
-    <a href="#" id="open-sheet-link" target="_blank" rel="noopener noreferrer" class="btn-secondary">📄 Consulter le Clausier Commun</a>
+      <a href="#" id="open-tutoriel" class="tuto-link" title="Revoir le tutoriel">Tutoriel</a>
+    </header>
 
-    <section class="admin" id="admin" hidden>
-      <h2>🛡️ Administration</h2>
+    <!-- État des clausiers : la première question d'un utilisateur qui ne voit pas ses icônes
+         dans Aviso est « est-ce que c'est chargé ? ». Rempli par popup.js. -->
+    <p class="etat" id="etat-clausiers" role="status"></p>
+
+    <!-- Les deux clausiers, chacun dans la couleur de sa source (DESIGN.md, règle de la source) :
+         jaune pour le Personnel, sarcelle pour le tableau du Commun. -->
+    <div class="clausiers">
+      <button type="button" id="open-clausier" class="btn btn-perso">
+        <span class="tuile"><img src="icons/local16.svg" alt="" /></span>
+        Modifier le Clausier Personnel
+      </button>
+      <a href="https://docs.google.com/spreadsheets/d/1H2rBzMQzZk74Bk2Z_Mo8lXAdYea7Mi7WfzVruBahd_I/edit" id="open-sheet-link" target="_blank" rel="noopener noreferrer" class="btn btn-tableau">
+        <span class="tuile"><img src="icons/icon16.png" alt="" /></span>
+        Consulter le Clausier Commun
+      </a>
+    </div>
+
+    <section class="bloc import" aria-labelledby="titre-import">
+      <h2 id="titre-import"><img src="icons/imported16.svg" alt="" /> DatAviso AI</h2>
+      <p class="hint" id="import-count"></p>
+      <button type="button" class="btn btn-dossier" id="import-bouton" data-fichier="import-file">Importer un fichier .txt</button>
+      <input type="file" id="import-file" accept=".txt,text/plain" hidden />
+      <button type="button" id="import-clear" class="btn btn-danger" hidden>Effacer les données DatAviso AI</button>
+      <p class="hint" id="import-status" role="status"></p>
+    </section>
+
+    <section class="bloc admin" id="admin" aria-labelledby="titre-admin" hidden>
+      <h2 id="titre-admin">Administration</h2>
       <div class="admin-ligne">
         <span><span class="pastille rouge" id="admin-inst-n">0</span> <span id="admin-inst-libelle">nouvelle installation</span></span>
         <button type="button" id="admin-inst-vu" class="mini-btn" hidden>Vu</button>
       </div>
       <div class="admin-ligne">
         <span><span class="pastille jaune" id="admin-revue-n">0</span> <span id="admin-revue-libelle">proposition à revoir</span></span>
-        <a href="#" id="admin-revue-tableau" target="_blank" rel="noopener noreferrer" class="mini-btn" hidden>Tableau</a>
+        <a href="https://docs.google.com/spreadsheets/d/1H2rBzMQzZk74Bk2Z_Mo8lXAdYea7Mi7WfzVruBahd_I/edit" id="admin-revue-tableau" target="_blank" rel="noopener noreferrer" class="mini-btn" hidden>Tableau</a>
       </div>
-      <button type="button" id="admin-stats" class="btn-secondary">📊 Statistiques d'utilisation</button>
+      <button type="button" id="admin-stats" class="btn btn-secondaire">Statistiques d'utilisation</button>
       <p class="hint" id="admin-status" role="status"></p>
     </section>
 
-    <section class="import">
-      <h2>📥 DatAviso AI</h2>
-      <p class="hint" id="import-count"></p>
-      <div class="import-actions">
-        <button type="button" class="file-btn" data-fichier="import-file">📄 Importer un fichier .txt</button>
-        <input type="file" id="import-file" accept=".txt,text/plain" hidden />
-        <button id="import-clear" class="danger-btn">🗑️ Effacer les données DatAviso AI</button>
-      </div>
-      <p class="hint" id="import-status" role="status"></p>
-    </section>
-
-    <section class="feedback">
-      <h2>💬 Une remarque, une idée, un bug ?</h2>
-      <p class="hint">Dites-le-nous via le formulaire. Laissez vos coordonnées si vous souhaitez être recontacté.</p>
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSfoqLX5kXZhK2A4SbFiMto1reNpPCfbhWqesYWk2ubZmwHTVw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" class="btn-secondary">✉️ Donner mon avis</a>
-    </section>
-
-    <section class="share">
-      <h2>🤝 Partager avec mes collègues</h2>
-      <div class="share-actions">
-        <button type="button" id="share-copy" class="btn-secondary">🔗 Copier le lien</button>
-        <a href="#" id="share-mail" class="btn-secondary">✉️ Par e-mail</a>
+    <!-- Actions rares (partage, avis, réglages) : une ligne chacune en pied, pour laisser le haut
+         du popup aux gestes quotidiens. -->
+    <footer class="pied">
+      <div class="pied-ligne">
+        <span class="pied-libelle">Collègues</span>
+        <span class="pied-actions">
+          <button type="button" id="share-copy" class="lien">Copier le lien</button>
+          <a href="#" id="share-mail" class="lien">Par e-mail</a>
+        </span>
       </div>
       <p class="hint" id="share-status" role="status"></p>
-    </section>
-
-    <a href="#" id="open-options" class="link-btn">⚙️ Paramètres</a>
+      <div class="pied-ligne">
+        <span class="pied-libelle">Une idée, un bug ?</span>
+        <span class="pied-actions">
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSfoqLX5kXZhK2A4SbFiMto1reNpPCfbhWqesYWk2ubZmwHTVw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" class="lien" title="Laissez vos coordonnées dans le formulaire si vous souhaitez être recontacté">Donner mon avis</a>
+        </span>
+      </div>
+      <div class="pied-ligne">
+        <span class="pied-libelle">Réglages</span>
+        <span class="pied-actions">
+          <a href="#" id="open-options" class="lien">Paramètres</a>
+        </span>
+      </div>
+    </footer>
   </div>
   <script src="imported-data.js"></script>
   <script src="partage.js"></script>

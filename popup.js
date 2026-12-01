@@ -13,6 +13,49 @@ chrome.storage.sync.get(['syncSettings'], (res) => {
   document.getElementById('admin-revue-tableau').href = s.sheetUrl || DEFAULT_SHEET_URL;
 });
 
+// ---------- État des clausiers ----------
+// Une ligne sous l'en-tête : combien de snippets sont chargés et quand le Clausier Commun a été
+// synchronisé. Elle répond sans ouvrir les Paramètres à « pourquoi je ne vois pas d'icônes ? ».
+// Une synchro qui a échoué (syncWarning, voir pullFromSheet) passe en alerte, avec un lien vers
+// les Paramètres où le bandeau détaille le problème.
+function depuis(iso) {
+  const t = Date.parse(iso);
+  if (!t) return '';
+  const min = Math.round((Date.now() - t) / 60000);
+  if (min < 1) return "à l'instant";
+  if (min < 60) return `il y a ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `il y a ${h} h`;
+  return `le ${new Date(t).toLocaleDateString('fr-FR')}`;
+}
+
+function pluriel(n, mot) { return `${n} ${mot}${n > 1 ? 's' : ''}`; }
+
+function renderEtat() {
+  chrome.storage.local.get(['snippets', 'localSnippets', 'lastSync', 'syncWarning'], (res) => {
+    const el = document.getElementById('etat-clausiers');
+    const nbCommun = (res.snippets || []).length;
+    const nbPerso = (res.localSnippets || []).length;
+    el.textContent = '';
+    el.classList.toggle('alerte', !!res.syncWarning);
+    if (res.syncWarning) {
+      el.append('Synchro du Clausier Commun en échec, copie locale conservée. ');
+      const a = document.createElement('a');
+      a.href = '#';
+      a.textContent = 'Voir les Paramètres';
+      a.addEventListener('click', (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); window.close(); });
+      el.append(a);
+      return;
+    }
+    // Deux lignes courtes plutôt qu'une phrase coupée n'importe où à 300 px.
+    const ligne = (...morceaux) => { const d = document.createElement('span'); d.append(...morceaux); el.append(d); };
+    const gras = (t) => { const b = document.createElement('strong'); b.textContent = t; return b; };
+    ligne('Snippets : ', gras(String(nbCommun)), ` commun${nbCommun > 1 ? 's' : ''} · `, gras(String(nbPerso)), ` personnel${nbPerso > 1 ? 's' : ''}`);
+    ligne(res.lastSync ? `Clausier Commun synchronisé ${depuis(res.lastSync)}` : 'Clausier Commun pas encore synchronisé');
+  });
+}
+renderEtat();
+
 // ---------- Mode administrateur (#119) ----------
 // Section affichée seulement quand le mode est actif sur ce poste. Les compteurs s'affichent
 // d'abord tels que la dernière synchro les a laissés, puis sont redemandés au tableau.
@@ -41,7 +84,7 @@ chrome.storage.local.get(['adminCode', 'adminEtat'], (res) => {
   chrome.runtime.sendMessage({ type: 'ADMIN', demande: 'etat' }, (rep) => {
     if (chrome.runtime.lastError) return;
     if (rep && rep.ok) { renderAdmin(rep.etat); statut.textContent = ''; }
-    else statut.textContent = `⚠️ ${(rep && rep.error) || 'Tableau injoignable'}`;
+    else statut.textContent = `${(rep && rep.error) || 'Tableau injoignable'} : chiffres du dernier relevé.`;
   });
 });
 
@@ -79,17 +122,21 @@ const importCountEl = document.getElementById('import-count');
 function renderImportCount() {
   chrome.storage.local.get(['importedArticles', 'importedMeta'], (res) => {
     const articles = res.importedArticles || [];
+    const bouton = document.getElementById('import-bouton');
     document.getElementById('import-clear').hidden = !articles.length;
     if (!articles.length) {
-      importCountEl.textContent = 'Aucune donnée DatAviso AI pour le moment.';
+      importCountEl.textContent = 'Chargez le fichier .txt produit par l\'analyse DatAviso AI du dossier : ses articles apparaîtront en vert dans Aviso.';
+      bouton.textContent = 'Importer un fichier .txt';
       return;
     }
     const meta = res.importedMeta || {};
-    const quand = meta.importedAt ? new Date(meta.importedAt).toLocaleDateString() : '';
+    const quand = meta.importedAt ? new Date(meta.importedAt).toLocaleDateString('fr-FR') : '';
     const source = meta.source ? ` depuis ${meta.source}` : '';
     importCountEl.textContent =
       `${articles.length} article${articles.length > 1 ? 's' : ''} importé${articles.length > 1 ? 's' : ''}` +
       (quand ? ` le ${quand}${source}` : '') + '.';
+    // Un import remplace tout : le libellé le dit avant le clic, plutôt qu'après.
+    bouton.textContent = 'Remplacer par un autre fichier .txt';
   });
 }
 
@@ -99,14 +146,20 @@ function runImport(text, source) {
     importStatusEl.textContent = '❌ Aucun article détecté. Chaque bloc doit commencer par une ligne du type "GN 12 — Titre".';
     return;
   }
-  chrome.storage.local.set({
-    importedArticles: articles,
-    importedMeta: { importedAt: new Date().toISOString(), source, count: articles.length }
-  }, () => {
-    const codes = articles.slice(0, 3).map(a => a.code).join(', ');
-    importStatusEl.textContent =
-      `✅ ${articles.length} article${articles.length > 1 ? 's' : ''} importé${articles.length > 1 ? 's' : ''} (${codes}${articles.length > 3 ? '…' : ''}).`;
-    renderImportCount();
+  chrome.storage.local.get(['importedMeta'], (avant) => {
+    const ancien = avant.importedMeta && avant.importedMeta.count ? avant.importedMeta : null;
+    chrome.storage.local.set({
+      importedArticles: articles,
+      importedMeta: { importedAt: new Date().toISOString(), source, count: articles.length }
+    }, () => {
+      const codes = articles.slice(0, 3).map(a => a.code).join(', ');
+      const remplace = ancien
+        ? ` Remplace les ${ancien.count} article${ancien.count > 1 ? 's' : ''}${ancien.source ? ` de ${ancien.source}` : ''}.`
+        : '';
+      importStatusEl.textContent =
+        `✅ ${articles.length} article${articles.length > 1 ? 's' : ''} importé${articles.length > 1 ? 's' : ''} (${codes}${articles.length > 3 ? '…' : ''}).` + remplace;
+      renderImportCount();
+    });
   });
 }
 
@@ -160,4 +213,9 @@ document.getElementById('open-options').addEventListener('click', (e) => {
   e.preventDefault();
   chrome.runtime.openOptionsPage();
   window.close();
+});
+
+chrome.storage.onChanged.addListener((changes, zone) => {
+  if (zone !== 'local') return;
+  if (changes.snippets || changes.localSnippets || changes.lastSync || changes.syncWarning) renderEtat();
 });

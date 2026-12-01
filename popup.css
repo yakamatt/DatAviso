@@ -1,4 +1,7 @@
-/* Jetons : jetons.css, chargé avant cette feuille. */
+/* Jetons : jetons.css, chargé avant cette feuille.
+   Aucun style n'est posé sur l'élément <button> lui-même : jusqu'en v2.35.4, `button:hover`
+   l'emportait sur la classe d'un bouton secondaire et rendait son texte invisible au survol.
+   Chaque bouton tient tout son style de sa classe. */
 
 * { box-sizing: border-box; }
 
@@ -10,13 +13,17 @@ body {
   width: 300px;
 }
 
+::selection { background: var(--accent-wash); color: var(--ink); }
+
 .popup {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 16px;
+  padding: 14px 16px 12px;
 }
 
+/* ---------- En-tête ---------- */
+.entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 h1 {
   margin: 0;
   display: flex;
@@ -26,120 +33,141 @@ h1 {
   font-size: 15px;
   font-weight: 700;
 }
-.entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+h1 img { width: 20px; height: 20px; display: block; border-radius: 4px; }
 .tuto-link {
   flex-shrink: 0;
-  color: var(--accent-hover);
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
   background: var(--accent-wash);
+  color: var(--accent-hover);
   font-size: 11.5px;
   font-weight: 600;
   text-decoration: none;
-  padding: 4px 9px;
-  border-radius: 999px;
 }
 .tuto-link:hover { filter: brightness(0.95); }
-h1 img { width: 20px; height: 20px; display: block; border-radius: 5px; }
 
-button {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border: none;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: var(--font-sans);
-  transition: background 0.15s ease;
+/* ---------- État des clausiers ---------- */
+.etat {
+  margin: -2px 0 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
 }
-button:hover { background: var(--accent-hover); }
-button:disabled { opacity: 0.6; cursor: default; }
+.etat:empty { display: none; }
+.etat strong { color: var(--ink); font-weight: 600; }
+.etat span { display: block; }
+/* Alerte de synchro : contour rouge, jamais d'aplat (DESIGN.md, Danger). */
+.etat.alerte {
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--danger-border);
+  border-radius: 8px;
+  color: var(--danger-ink);
+}
+.etat a { color: inherit; font-weight: 600; text-underline-offset: 2px; }
 
-.btn-secondary {
-  display: block;
+/* ---------- Boutons ---------- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
   text-align: center;
-  background: var(--accent-wash);
-  color: var(--accent-hover);
-  border: none;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: var(--font-sans);
   text-decoration: none;
-  transition: filter 0.15s ease;
+  cursor: pointer;
+  transition: background-color 0.15s ease, filter 0.15s ease;
 }
-.btn-secondary:hover { filter: brightness(0.95); }
+.btn[hidden] { display: none; }
+.btn:disabled { opacity: 0.6; cursor: default; }
 
-.hint { margin: 0; color: var(--ink-muted); font-size: 12px; line-height: 1.5; min-height: 1.5em; }
-/* Un message d'état vide ne réserve pas de ligne : il laissait un trou sous chaque section.
-   Il reste rendu (hauteur nulle), pour que role="status" annonce le texte quand il arrive. */
-.hint:empty { min-height: 0; }
+/* Petite tuile blanche sous l'icône de la source : l'icône jaune reste lisible sur le bouton
+   jaune, l'icône bleue sur la sarcelle. */
+.tuile {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #ffffff;
+}
+.tuile img { width: 16px; height: 16px; display: block; }
 
-.share-actions { display: flex; gap: 6px; }
-.share-actions .btn-secondary { flex: 1; padding: 8px 10px; font-size: 12.5px; }
+.clausiers { display: flex; flex-direction: column; gap: 6px; }
+.clausiers .btn { justify-content: flex-start; min-height: 40px; padding: 8px 12px 8px 10px; font-size: 13.5px; }
 
-.admin, .import, .feedback, .share {
+/* Clausier Personnel : jaune, encre foncée. */
+.btn-perso { background: var(--jaune); color: var(--jaune-ink); }
+.btn-perso:hover { filter: brightness(0.94); }
+.btn-perso:focus-visible { outline-color: var(--jaune-ink); }
+
+/* Le tableau Google Sheets du Clausier Commun : sarcelle. */
+.btn-tableau { background: var(--info-plein); color: var(--info-plein-ink); }
+.btn-tableau:hover { filter: brightness(0.92); }
+.btn-tableau:focus-visible { outline-color: var(--info-plein); }
+
+/* DatAviso AI : voile vert, texte vert foncé. */
+.btn-dossier { background: var(--vert-wash); color: var(--vert-ink); }
+.btn-dossier:hover { filter: brightness(0.95); }
+.btn-dossier:focus-visible { outline-color: var(--vert-ink); }
+
+.btn-secondaire { background: var(--accent-wash); color: var(--accent-hover); }
+.btn-secondaire:hover { filter: brightness(0.95); }
+
+/* Action destructrice : contour rouge, jamais d'aplat. */
+.btn-danger {
+  min-height: 30px;
+  padding: 5px 12px;
+  background: none;
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  font-size: 12px;
+}
+.btn-danger:hover { background: var(--danger-wash); }
+.btn-danger:focus-visible { outline-color: var(--danger); }
+
+/* ---------- Sections ---------- */
+.bloc {
   display: flex;
   flex-direction: column;
   gap: 7px;
   border-top: 1px solid var(--border);
-  padding-top: 10px;
+  padding-top: 12px;
+  margin-top: 2px;
 }
-.admin h2, .import h2, .feedback h2, .share h2 {
+.bloc h2 {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-mono);
   font-size: 12.5px;
   font-weight: 700;
 }
-.feedback .btn-secondary { padding: 8px 12px; font-size: 12.5px; }
+.bloc h2 img { width: 16px; height: 16px; display: block; }
 
-.import-actions { display: flex; flex-direction: column; gap: 6px; }
-.import-actions button { padding: 8px 12px; font-size: 12.5px; }
+.hint { margin: 0; color: var(--ink-muted); font-size: 12px; line-height: 1.5; }
+/* Un message d'état vide ne prend pas de place. Il reste rendu (hauteur nulle), pour que
+   role="status" annonce le texte quand il arrive. */
+.hint:empty { margin-top: -7px; }
 
-.file-btn {
-  display: block;
-  text-align: center;
-  background: var(--accent-wash);
-  color: var(--accent-hover);
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: filter 0.15s ease;
-}
-/* .file-btn est un vrai <button> : sans ce fond, button:hover (plus précis que .file-btn)
-   posait le bleu plein sous un texte bleu foncé. */
-.file-btn:hover { background: var(--accent-wash); filter: brightness(0.95); }
-.file-btn { border: none; font-family: var(--font-sans); width: 100%; }
-
-/* Action destructrice : teinte rouge discrète, pour ne pas la confondre au clic avec le bouton
-   d'import juste au-dessus. Masquée tant qu'il n'y a rien à effacer. */
-.danger-btn {
-  background: none;
-  color: var(--danger);
-  border: 1px solid var(--danger-border);
-  padding: 7px 12px;
-  font-size: 12px;
-}
-.danger-btn:hover { background: var(--danger-wash); }
-.danger-btn[hidden] { display: none; }
-
-.link-btn {
-  color: var(--accent-hover);
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: none;
-  border-top: 1px solid var(--border);
-  padding-top: 10px;
-}
-.link-btn:hover { text-decoration: underline; }
-
-/* Mode administrateur (#119) : masqué hors mode, ses pastilles reprennent les couleurs du badge. */
+/* ---------- Administration (#119) ---------- */
 .admin[hidden], .admin [hidden] { display: none; }
-.admin-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+.admin-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; min-height: 26px; }
+/* Pastilles : mêmes couleurs que le badge de l'icône, dont elles détaillent le compte. */
 .pastille {
   display: inline-block;
   min-width: 20px;
@@ -148,18 +176,65 @@ button:disabled { opacity: 0.6; cursor: default; }
   text-align: center;
   font-weight: 700;
   font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
 }
 .pastille.rouge { background: #d93025; color: #ffffff; }
 .pastille.jaune { background: #f9ab00; color: #000000; }
 .pastille.zero { background: var(--accent-wash); color: var(--ink-muted); }
 .mini-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
   background: var(--accent-wash);
   color: var(--accent-hover);
-  padding: 3px 10px;
-  border-radius: 999px;
+  font-family: var(--font-sans);
   font-size: 11.5px;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
 }
-.mini-btn:hover { background: var(--accent-wash); filter: brightness(0.95); }
-.admin .btn-secondary { padding: 8px 12px; font-size: 12.5px; }
+.mini-btn:hover { filter: brightness(0.95); }
+
+/* ---------- Pied : actions rares ---------- */
+.pied {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  margin-top: 2px;
+}
+.pied .hint:empty { margin-top: 0; }
+.pied .hint { padding: 0 0 4px; }
+.pied-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+}
+.pied-libelle { color: var(--ink-muted); font-size: 12px; }
+.pied-actions { display: flex; align-items: center; gap: 2px; }
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--accent-hover);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lien:hover { background: var(--accent-wash); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+}
