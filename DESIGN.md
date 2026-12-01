@@ -227,7 +227,7 @@ Coins doux et réguliers, jamais tranchants ni bulles : 4 px pour un `code`, 8 p
 - **Secondary :** voile bleu, texte bleu profond ; survol par `brightness(0.95)`.
 - **Tableau :** sarcelle, pour le lien vers le Google Sheets, à côté d'un bouton principal de même gabarit.
 - **Danger :** fond transparent, texte rouge, contour rouge pâle ; survol en voile rouge.
-- **Personnel :** jaune et encre jaune, dans la fenêtre d'édition d'Aviso.
+- **Personnel :** jaune et encre jaune (`--jaune-ink`), dans la fenêtre d'édition d'Aviso et dans le popup.
 - **Lien-bouton :** texte bleu profond sans fond, souligné au survol, pour les actions de ligne (Modifier, Supprimer).
 
 ### Cards / Containers

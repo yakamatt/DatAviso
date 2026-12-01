@@ -13,14 +13,14 @@ Remplace automatiquement un texte court (ex: `;sig`) par un texte prédéfini, d
 
 ## 2. Utiliser l'extension
 
-- À l'installation, un **tutoriel** visuel d'une seule page s'ouvre dans un onglet (les clausiers, les boutons Réglementation, la frappe d'un déclencheur, puis les liens d'affaire et la copie du numéro) ; le lien **"🎓 Tutoriel"** en haut du popup permet de le revoir.
-- Cliquez sur l'icône de l'extension pour ouvrir le petit menu ("popup") : **"📒 Modifier le Clausier Personnel"** (ouvre la page Paramètres sur cette section), **"📄 Consulter le Clausier Commun"** (ouvre le Google Sheets), l'import **DatAviso AI**, un lien **"✉️ Donner mon avis"** vers le formulaire de retour, **"🤝 Partager avec mes collègues"** (copie le lien de la fiche du Chrome Web Store, ou prépare un e-mail qui le contient), et le lien **"⚙️ Paramètres"**.
+- À l'installation, un **tutoriel** visuel d'une seule page s'ouvre dans un onglet (les clausiers, les boutons Réglementation, la frappe d'un déclencheur, puis les liens d'affaire et la copie du numéro) ; le lien **"Tutoriel"** en haut du popup permet de le revoir.
+- Cliquez sur l'icône de l'extension pour ouvrir le petit menu ("popup"). En tête, une ligne d'état : nombre de snippets communs et personnels, date de la dernière synchro du Clausier Commun (encadrée de rouge, avec un lien vers les Paramètres, si elle a échoué). Puis les deux clausiers dans la couleur de leur source : **"Modifier le Clausier Personnel"** en jaune (ouvre la page Paramètres sur cette section) et **"Consulter le Clausier Commun"** en sarcelle (ouvre le Google Sheets). Ensuite l'import **DatAviso AI** (en vert ; une fois un dossier chargé, le bouton annonce qu'un nouvel import le remplace). En pied, une ligne par action rare : **Copier le lien** ou **Par e-mail** pour partager la fiche du Chrome Web Store avec vos collègues, **Donner mon avis** (formulaire de retour) et **Paramètres**.
 - Un snippet a un **déclencheur** (ex: `;sig`, `/adresse`) et un **contenu**.
 - Tapez le déclencheur dans n'importe quel champ (Gmail, formulaires web, réseaux sociaux, contenteditable, champ « Remarque » d'Aviso...) : après une courte temporisation (1 seconde par défaut, réglable), il se remplace par le contenu — les sauts de ligne et retours à la ligne sont respectés.
 - Seule une **frappe au clavier** déclenche l'expansion (y compris coller avec Ctrl/Cmd+V) : un déclencheur collé à la souris ou dicté reste tel quel, et une page ne peut pas faire développer un déclencheur à votre place pour lire le snippet (#124).
 - **Deux clausiers** : à déclencheur égal, le snippet du **Clausier Personnel l'emporte** sur celui du Clausier Commun (voir section 2 ter).
 - Placeholders disponibles : `{date}`, `{time}`, `{cursor}` (repositionne le curseur après expansion).
-- **Clausier Commun en lecture seule** : ses snippets se créent, se modifient et se suppriment dans le tableau Google Sheets partagé (bouton "📄 Consulter le Clausier Commun" du popup ou de la page Paramètres).
+- **Clausier Commun en lecture seule** : ses snippets se créent, se modifient et se suppriment dans le tableau Google Sheets partagé (bouton "Consulter le Clausier Commun" du popup ou de la page Paramètres).
 - **Mise à jour du Clausier Commun** : il se met à jour automatiquement en arrière-plan (fréquence réglable, toutes les heures par défaut — voir Paramètres avancés). Pour forcer une actualisation immédiate : "🔄 Forcer l'actualisation du Clausier Commun" en haut de la page Paramètres.
 - **Zone de test** : sur la page Paramètres, un champ de texte libre permet de taper un déclencheur existant et de voir l'expansion se produire en direct — pratique pour vérifier que tout fonctionne sans avoir à ouvrir un autre site.
 - **Intégration Aviso** : sur l'application Aviso, des icônes apparaissent automatiquement à côté de "Dispositions réalisées", selon le code du "Référentiel" de la ligne (ex: "GN 4"). De gauche à droite :
@@ -136,7 +136,7 @@ L'extension lit le Sheet à chaque récupération ("🔄 Forcer l'actualisation 
 
 **Garde-fou** : si le tableau distant revient vide alors que des snippets sont enregistrés localement, la synchro est refusée et la copie locale conservée — un bandeau d'alerte s'affiche alors dans la page Paramètres. Un tableau vidé par accident ne fait donc pas disparaître la dernière copie des snippets. Pour vider délibérément le tableau, supprimez d'abord les snippets locaux (ou réinstallez l'extension).
 
-Pour ajouter, modifier ou supprimer un snippet du Clausier Commun : faites-le directement dans le Google Sheet (lien "📄 Consulter le Clausier Commun" du popup ou de la page Paramètres), puis forcez l'actualisation pour récupérer le résultat sans attendre la synchro automatique.
+Pour ajouter, modifier ou supprimer un snippet du Clausier Commun : faites-le directement dans le Google Sheet (lien "Consulter le Clausier Commun" du popup ou de la page Paramètres), puis forcez l'actualisation pour récupérer le résultat sans attendre la synchro automatique.
 
 ### e. Revue du Clausier Commun à partir des sauvegardes (garant)
 Le menu **Clausier** du Google Sheets (ajouté par `Code.gs`, visible des éditeurs du tableau) aide le garant du Clausier Commun à profiter des Clausiers Personnels sauvegardés :
@@ -160,7 +160,7 @@ Le menu **Clausier** du Google Sheets (ajouté par `Code.gs`, visible des édite
 
 **Clausier > Définir le code administrateur** fixe le code du **mode administrateur** de l'extension (12 caractères au moins, stocké en empreinte dans les propriétés du script). Saisi dans Paramètres avancés > Mode administrateur, il donne au garant, sur ce poste seulement :
 - un **compteur sur l'icône** : nouvelles installations (rouge) et propositions pas encore dans la revue (jaune), détaillées dans le popup ;
-- une **page de statistiques** avec graphiques (popup > 📊 Statistiques d'utilisation) ;
+- une **page de statistiques** avec graphiques (popup > Statistiques d'utilisation) ;
 - un **clic droit** sur tout champ de saisie ou texte sélectionné : créer un snippet personnel, ou proposer un snippet au Clausier Commun. La proposition arrive dans la prochaine revue, en tête, marquée 🛡️ *proposé par le garant* ; rien n'est écrit dans `Snippets` avant « Appliquer les décisions ». Le champ cliqué est **retenu** : à chaque retour sur la page, les icônes d'Aviso flottent à son coin haut droit. Le « + » gris apparaît tant qu'il n'y a pas de snippet personnel, sinon l'icône jaune, puis l'icône bleue dès que le snippet existe dans le Clausier Commun. Un clic ajoute le snippet à la fin du champ ; le ✕, au survol, oublie le champ.
 
 Le script doit être redéployé en « Nouvelle version » (API v7). Après 10 codes faux en un quart d'heure, le mode administrateur est suspendu un quart d'heure pour tous.

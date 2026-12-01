@@ -36,10 +36,14 @@
   /* Jaune : le Clausier Personnel, comme ses icônes sur Aviso. */
   --jaune: #f2b705;
   --jaune-wash: #fdf4d6;
+  /* Encre sur le jaune : le blanc ne s'y lit pas (DESIGN.md, encre foncée sur jaune). */
+  --jaune-ink: #3d2e00;
 
   /* Vert : DatAviso AI. */
   --vert: #1f8a4c;
   --vert-wash: #e3f4ea;
+  /* Texte vert sur le voile vert : --vert n'y donne que 3,9:1, celui-ci 6:1. */
+  --vert-ink: #17683a;
 
   --danger: #b3261e;
   --danger-border: #eccbc8;
@@ -72,6 +76,7 @@
 
     --jaune-wash: #3a3014;
     --vert-wash: #13301f;
+    --vert-ink: #7fd8a4;
 
     --danger: #f2938c;
     --danger-border: #5c2a27;

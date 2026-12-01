@@ -1,5 +1,16 @@
 # Changelog — DatAviso
 
+## v2.35.5 — 2026-12-01
+- **Refonte du popup**, suite à la critique d'interface du 1er décembre (24/40) :
+  - **Une ligne d'état en tête** : nombre de snippets communs et personnels, et date de la dernière synchro du Clausier Commun. Elle répond sans ouvrir les Paramètres à « pourquoi je ne vois pas d'icônes dans Aviso ? ». Si la synchro a échoué (tableau revenu vide), la ligne passe en alerte, contour rouge, avec un lien vers les Paramètres. Elle se met à jour si une synchro se termine popup ouvert
+  - **Les clausiers dans la couleur de leur source**, comme dans Aviso et le tutoriel : « Modifier le Clausier Personnel » en jaune (il était en bleu, la couleur du Commun), « Consulter le Clausier Commun » en sarcelle, la couleur du tableau, DatAviso AI en vert. Les vraies icônes d'Aviso remplacent les emojis (📄 désignait à la fois le Clausier Commun et l'import)
+  - **Les gestes quotidiens en haut, les actions rares en pied** : partage, avis et Paramètres tiennent chacun sur une ligne au lieu d'occuper 40 % de la hauteur. L'administration passe sous DatAviso AI
+  - **DatAviso AI dit d'où vient le fichier** quand rien n'est chargé, et **annonce le remplacement avant le clic** (« Remplacer par un autre fichier .txt ») ; le message de réussite dit ce qui a été remplacé
+  - En administration, quand le tableau ne répond pas, les compteurs sont signalés comme « chiffres du dernier relevé »
+- **Correctif : texte invisible au survol** de « Copier le lien » et « Statistiques d'utilisation » (texte de la couleur du fond, 1:1). La règle `button:hover` l'emportait sur la classe du bouton ; le popup ne stylise plus l'élément `button` lui-même
+- Finitions : cibles d'au moins 24 px (Tutoriel, Vu, Tableau), dates en français quelle que soit la langue du navigateur, liens vers le Google Sheets valides dès l'ouverture (ils valaient `#` le temps de lire les réglages). Jetons `--jaune-ink` et `--vert-ink` ajoutés à `jetons.css`
+- Tutoriel et README mis à jour avec les nouveaux libellés. Aucune action nouvelle, donc aucun compteur ; `Code.gs` ne change pas
+
 ## v2.35.4 — 2026-12-01
 - **Accessibilité des Paramètres et du popup**, suite à l'audit d'interface du 1er décembre :
   - **L'import de fichier se fait au clavier** (DatAviso AI dans le popup et les Paramètres, Clausier Personnel). Le bouton était une étiquette liée à un champ masqué : ni l'un ni l'autre n'entraient dans l'ordre de tabulation, la touche Tab sautait par-dessus. C'est désormais un vrai bouton qui ouvre le choix du fichier
