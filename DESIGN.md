@@ -195,7 +195,7 @@ Une base froide et neutre, bleu marine sur papier bleuté, où chaque teinte viv
 
 ## Layout
 
-- **Paramètres** : colonne unique centrée, `max-width` 900 px, cartes empilées avec 20 px d'écart, marges de page 32 × 40 px. L'en-tête (logo, titre, actions du Clausier Commun) reste hors carte, sur le fond.
+- **Paramètres** : colonne unique centrée, `max-width` 900 px, cartes empilées avec 20 px d'écart, marges de page 32 × 40 px. L'en-tête (logo, « DatAviso / Paramètres », lien Tutoriel, ligne d'état et actions du Clausier Commun) reste hors carte, sur le fond. Ordre des cartes : les deux sources de texte (Clausier Personnel, DatAviso AI), la zone de test, les réglages « Dans Aviso » toujours visibles, puis les Paramètres avancés repliés. Une case ou un bouton radio se pose à gauche de son libellé ; un choix croisé (trame × source) se range en grille.
 - **Popup** : largeur fixe 300 px, 16 px de marge, sections séparées par un filet (1 px) et 10 px d'espace, boutons pleine largeur.
 - **Statistiques** : `max-width` 1100 px, 16 px d'écart, en-tête qui passe à la ligne.
 - **Tutoriel** : parties espacées de 56 px, texte d'introduction limité à 760 px, maquettes d'Aviso en HTML avec les vraies icônes ; une colonne sous 820 px.
@@ -227,14 +227,16 @@ Coins doux et réguliers, jamais tranchants ni bulles : 4 px pour un `code`, 8 p
 - **Secondary :** voile bleu, texte bleu profond ; survol par `brightness(0.95)`.
 - **Tableau :** sarcelle, pour le lien vers le Google Sheets, à côté d'un bouton principal de même gabarit.
 - **Danger :** fond transparent, texte rouge, contour rouge pâle ; survol en voile rouge.
-- **Personnel :** jaune et encre jaune (`--jaune-ink`), dans la fenêtre d'édition d'Aviso et dans le popup.
+- **Personnel :** jaune et encre jaune (`--jaune-ink`), dans la fenêtre d'édition d'Aviso, le popup et l'ajout d'un snippet des Paramètres.
+- **Dossier :** voile vert et encre verte (`--vert-ink`), pour l'import DatAviso AI.
+- **Neutre :** surface blanche, contour trait appuyé, encre marine ; pour les fichiers (import, export), qui n'appartiennent à aucune source.
 - **Lien-bouton :** texte bleu profond sans fond, souligné au survol, pour les actions de ligne (Modifier, Supprimer).
 
 ### Cards / Containers
 - **Corner Style :** 12 px.
 - **Background :** surface blanche sur papier bleuté.
 - **Shadow Strategy :** ombre de fiche (voir Elevation).
-- **Border :** 1 px trait clair ; liseré supérieur jaune 4 px pour la carte du Clausier Personnel.
+- **Border :** 1 px trait clair ; liseré supérieur 4 px de la couleur de la source : jaune pour le Clausier Personnel, vert pour DatAviso AI.
 - **Internal Padding :** 22 × 24 px. Encarts internes (formulaire d'ajout) : papier bleuté, 10 px de rayon, 12 × 14 px.
 
 ### Inputs / Fields

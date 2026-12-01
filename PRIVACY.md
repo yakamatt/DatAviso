@@ -17,11 +17,11 @@ DatAviso est une extension Chrome gratuite qui remplace un raccourci court (un �
 
 ### Sauvegarde anonyme du Clausier Personnel
 
-Depuis la version 2.21.0, l'extension envoie au Google Sheets du Clausier Commun une copie des snippets personnels ajoutés ou modifiés : déclencheur, texte, identifiant aléatoire et date. L'identifiant est créé à l'installation et ne contient ni nom, ni adresse e-mail, ni information sur le compte. Cette copie ne sert qu'à enrichir le Clausier Commun ; elle n'est ni vendue, ni partagée avec des tiers, ni relue par l'extension. L'utilisateur peut la désactiver dans Paramètres avancés > Sauvegarde anonyme du Clausier Personnel. Le texte saisi dans les pages web n'est jamais envoyé.
+Depuis la version 2.21.0, l'extension envoie au Google Sheets du Clausier Commun une copie des snippets personnels ajoutés ou modifiés : déclencheur, texte, identifiant aléatoire et date. L'identifiant est créé à l'installation et ne contient ni nom, ni adresse e-mail, ni information sur le compte. Cette copie ne sert qu'à enrichir le Clausier Commun ; elle n'est ni vendue, ni partagée avec des tiers, ni relue par l'extension. L'utilisateur peut la désactiver dans Paramètres avancés > Participation anonyme > copie anonyme du Clausier Personnel. Le texte saisi dans les pages web n'est jamais envoyé.
 
 ### Statistiques d'utilisation anonymes
 
-Depuis la version 2.22.0, l'extension compte combien de fois chacune de ses fonctions a servi (une expansion au clavier, un clic sur une icône d'Aviso ou un lien d'affaire, un import, l'ouverture du popup…) et envoie ces totaux, par jour, au même Google Sheets, avec la version installée, le nombre de snippets personnels et le nombre d'articles DatAviso AI importés. Ils sont rattachés au même identifiant aléatoire que la sauvegarde, sans nom, ni adresse e-mail, ni information sur le compte. Ils ne contiennent jamais le texte tapé ou inséré, les pages visitées, les déclencheurs ni les données d'Aviso. Ils servent uniquement à mesurer l'adoption de l'extension et à savoir quelles fonctions servent ; ils sont conservés 24 mois, puis supprimés. L'utilisateur peut les désactiver dans Paramètres avancés > Statistiques d'utilisation anonymes ; les compteurs pas encore envoyés sont alors effacés.
+Depuis la version 2.22.0, l'extension compte combien de fois chacune de ses fonctions a servi (une expansion au clavier, un clic sur une icône d'Aviso ou un lien d'affaire, un import, l'ouverture du popup…) et envoie ces totaux, par jour, au même Google Sheets, avec la version installée, le nombre de snippets personnels et le nombre d'articles DatAviso AI importés. Ils sont rattachés au même identifiant aléatoire que la sauvegarde, sans nom, ni adresse e-mail, ni information sur le compte. Ils ne contiennent jamais le texte tapé ou inséré, les pages visitées, les déclencheurs ni les données d'Aviso. Ils servent uniquement à mesurer l'adoption de l'extension et à savoir quelles fonctions servent ; ils sont conservés 24 mois, puis supprimés. L'utilisateur peut les désactiver dans Paramètres avancés > Participation anonyme > statistiques d'utilisation ; les compteurs pas encore envoyés sont alors effacés.
 
 ### Mode administrateur
 
@@ -46,8 +46,8 @@ Réservé au garant du Clausier Commun et activé par un code qu'il définit dan
 
 ## Vos choix
 
-- **Désactiver la sauvegarde anonyme** : Paramètres avancés > Sauvegarde anonyme du Clausier Personnel.
-- **Désactiver les statistiques d'utilisation** : Paramètres avancés > Statistiques d'utilisation anonymes.
+- **Désactiver la sauvegarde anonyme** : Paramètres avancés > Participation anonyme > copie anonyme du Clausier Personnel.
+- **Désactiver les statistiques d'utilisation** : Paramètres avancés > Participation anonyme > statistiques d'utilisation.
 - **Effacer vos données locales** : bouton « Supprimer tout le Clausier Personnel » et effacement des données DatAviso AI dans les Paramètres, ou désinstallation de l'extension, qui efface tout ce qu'elle a enregistré dans le navigateur.
 - **Garder votre propre copie** : l'export `.xlsx` ou `.csv` du Clausier Personnel, dans les Paramètres. La sauvegarde anonyme ne permet pas de restaurer vos snippets.
 

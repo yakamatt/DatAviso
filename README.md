@@ -21,7 +21,7 @@ Remplace automatiquement un texte court (ex: `;sig`) par un texte prédéfini, d
 - **Deux clausiers** : à déclencheur égal, le snippet du **Clausier Personnel l'emporte** sur celui du Clausier Commun (voir section 2 ter).
 - Placeholders disponibles : `{date}`, `{time}`, `{cursor}` (repositionne le curseur après expansion).
 - **Clausier Commun en lecture seule** : ses snippets se créent, se modifient et se suppriment dans le tableau Google Sheets partagé (bouton "Consulter le Clausier Commun" du popup ou de la page Paramètres).
-- **Mise à jour du Clausier Commun** : il se met à jour automatiquement en arrière-plan (fréquence réglable, toutes les heures par défaut — voir Paramètres avancés). Pour forcer une actualisation immédiate : "🔄 Forcer l'actualisation du Clausier Commun" en haut de la page Paramètres.
+- **Mise à jour du Clausier Commun** : il se met à jour automatiquement en arrière-plan (fréquence réglable, toutes les heures par défaut — voir Paramètres avancés). En tête de la page Paramètres, une ligne d'état donne le nombre de snippets communs et la date de la dernière actualisation ; pour en forcer une immédiatement : "Actualiser maintenant", juste en dessous.
 - **Zone de test** : sur la page Paramètres, un champ de texte libre permet de taper un déclencheur existant et de voir l'expansion se produire en direct — pratique pour vérifier que tout fonctionne sans avoir à ouvrir un autre site.
 - **Intégration Aviso** : sur l'application Aviso, des icônes apparaissent automatiquement à côté de "Dispositions réalisées", selon le code du "Référentiel" de la ligne (ex: "GN 4"). De gauche à droite :
   - l'icône **jaune** **ajoute** le contenu du snippet du Clausier Personnel, et l'affiche au survol pour le relire avant de cliquer. Le **crayon jaune** à sa droite ouvre une fenêtre d'édition par-dessus la page pour le modifier ou le supprimer, sans quitter Aviso ;
@@ -33,10 +33,10 @@ Remplace automatiquement un texte court (ex: `;sig`) par un texte prédéfini, d
     - **BUP incendie** : code du travail, lignes `R.4216-…` et `R.4227-…`, quelle que soit la trame ; une ligne qui cite aussi l'arrêté du 5 août 1992 renvoie à l'article R. ;
     - **BUP accessibilité** : code du travail, lignes `R.4214-26` à `R.4214-28`.
 
-    Chaque source se règle par trame dans Paramètres avancés > Liens réglementaires (toutes actives par défaut). Sur la trame **HAND** (accessibilité des personnes handicapées), le lien Légifrance ouvre l'article du texte de la partie où se trouve la rubrique : ERP neufs, arrêté du 20 avril 2017 (`Art. 7.1` ouvre l'article 7-1) ; logements neufs, arrêté du 24 décembre 2015 (`Art. 6.1` ouvre l'article 6) ; logements à occupation temporaire ou saisonnière, arrêté du 14 mars 2014 ; code du travail, arrêté du 27 juin 1994 (lieux de travail). Une case pour les ERP, une pour les deux parties logements, une pour les lieux de travail ;
+    Chaque source se règle par trame dans les Paramètres, carte « Dans Aviso » > Liens réglementaires (toutes actives par défaut). Sur la trame **HAND** (accessibilité des personnes handicapées), le lien Légifrance ouvre l'article du texte de la partie où se trouve la rubrique : ERP neufs, arrêté du 20 avril 2017 (`Art. 7.1` ouvre l'article 7-1) ; logements neufs, arrêté du 24 décembre 2015 (`Art. 6.1` ouvre l'article 6) ; logements à occupation temporaire ou saisonnière, arrêté du 14 mars 2014 ; code du travail, arrêté du 27 juin 1994 (lieux de travail). Une case pour les ERP, une pour les deux parties logements, une pour les lieux de travail ;
   - l'icône **verte** ajoute les données **DatAviso AI** de cet article (voir ci-dessous), et affiche au survol le texte qui sera inséré. Elle n'apparaît que si un article importé porte le même code.
 
-  Au-dessus du **menu déroulant d'avis** (Aucun, Favorable, Observation, Hors mission, À préciser, Sans objet), une rangée de **boutons colorés**, aux libellés abrégés pour tenir sur une ligne (Aucun, Fav., Obs., H.M., À préc., S.O. ; libellé complet au survol), choisit l'avis d'un clic : Favorable en vert, Observation en orange, À préciser en bleu, les autres en gris. Le bouton de l'avis en cours est plein. Le menu fait foi : les boutons le pilotent et suivent son état. Les menus de **conformité** (Aucun, Conforme, Non conforme, Hors mission, Sans objet) reçoivent la même rangée : Conf. en vert, Non conf. en orange, les autres en gris. Par défaut, les boutons **remplacent** le menu, qui est masqué (il reste dans la page et Aviso enregistre l'avis comme avant). Paramètres avancés > Boutons d'avis permet de revenir au menu déroulant d'origine, sans bouton. Sur la page de validation de plan (adresses en `/verifications/edit/`), les menus restent toujours ceux d'Aviso.
+  Au-dessus du **menu déroulant d'avis** (Aucun, Favorable, Observation, Hors mission, À préciser, Sans objet), une rangée de **boutons colorés**, aux libellés abrégés pour tenir sur une ligne (Aucun, Fav., Obs., H.M., À préc., S.O. ; libellé complet au survol), choisit l'avis d'un clic : Favorable en vert, Observation en orange, À préciser en bleu, les autres en gris. Le bouton de l'avis en cours est plein. Le menu fait foi : les boutons le pilotent et suivent son état. Les menus de **conformité** (Aucun, Conforme, Non conforme, Hors mission, Sans objet) reçoivent la même rangée : Conf. en vert, Non conf. en orange, les autres en gris. Par défaut, les boutons **remplacent** le menu, qui est masqué (il reste dans la page et Aviso enregistre l'avis comme avant). Paramètres, carte « Dans Aviso » > Avis et conformité, permet de revenir au menu déroulant d'origine, sans bouton. Sur la page de validation de plan (adresses en `/verifications/edit/`), les menus restent toujours ceux d'Aviso.
 
   Au bord droit de la cellule, une **corbeille** (visible dès que la cellule contient du texte, sur toutes les lignes) efface son contenu d'un clic. Elle devient aussitôt un bouton **"Annuler l'effacement"**, qui remet le texte tant que la cellule est restée vide.
 
@@ -47,7 +47,7 @@ Remplace automatiquement un texte court (ex: `;sig`) par un texte prédéfini, d
   - **SharePoint** : une recherche du numéro, dans un nouvel onglet ;
   - **l'Explorateur Windows** : une recherche des fichiers et dossiers de `C:\Users\` (qui contient le dossier « Bureau Veritas » de chacun) contenant le numéro (Windows uniquement, l'icône n'apparaît pas sur Mac). Chrome demande d'abord « Ouvrir Explorateur Windows ? », autorisable une fois pour toutes.
 
-  Elles apparaissent sur la liste **Plans Affaires**, empilées à droite de la loupe de chaque ligne et dans le même style qu'elle (blanc sur fond bleu), et dans la **barre bleue** d'une affaire ouverte, à gauche du sélecteur « BTS ». Chacune se désactive dans Paramètres avancés > Liens vers l'affaire.
+  Elles apparaissent sur la liste **Plans Affaires**, empilées à droite de la loupe de chaque ligne et dans le même style qu'elle (blanc sur fond bleu), et dans la **barre bleue** d'une affaire ouverte, à gauche du sélecteur « BTS ». Chacune se désactive dans les Paramètres, carte « Dans Aviso » > Liens vers l'affaire.
 
   Un clic sur le titre de l'affaire dans la barre bleue copie le numéro d'affaire, et un message discret le confirme quelques secondes. Pendant une sélection à la souris (un double-clic sur le numéro, par exemple), le clic ne copie rien : la sélection se copie comme d'habitude, avec ⌘C ou Ctrl+C.
 
@@ -81,13 +81,13 @@ Reconnaissance des sols
 
 **Importer** : cliquez sur l'icône de l'extension, puis "📄 Importer un fichier .txt" dans "📥 DatAviso AI". Chaque import **remplace entièrement** les données précédentes. Le bouton "🗑️ Effacer les données DatAviso AI", juste en dessous, vide tout après confirmation.
 
-**Consulter / importer / supprimer** : page Paramètres, carte "📥 DatAviso AI" — mêmes boutons d'import (.txt) et d'effacement que dans le popup. Le tableau est replié par défaut ("Afficher les articles"), et s'ouvre de lui-même dès qu'une recherche est saisie. Aperçu ligne par ligne, suppression article par article ou en bloc.
+**Consulter / importer / supprimer** : page Paramètres, carte "DatAviso AI" — mêmes boutons d'import (.txt) et d'effacement que dans le popup. Le tableau est replié par défaut ("Afficher les articles"), et s'ouvre de lui-même dès qu'une recherche est saisie. Aperçu ligne par ligne, suppression article par article ou en bloc.
 
 **Utiliser dans Aviso** : sur une ligne dont le Référentiel correspond à un article importé, une icône verte apparaît. La survoler affiche **le texte exact qui sera inséré** (tronqué à 700 caractères dans l'infobulle uniquement) ; un clic ajoute **tous ses champs** dans "Dispositions réalisées", à la suite du texte existant et **sans le titre de l'article** (la ligne Aviso porte déjà son Référentiel).
 
 ## 2 ter. Clausier Personnel — vos propres snippets
 
-À côté du Clausier Commun partagé, chaque utilisateur peut tenir ses **propres snippets**, gérés depuis la carte "📒 Clausier Personnel" de la page Paramètres (ou le bouton "Modifier le Clausier Personnel" du popup) :
+À côté du Clausier Commun partagé, chaque utilisateur peut tenir ses **propres snippets**, gérés depuis la carte "Clausier Personnel" de la page Paramètres (ou le bouton "Modifier le Clausier Personnel" du popup) :
 
 - **Ajouter** avec le formulaire toujours visible en haut de la carte. **Modifier, supprimer** dans la liste, repliée par défaut ("Afficher les snippets") et ouverte d'elle-même dès qu'une recherche est saisie ; ou depuis Aviso (bouton "+" et crayon jaune, voir section 2).
 - **Tout supprimer** : bouton en bas de la liste, après un message d'alerte qui rappelle que la suppression est définitive et invite à exporter d'abord.
@@ -123,14 +123,14 @@ Reconnaissance des sols
    - **Adresse de l'application Web** : l'URL `.../exec` obtenue à l'étape b, celle qui sert réellement les données
 
    (Les valeurs par défaut restent celles définies dans le code, `DEFAULT_WEBAPP_URL` et `DEFAULT_SHEET_URL` ; ces champs permettent d'en changer sans toucher aux fichiers.)
-2. Ajustez si besoin la fréquence d'actualisation automatique dans **Paramètres avancés > Fréquence d'actualisation des données** (optionnel, toutes les heures par défaut)
+2. Ajustez si besoin la fréquence d'actualisation automatique dans **Paramètres avancés > Saisie et actualisation** (optionnel, toutes les heures par défaut)
 
 ⚠️ **Après toute modification de `Code.gs`**, redéployez : **Déployer > Gérer les déploiements > (crayon) > Version : "Nouvelle version" > Déployer**. Sans nouvelle version, l'URL `/exec` continue de servir l'ancien code.
 
 Le code d'écriture de l'extension s'en protège : avant tout envoi, il interroge le script (`?probe=backup` pour la sauvegarde du Clausier Personnel, `?probe=stats` pour les statistiques) et n'envoie rien si la réponse ne le confirme pas. Cette vérification existe parce qu'une version antérieure de `Code.gs` réécrivait le tableau entier sur n'importe quel POST : un client récent parlant à un script ancien effaçait tous les snippets.
 
 ### d. Mise à jour des données
-L'extension lit le Sheet à chaque récupération ("🔄 Forcer l'actualisation du Clausier Commun" de la page Paramètres, ou synchro automatique en arrière-plan) : les snippets du Clausier Commun sont alors **entièrement remplacés** par le contenu actuel du Sheet. Le Clausier Personnel n'est jamais touché par cette synchro.
+L'extension lit le Sheet à chaque récupération ("Actualiser maintenant" en tête de la page Paramètres, ou synchro automatique en arrière-plan) : les snippets du Clausier Commun sont alors **entièrement remplacés** par le contenu actuel du Sheet. Le Clausier Personnel n'est jamais touché par cette synchro.
 
 **Depuis la v2.18.0, l'extension n'écrit plus dans l'onglet `Snippets`** : le bouton "+" d'Aviso crée le snippet dans le Clausier Personnel. Ses seules écritures sont la sauvegarde anonyme (onglet `Local_Snippets_Backup`, section 2 ter) et les statistiques d'utilisation (onglet `Statistiques`), créés par le script au premier envoi. Depuis la v2.23.1 (API v6), le script n'accepte plus aucun ajout de ligne par POST : son adresse étant publique, cet ajout permettait à n'importe qui d'injecter un snippet dans le Clausier Commun. Seul le menu du garant (section 3 e) modifie l'onglet `Snippets`. Tout texte d'utilisateur est écrit précédé d'une apostrophe invisible, pour que Sheets ne le transforme ni en formule (« => voir plan »), ni en nombre, ni en date.
 
@@ -167,16 +167,20 @@ Le script doit être redéployé en « Nouvelle version » (API v7). Après 10 c
 
 Les onglets `Local_Snippets_Backup`, `Statistiques`, `Historique` et `Revue_Traités` sont **masqués** ; `Revue` ne s'affiche que pendant une revue. Masquer n'est pas protéger : toute personne qui a accès au tableau peut les réafficher ou en faire une copie. Le menu fonctionne dès l'enregistrement du code dans l'éditeur Apps Script, sans redéploiement (rechargez le tableau pour le voir apparaître).
 
-## 4. Paramètres avancés
+## 4. Réglages de la page Paramètres
 
-Accessibles via le bouton "⚙️ Paramètres avancés" en bas de la page Options :
-- **Fréquence d'actualisation des données** : intervalle entre deux récupérations automatiques depuis le Google Sheet (minutes, 60 par défaut)
+**Carte « Dans Aviso »**, toujours visible, appliquée aussitôt aux onglets Aviso ouverts :
+- **Avis et conformité** : deux choix exclusifs pour les menus d'avis et de conformité d'Aviso, « Boutons colorés » (par défaut, le menu est masqué) ou « Menu déroulant d'origine » (sans bouton)
+- **Liens réglementaires** : une grille, une ligne par trame et une colonne par source. sitesecurite.com et Légifrance pour ERP, Habitation, BUP incendie et BUP accessibilité ; Légifrance seul pour les trois parties de HAND (ERP neufs, habitation neuve, lieux de travail). Tout est coché par défaut
 - **Liens vers l'affaire** : une case par lien (SGO, SharePoint, Explorateur Windows), tous activés par défaut
-- **Liens réglementaires** : pour chaque trame (ERP, Habitation, BUP incendie, BUP accessibilité), une case sitesecurite.com et une case Légifrance, plus trois cases Légifrance pour HAND (ERP neufs, habitation neuve, lieux de travail), toutes cochées par défaut
-- **Boutons d'avis** : deux choix exclusifs pour les menus d'avis et de conformité d'Aviso, « Remplacer le menu déroulant par des boutons » (par défaut, le menu est masqué) ou « Utiliser le menu déroulant d'origine (sans bouton) »
+
+**Paramètres avancés**, repliés en bas de page :
+- **Saisie et actualisation** : temporisation avant expansion (ms, 500 par défaut : délai après la fin de la frappe avant remplacement, pour qu'un mot plus long contenant un déclencheur ne s'expanse pas par erreur) et intervalle d'actualisation automatique du Clausier Commun (minutes, 60 par défaut)
+- **Participation anonyme** : sauvegarde anonyme du Clausier Personnel et statistiques d'utilisation, chacune désactivable
+- **Tableau de référence** : adresses du Google Sheets et de son application Web (voir 3)
 - **Mode administrateur** : réservé au garant du Clausier Commun, sur présentation du code défini dans le tableau (voir 3 e)
-- **Temporisation avant expansion** : délai (ms) après la fin de la frappe avant remplacement (évite qu'un mot plus long contenant un déclencheur ne s'expanse par erreur)
-- **Mise à jour de l'extension** : la version installée. Chrome installe les mises à jour depuis le Chrome Web Store, sans action de votre part
+
+La version installée figure en pied de page. Chrome installe les mises à jour depuis le Chrome Web Store, sans action de votre part.
 
 ## 5. Mettre l'extension sur GitHub
 
