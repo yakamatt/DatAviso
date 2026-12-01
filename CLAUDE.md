@@ -10,8 +10,11 @@ l'application **Aviso** (contrôle technique bâtiment). Deux sources de snippet
 
 JavaScript natif, aucune dépendance, **aucune étape de build**. Pas de `node` sur cette machine :
 la vérification est manuelle dans Chrome (`chrome://extensions` > « Charger l'extension non
-empaquetée », puis ⟳ après chaque modification). Il n'y a pas de suite de tests ; ne prétends
-jamais avoir « testé », dis ce que tu as vérifié et comment.
+empaquetée », puis ⟳ après chaque modification). Seules les règles pures (`regles.js`,
+`imported-data.js`, fonctions de `Code.gs`) ont des tests : `tests/regles.test.js`, lancé par
+`node --test tests/*.test.js` dans GitHub Actions (`.github/workflows/tests.yml`) à chaque push.
+Le reste ne se vérifie qu'à la main : ne prétends jamais avoir « testé » ce que les tests ne
+couvrent pas, dis ce que tu as vérifié et comment.
 
 ## Carte des fichiers
 
@@ -19,7 +22,9 @@ jamais avoir « testé », dis ce que tu as vérifié et comment.
 |---|---|
 | `manifest.json` | MV3. La version y est la source de vérité, à monter avec le CHANGELOG |
 | `content.js` | Expansion de texte sur toute page **et** toute l'intégration Aviso, fenêtre d'édition du Clausier Personnel comprise (le plus gros fichier : ~1 150 lignes) |
-| `imported-data.js` | Parseur des données « DatAviso AI » (fichier `.txt`) |
+| `regles.js` | Règles pures partagées par content.js, options.js et popup.js, chargé en premier partout : codes de Référentiel (`extractRefCode`, `triggerToRefCode`), réglages « Dans Aviso » (`sourcesReglementaires`, `modeAvis`, `delaiExpansion`), expansion (`resolveContent`, `positionCurseur`, `snippetsActifs`, `trouverSnippet`). Sans `chrome.*` : les tests le chargent sous Node |
+| `imported-data.js` | Parseur des données « DatAviso AI » (fichier `.txt`) et import commun au popup et aux Paramètres (`enregistrerImportDataviso`) |
+| `tests/regles.test.js` | Tests Node des règles pures (invariant 6 compris), hors du paquet du Store |
 | `clausier-fichiers.js` | Import/export du Clausier Personnel en `.xlsx` et `.csv`, zip et XML écrits à la main |
 | `sitesecurite-articles.js` | Tables des articles ERP, Habitation et code du travail → URL sitesecurite.com |
 | `legifrance-articles.js` | Tables des articles HAND, ERP, Habitation et code du travail → URL Légifrance (identifiants relevés, contrôlés par empreinte) |
@@ -69,9 +74,11 @@ de « simplifier ».
    « + » (`reporterCreationDansAviso` n'ajoute que ce qui manque, jamais de remplacement). Le
    seul effacement est la corbeille, et il s'annule (« Annuler l'effacement »). Toute écriture
    dans une cellule passe par `ecrireAvisoValeur`.
-6. **Même règle de code des deux côtés.** `extractRefCode` (content.js) et `importedHeader`
-   (imported-data.js) doivent calculer le code *à l'identique*. Les désaccorder casse silencieusement
-   toute reconnaissance des référentiels.
+6. **Même règle de code des deux côtés.** `extractRefCode` (regles.js) et `importedHeader`
+   (imported-data.js) doivent calculer le code *à l'identique* : tous deux passent par
+   `normalizeRefCode`, et `tests/regles.test.js` le vérifie sur des libellés réels (à compléter
+   quand une nouvelle forme apparaît). Les désaccorder casse silencieusement toute reconnaissance
+   des référentiels.
 7. **Aucune permission que n'utilise pas une installation depuis le Store.** La v2.18.0 a été
    refusée pour `activeTab`, demandée mais jamais appelée. `host_permissions` liste les seuls
    hôtes contactés par `fetch` ; ajouter un hôte ou une API, c'est d'abord l'ajouter au manifeste
@@ -109,7 +116,7 @@ Les icônes s'insèrent dans la cellule « Dispositions réalisées », dans l'o
   précédente déjà présente, jamais à une position absolue : les données arrivent dans un ordre
   quelconque. Une nouvelle icône s'ajoute dans `AVISO_ORDER`, pas par un enchaînement à la main.
 - **Liens réglementaires** (`liensReglementairesLigne`) : une icône par source, chacune réglable par
-  trame (`source<Trame><Source>`, `sourcesReglementaires()`, même lecture dans content.js et
+  trame (`source<Trame><Source>`, `sourcesReglementaires()`, regles.js, lu par content.js et
   options.js). BUP reconnu au numéro « R.42xx-n » quelle que soit la trame, ERP au code, Habitation
   aux lignes « Art. N » d'une trame `SH-…` (`articlesHabParLigne`, arrêtée au premier titre
   « TRAVAUX », qui relève d'autres textes). HAND : Légifrance seul, un texte par partie de la trame (ligne de titre `data-level="1"`, rattachement par
@@ -151,8 +158,8 @@ Les icônes s'insèrent dans la cellule « Dispositions réalisées », dans l'o
   `[Aucun]`, `Favorable` (1), `Observations` (2, **au pluriel** — une comparaison exacte à
   « Observation » a laissé la v2.28.0 sans aucun bouton), `Hors mission` (5), `A préciser` (28),
   `Sans Objet` (29). Familles dans `MENUS_AVIS`, reconnues à deux options propres comparées par
-  `cleAvis` (sans accents, ponctuation ni pluriel). Réglage unique `modeAvis` (`modeAvis()`, même
-  lecture dans content.js et options.js) : `'boutons'` par défaut (rangée posée, menu masqué) ou
+  `cleAvis` (sans accents, ponctuation ni pluriel). Réglage unique `modeAvis` (`modeAvis()`, regles.js,
+  lu par content.js et options.js) : `'boutons'` par défaut (rangée posée, menu masqué) ou
   `'menu'` (menu d'origine, aucun bouton) — jamais de menu masqué sans boutons. Les anciennes clés
   `boutonsAvis` / `masquerMenusAvis` (v2.29–2.31) ne servent plus qu'à reprendre un ancien
   réglage. Aucune rangée sur les chemins de `PAGES_SANS_BOUTONS_AVIS` (validation de plan,
@@ -264,7 +271,7 @@ et **Version cible**, qui groupe ce qui part dans un même envoi.
     changé, rappeler le redéploiement « Nouvelle version » (section Apps Script).
   - **« push store »** : d'abord « push gh » si le travail n'est pas sur `main`, puis, depuis
     `main`, le zip du paquet seul (`zip -r … manifest.json *.js *.html *.css icons -x '*.DS_Store'`,
-    soit 35 entrées depuis la v2.36.0, dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
+    soit 36 entrées depuis la v2.36.9 (`regles.js`), dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
     `snippet-expander-vX.Y.Z.zip`. Puis, par **Claude in Chrome** dans le Chrome de l'utilisateur
     (déjà connecté au Developer Dashboard) : fiche de l'extension > Package > envoi du zip,
     contrôle que la version affichée est la nouvelle, **Submit for review**. Avant : vérifier que
