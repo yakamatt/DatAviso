@@ -1728,20 +1728,88 @@ function scanLiensAffaire() {
 }
 
 // ---------- Bouton « Nettoyage des fichiers du CCTP avant import Aviso » (#139) ----------
-// Sur les pages de documents d'Aviso (révision de documents, documents provisoires), là où l'on
-// importe les fichiers. Le nettoyage lui-même vit dans une page de l'extension (nettoyage.html) :
-// le choix d'un dossier n'y est accordé qu'à l'extension, jamais au site d'Aviso.
-// Bouton flottant au coin bas droit, hors de la mise en page d'Aviso, dans un Shadow DOM fermé :
-// la page ne peut ni le restyler ni le cliquer à la place de l'utilisateur (isTrusted).
-const PAGES_NETTOYAGE = ['/revision_documents/', '/documents_provisoires'];
+// Sur les pages de documents d'Aviso, là où l'on importe les fichiers. Le nettoyage lui-même vit
+// dans une page de l'extension (nettoyage.html) : le choix d'un dossier n'y est accordé qu'à
+// l'extension, jamais au site d'Aviso.
+//
+// Place relevée sur Aviso (pages enregistrées du 1er décembre 2026) :
+// - Révision de documents : barre d'outils fixe (Doc, Rev, … Documents provisoires), sur sa
+//   deuxième ligne, après « Copie Docs autre Plan d'affaire » (`add_docs_from_pa`), dans un
+//   `div.btn-group` comme ses voisins ; à défaut, après « Documents provisoires ».
+// - Documents provisoires : après « Ajout multiple », en haut et en bas de la liste.
+// Le bouton prend les classes d'Aviso (`btn btn-primary`) : mêmes couleurs par construction.
+// Aviso répète certaines barres dans un bloc masqué : un bouton y reste masqué avec elle.
+// Si aucune de ces ancres n'existe (Aviso modifié), un bouton flotte au coin bas droit, dans un
+// Shadow DOM fermé ; il disparaît dès qu'une ancre apparaît (barre chargée après le scan).
+const PAGES_NETTOYAGE = [
+  { chemin: '/revision_documents/', ancres: ['a[href*="/revision_documents/add_docs_from_pa"]', 'button.btn-documents-provisoires'], groupe: true },
+  { chemin: '/documents_provisoires', ancres: ['button[data-target="#multi_upload_documents_provisoires"]'], groupe: false }
+];
+const NETTOYAGE_LIBELLE = 'Nettoyage des fichiers du CCTP avant import Aviso';
+const NETTOYAGE_INFOBULLE = 'Copie les fichiers reçus dans un dossier de travail, noms nettoyés, sans toucher aux originaux';
+const NETTOYAGE_CLASS = 'dataviso-nettoyage-cctp';
 const NETTOYAGE_HOTE_ID = 'dataviso-nettoyage-cctp';
 
 function pageNettoyage() {
-  return window.top === window && PAGES_NETTOYAGE.some(p => location.pathname.startsWith(p));
+  if (window.top !== window) return null;
+  return PAGES_NETTOYAGE.find(p => location.pathname.startsWith(p.chemin)) || null;
+}
+
+function ouvrirNettoyage(e) {
+  if (!e.isTrusted) return;
+  e.preventDefault();
+  e.stopPropagation();
+  compterUsage('nettoyage_aviso');
+  try {
+    chrome.runtime.sendMessage({ type: 'OUVRIR_NETTOYAGE' }, () => void chrome.runtime.lastError);
+  } catch { /* extension mise à jour : la page doit être rechargée */ }
+}
+
+function creerBoutonNettoyage() {
+  const bouton = document.createElement('button');
+  bouton.type = 'button'; // jamais « submit » : certaines barres d'Aviso sont faites de formulaires
+  bouton.className = 'btn btn-primary ' + NETTOYAGE_CLASS;
+  bouton.title = NETTOYAGE_INFOBULLE;
+  const icone = document.createElement('img');
+  icone.src = chrome.runtime.getURL('icons/icon16.png');
+  icone.alt = '';
+  icone.style.cssText = 'width:16px;height:16px;vertical-align:-3px;margin-right:6px;border-radius:3px;background:#ffffff;';
+  bouton.append(icone, NETTOYAGE_LIBELLE);
+  bouton.addEventListener('click', ouvrirNettoyage);
+  return bouton;
 }
 
 function scanBoutonNettoyage() {
-  if (!pageNettoyage() || !document.body || document.getElementById(NETTOYAGE_HOTE_ID)) return;
+  const page = pageNettoyage();
+  if (!page || !document.body) return;
+  let ancres = [];
+  for (const selecteur of page.ancres) {
+    ancres = [...document.querySelectorAll(selecteur)];
+    if (ancres.length) break;
+  }
+  const flottant = document.getElementById(NETTOYAGE_HOTE_ID);
+  if (ancres.length) {
+    if (flottant) flottant.remove();
+    for (const ancre of ancres) {
+      // Les liens de la barre de révision vivent chacun dans un div.btn-group : le bouton aussi.
+      const voisin = page.groupe ? (ancre.closest('.btn-group') || ancre) : ancre;
+      const suivant = voisin.nextElementSibling;
+      if (suivant && (suivant.classList.contains(NETTOYAGE_CLASS) || suivant.querySelector(':scope > .' + NETTOYAGE_CLASS))) continue;
+      const bouton = creerBoutonNettoyage();
+      if (page.groupe && voisin !== ancre) {
+        const groupe = document.createElement('div');
+        groupe.className = 'btn-group no-print';
+        bouton.style.marginLeft = '1vw';
+        groupe.appendChild(bouton);
+        voisin.after(groupe);
+      } else {
+        bouton.style.marginLeft = '4px';
+        voisin.after(bouton);
+      }
+    }
+    return;
+  }
+  if (flottant) return;
   const hote = document.createElement('div');
   hote.id = NETTOYAGE_HOTE_ID;
   hote.style.cssText = 'all:initial;position:fixed;right:16px;bottom:16px;z-index:2147483000;';
@@ -1753,15 +1821,10 @@ function scanBoutonNettoyage() {
     button:hover { background:#1f3d8f; }
     button:focus-visible { outline:2px solid #1f3d8f; outline-offset:2px; }
     img { width:16px; height:16px; display:block; border-radius:3px; background:#ffffff; }
-  </style><button type="button" title="Copie les fichiers dans un dossier de travail, noms raccourcis, sans toucher aux originaux"><img alt="" /> Nettoyage des fichiers du CCTP avant import Aviso</button>`;
+  </style><button type="button"><img alt="" /> ${NETTOYAGE_LIBELLE}</button>`;
+  ombre.querySelector('button').title = NETTOYAGE_INFOBULLE;
   ombre.querySelector('img').src = chrome.runtime.getURL('icons/icon16.png');
-  ombre.querySelector('button').addEventListener('click', (e) => {
-    if (!e.isTrusted) return;
-    compterUsage('nettoyage_aviso');
-    try {
-      chrome.runtime.sendMessage({ type: 'OUVRIR_NETTOYAGE' }, () => void chrome.runtime.lastError);
-    } catch { /* extension mise à jour : la page doit être rechargée */ }
-  });
+  ombre.querySelector('button').addEventListener('click', ouvrirNettoyage);
   document.body.appendChild(hote);
 }
 
