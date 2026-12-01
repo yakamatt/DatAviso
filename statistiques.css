@@ -24,6 +24,14 @@ h2 { margin: 0 0 4px; font-family: var(--font-mono); font-size: 13.5px; }
 }
 .filtres button.actif { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .filtres button.secondaire { background: var(--accent-wash); color: var(--accent-hover); border-color: transparent; }
+.choix-dates { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: -6px; }
+.choix-dates[hidden] { display: none; }
+.choix-dates label { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-muted); }
+.choix-dates input {
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+  padding: 5px 8px; border-radius: 8px; font: 12.5px var(--font-sans); color-scheme: light dark;
+}
+.periode { margin: 0; font: 600 13.5px var(--font-mono); }
 .tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .tuile, .carte { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
 .tuile { padding: 14px 16px; }
@@ -39,6 +47,7 @@ svg .valeur-barre { fill: var(--ink); font-weight: 600; }
 svg .grille { stroke: var(--grille); stroke-width: 1; }
 svg .axe { stroke: var(--border); stroke-width: 1; }
 svg .barre { fill: var(--accent); }
+svg .barre.attenue { opacity: .35; }
 svg .cible { fill: transparent; cursor: default; }
 svg .cible:hover + .barre, svg g.survol .barre { fill: var(--accent-hover); }
 .detail { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }

@@ -8,7 +8,13 @@
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 let donnees = null;
+// Période affichée : les N derniers jours (7, 30, 90, 365), un jour choisi (#148), ou deux dates
+// choisies. Les deux derniers modes lisent `jour`, `debut` et `fin` (« AAAA-MM-JJ »).
+let mode = 'jours';
 let periode = 30;
+let jourChoisi = '', debutChoisi = '', finChoisie = '';
+// Numéro de la dernière lecture lancée : une réponse plus ancienne, arrivée après, est ignorée.
+let lecture = 0;
 
 function compterUsage(cle) {
   chrome.runtime.sendMessage({ type: 'STAT', cle }, () => void chrome.runtime.lastError);
@@ -29,6 +35,16 @@ function el(nom, attributs = {}, parent) {
 function jourLocal(d) {
   const n = (x) => String(x).padStart(2, '0');
   return `${d.getFullYear()}-${n(d.getMonth() + 1)}-${n(d.getDate())}`;
+}
+function decaler(iso, n) {
+  return jourLocal(new Date(new Date(iso + 'T12:00:00').getTime() + n * 86400000));
+}
+function ecartJours(debut, fin) {
+  return Math.round((new Date(fin + 'T12:00:00') - new Date(debut + 'T12:00:00')) / 86400000);
+}
+const dateValide = (iso) => /^\d{4}-\d{2}-\d{2}$/.test(iso || '');
+function dateLongue(iso) {
+  return new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 function jourCourt(iso) {
   const [, m, j] = iso.split('-');
@@ -78,6 +94,7 @@ function barresVerticales(conteneur, points, unite) {
     el('line', { x1: m.gauche, x2: L - m.droite, y1: y, y2: y, class: v ? 'grille' : 'axe' }, svg);
     el('text', { x: m.gauche - 6, y: y + 4, 'text-anchor': 'end' }, svg).textContent = fmt(v);
   }
+  const auMoinsUnChoisi = points.some(p => p.choisi);
   const col = l / points.length;
   const ecart = Math.min(2, col * 0.2);
   const largeur = Math.max(col - ecart, 1);
@@ -92,7 +109,8 @@ function barresVerticales(conteneur, points, unite) {
       const r = Math.min(4, largeur / 2, hb);
       const y0 = m.haut + h, y1 = y0 - hb;
       el('path', {
-        class: 'barre',
+        // Un jour choisi parmi ses voisins : les voisins sont estompés, la série garde sa couleur.
+        class: auMoinsUnChoisi && !p.choisi ? 'barre attenue' : 'barre',
         d: `M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + largeur - r} Q${x + largeur},${y1} ${x + largeur},${y1 + r} V${y0} Z`
       }, g);
     }
@@ -147,16 +165,48 @@ function barresHorizontales(conteneur, items, unite) {
 }
 
 // ---------- Rendu ----------
+// Bornes de la période affichée, quel que soit le mode.
+function bornes(aujourdhui) {
+  if (mode === 'jour' && dateValide(jourChoisi)) return { debut: jourChoisi, fin: jourChoisi };
+  if (mode === 'intervalle' && dateValide(debutChoisi) && dateValide(finChoisie)) {
+    return debutChoisi <= finChoisie ? { debut: debutChoisi, fin: finChoisie } : { debut: finChoisie, fin: debutChoisi };
+  }
+  return { debut: decaler(aujourdhui, -(periode - 1)), fin: aujourdhui };
+}
+
+// Postes et utilisateurs DISTINCTS : la somme des jours compterait un même poste autant de fois
+// qu'il a servi. Le tableau les calcule (périodes fixes, intervalle demandé) ; un seul jour se lit
+// directement, le tableau n'ayant qu'une ligne par poste et par jour. Les nouvelles installations
+// se somment sans risque : chaque poste n'a qu'un premier jour.
+function tuilesPeriode(d, jours, debut, fin) {
+  const nouveaux = jours.reduce((t, j) => t + (j.nouveaux || 0), 0);
+  if (mode === 'jours') return (d.periodes || {})[periode] || { installes: 0, actifs: 0, nouveaux: 0 };
+  if (debut === fin) {
+    const j = jours[0] || {};
+    return { installes: j.installes || 0, actifs: j.actifs || 0, nouveaux: j.nouveaux || 0 };
+  }
+  const i = d.intervalle;
+  if (i && i.debut === debut && i.fin === fin) return i;
+  // Réponse pas encore arrivée (null) ou script resté à la version précédente (undefined).
+  const absent = d.intervalle === null ? '…' : '—';
+  return { installes: absent, actifs: absent, nouveaux };
+}
+
 function rendre() {
   if (!donnees) return;
   const d = donnees;
   const aujourdhui = d.aujourdhui || jourLocal(new Date());
-  const debut = jourLocal(new Date(Date.now() - (periode - 1) * 86400000));
-  const jours = (d.jours || []).filter(j => j.date >= debut && j.date <= aujourdhui);
+  const { debut, fin } = bornes(aujourdhui);
+  const nbJours = ecartJours(debut, fin) + 1;
+  const jours = (d.jours || []).filter(j => j.date >= debut && j.date <= fin);
   const totaux = {};
   jours.forEach(j => Object.entries(j.totaux || {}).forEach(([k, n]) => { totaux[k] = (totaux[k] || 0) + n; }));
   const usages = Object.values(totaux).reduce((a, b) => a + b, 0);
-  const p = (d.periodes || {})[periode] || { installes: 0, actifs: 0, nouveaux: 0 };
+  const p = tuilesPeriode(d, jours, debut, fin);
+
+  document.getElementById('periode-affichee').textContent = debut === fin
+    ? `Le ${dateLongue(debut)}`
+    : `Du ${dateLongue(debut)} au ${dateLongue(fin)} (${fmt(nbJours)} jours)`;
 
   const tuiles = [
     [p.installes, 'postes en service', 'Extension ouverte au moins un jour de la période'],
@@ -169,39 +219,50 @@ function rendre() {
   tuiles.forEach(([v, libelle, aide]) => {
     const t = document.createElement('div');
     t.className = 'tuile';
-    t.title = aide;
+    t.title = v === '—'
+      ? `${aide}. Sur deux dates, ce nombre est calculé par le script du tableau : recopier Code.gs et le redéployer en « Nouvelle version ».`
+      : aide;
     t.innerHTML = '<div class="valeur"></div><div class="libelle"></div>';
-    t.querySelector('.valeur').textContent = fmt(v);
+    t.querySelector('.valeur').textContent = typeof v === 'number' ? fmt(v) : v;
     t.querySelector('.libelle').textContent = libelle;
     zone.appendChild(t);
   });
 
   // Utilisations : par jour jusqu'à 90 jours, par semaine au-delà (365 barres seraient illisibles).
+  // Un jour seul ferait une barre unique : il est montré parmi les 13 jours qui le précèdent.
   const parJour = {};
-  jours.forEach(j => { parJour[j.date] = Object.values(j.totaux || {}).reduce((a, b) => a + b, 0); });
+  (d.jours || []).forEach(j => { parJour[j.date] = Object.values(j.totaux || {}).reduce((a, b) => a + b, 0); });
   let points;
-  if (periode <= 90) {
+  const titre = document.getElementById('titre-usage');
+  if (nbJours <= 90) {
+    const premier = debut === fin ? decaler(fin, -13) : debut;
     points = [];
-    for (let i = periode - 1; i >= 0; i--) {
-      const iso = jourLocal(new Date(Date.now() - i * 86400000));
+    for (let iso = premier; iso <= fin; iso = decaler(iso, 1)) {
       const date = new Date(iso + 'T12:00:00');
-      points.push({ court: jourCourt(iso), libelle: date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }), valeur: parJour[iso] || 0 });
+      points.push({
+        court: jourCourt(iso), choisi: debut === fin && iso === fin,
+        libelle: date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }),
+        valeur: parJour[iso] || 0
+      });
     }
-    document.getElementById('titre-usage').textContent = 'Utilisations par jour';
+    titre.textContent = debut === fin ? 'Utilisations par jour, le jour choisi et les 13 précédents' : 'Utilisations par jour';
   } else {
-    const semaines = (d.semaines || []).filter(s => s.cle >= jourLocal(new Date(Date.now() - (periode + 6) * 86400000)));
+    // Semaines touchées par la période ; seuls les jours de la période y sont comptés.
+    const semaines = (d.semaines || []).filter(s => s.cle >= decaler(debut, -6) && s.cle <= fin);
     points = semaines.map(s => {
-      const fin = jourLocal(new Date(new Date(s.cle + 'T12:00:00').getTime() + 6 * 86400000));
-      const v = Object.keys(parJour).filter(k => k >= s.cle && k <= fin).reduce((t, k) => t + parJour[k], 0);
+      const finSemaine = decaler(s.cle, 6);
+      const v = Object.keys(parJour).filter(k => k >= s.cle && k <= finSemaine && k >= debut && k <= fin)
+        .reduce((t, k) => t + parJour[k], 0);
       return { court: jourCourt(s.cle), libelle: s.libelle, valeur: v };
     });
-    document.getElementById('titre-usage').textContent = 'Utilisations par semaine';
+    titre.textContent = 'Utilisations par semaine';
   }
   barresVerticales(document.getElementById('graphe-usage'), points, 'utilisations');
 
-  // Semaines : au moins les 8 dernières, pour qu'une tendance se lise même sur 7 ou 30 jours.
-  const nbSemaines = Math.max(8, Math.ceil(periode / 7));
-  const semaines = (d.semaines || []).slice(-nbSemaines);
+  // Semaines : celles de la période, et au moins les 8 qui finissent avec elle, pour qu'une
+  // tendance se lise même sur un jour ou une semaine.
+  const nbSemaines = Math.max(8, Math.ceil(nbJours / 7) + 1);
+  const semaines = (d.semaines || []).filter(s => s.cle <= fin).slice(-nbSemaines);
   barresVerticales(document.getElementById('graphe-actifs'),
     semaines.map(s => ({ court: jourCourt(s.cle), libelle: s.libelle, valeur: s.actifs })), 'utilisateurs actifs');
   barresVerticales(document.getElementById('graphe-nouveaux'),
@@ -234,10 +295,28 @@ function rendre() {
   });
 }
 
+// Bornes des champs de date : des premières données conservées à aujourd'hui.
+function bornerChamps() {
+  const d = donnees || {};
+  const aujourdhui = d.aujourdhui || jourLocal(new Date());
+  const premier = (d.jours || [])[0];
+  ['jour', 'debut', 'fin'].forEach(id => {
+    const champ = document.getElementById(id);
+    champ.max = aujourdhui;
+    if (premier) champ.min = premier.date;
+  });
+}
+
 function charger() {
   const statut = document.getElementById('statut');
   statut.textContent = '⏳ Lecture du tableau…';
-  chrome.runtime.sendMessage({ type: 'ADMIN', demande: 'statistiques' }, (rep) => {
+  const numero = ++lecture;
+  // Sur deux dates, le script calcule aussi les postes distincts de l'intervalle. Un script resté
+  // à la version précédente ignore ces deux champs : la page s'affiche, ces deux tuiles en « — ».
+  const { debut, fin } = bornes(donnees && donnees.aujourdhui || jourLocal(new Date()));
+  const params = mode === 'intervalle' && debut !== fin ? { debut, fin } : undefined;
+  chrome.runtime.sendMessage({ type: 'ADMIN', demande: 'statistiques', params }, (rep) => {
+    if (numero !== lecture) return;
     if (chrome.runtime.lastError || !rep || !rep.ok) {
       statut.textContent = `❌ ${(rep && rep.error) || 'Pas de réponse de l\'extension'}. Le mode administrateur doit être actif (Paramètres avancés).`;
       return;
@@ -247,14 +326,67 @@ function charger() {
     statut.textContent = jours.length
       ? `Données du ${new Date(jours[0].date + 'T12:00:00').toLocaleDateString('fr-FR')} au ${new Date(jours[jours.length - 1].date + 'T12:00:00').toLocaleDateString('fr-FR')}, conservées ${rep.conservationMois || 24} mois. Lues le ${new Date().toLocaleString('fr-FR')}.`
       : 'Aucune statistique reçue pour l\'instant.';
+    if (params && rep.intervalle === undefined) {
+      statut.textContent += ' Postes et utilisateurs distincts entre deux dates : le script du tableau est à mettre à jour (recopier Code.gs, puis redéployer en « Nouvelle version »).';
+    }
+    bornerChamps();
     rendre();
   });
 }
 
-document.querySelectorAll('[data-periode]').forEach(b => b.addEventListener('click', () => {
-  periode = Number(b.dataset.periode);
-  document.querySelectorAll('[data-periode]').forEach(x => x.classList.toggle('actif', x === b));
+// Choix de la période. « 1 jour » et « Entre deux dates » partent de la période affichée, à
+// ajuster ensuite ; un choix fait reste retenu jusqu'à la fermeture de la page.
+function choisirMode(bouton) {
+  const aujourdhui = (donnees && donnees.aujourdhui) || jourLocal(new Date());
+  const actuelle = bornes(aujourdhui);
+  if (bouton.dataset.periode) {
+    mode = 'jours';
+    periode = Number(bouton.dataset.periode);
+  } else {
+    mode = bouton.dataset.mode;
+    if (mode === 'jour') {
+      jourChoisi = jourChoisi || actuelle.fin;
+      compterUsage('admin_statistiques_jour');
+    } else {
+      // Depuis « 1 jour », la semaine qui finit ce jour-là : un intervalle d'un jour n'en est pas un.
+      if (!debutChoisi || !finChoisie) {
+        finChoisie = actuelle.fin;
+        debutChoisi = actuelle.debut === actuelle.fin ? decaler(actuelle.fin, -6) : actuelle.debut;
+      }
+      compterUsage('admin_statistiques_intervalle');
+    }
+  }
+  document.querySelectorAll('[data-periode], [data-mode]').forEach(x => x.classList.toggle('actif', x === bouton));
+  document.getElementById('choix-jour').hidden = mode !== 'jour';
+  document.getElementById('choix-intervalle').hidden = mode !== 'intervalle';
+  document.getElementById('jour').value = jourChoisi;
+  document.getElementById('debut').value = debutChoisi;
+  document.getElementById('fin').value = finChoisie;
+  if (mode === 'intervalle') intervalleChange();
+  else rendre();
+}
+
+// Un intervalle de plusieurs jours demande ses postes distincts au tableau : les tuiles
+// attendent (« … ») le temps de la lecture, le reste s'affiche aussitôt.
+function intervalleChange() {
+  if (!donnees) return;
+  const { debut, fin } = bornes(donnees.aujourdhui || jourLocal(new Date()));
+  const i = donnees.intervalle;
+  if (debut !== fin && !(i && i.debut === debut && i.fin === fin)) {
+    donnees.intervalle = null;
+    charger();
+  }
   rendre();
+}
+
+document.querySelectorAll('[data-periode], [data-mode]').forEach(b => b.addEventListener('click', () => choisirMode(b)));
+document.getElementById('jour').addEventListener('change', (e) => {
+  if (dateValide(e.target.value)) { jourChoisi = e.target.value; rendre(); }
+});
+['debut', 'fin'].forEach(id => document.getElementById(id).addEventListener('change', (e) => {
+  if (!dateValide(e.target.value)) return;
+  if (id === 'debut') debutChoisi = e.target.value; else finChoisie = e.target.value;
+  intervalleChange();
 }));
 document.getElementById('actualiser').addEventListener('click', charger);
 let attenteResize;

@@ -277,6 +277,7 @@ const STATS_CLES = [
   'nettoyage_opt_recu', 'nettoyage_opt_longueur', 'nettoyage_opt_regrouper',
   'nettoyage_ouvrir_dossier', 'nettoyage_copier_nom',
   'admin_activation', 'admin_desactivation', 'admin_installations_vues', 'admin_revue_tableau', 'admin_statistiques',
+  'admin_statistiques_jour', 'admin_statistiques_intervalle',
   'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_champ_plus', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
 ];
 let fileStats = Promise.resolve();
@@ -391,6 +392,14 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 // ---------- Mode administrateur (#119) ----------
+// Page de statistiques : seules deux dates « AAAA-MM-JJ » passent au script (#148), qui en tire
+// les postes distincts de l'intervalle.
+function bornesStatistiques(params) {
+  const date = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+  const debut = date(params && params.debut), fin = date(params && params.fin);
+  return debut && fin ? { debut, fin } : {};
+}
+
 // Réservé au garant du Clausier Commun. Le code administrateur n'est jamais dans l'extension
 // (son code est public) : il est vérifié par le script Apps Script, qui n'en garde qu'une
 // empreinte. Saisi dans les Paramètres, il est retenu dans storage.local (ce poste seulement,
@@ -594,6 +603,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
     const action = msg.demande === 'etat' ? actualiserBadgeAdmin().then(etat => ({ ok: true, etat }))
       : msg.demande === 'installations-vues' ? marquerInstallationsVues().then(() => ({ ok: true }))
+      : msg.demande === 'statistiques' ? demandeAdmin('statistiques', { params: bornesStatistiques(msg.params) })
       : demandeAdmin(msg.demande, msg.code !== undefined ? { code: msg.code } : {});
     action.then(data => sendResponse(data))
       .catch(e => sendResponse({ ok: false, error: e.message }));
