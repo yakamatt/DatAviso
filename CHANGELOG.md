@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.36.6 — 2026-12-01
+- **« Prépare les PDF avant import »** remplace « Nettoyage des fichiers du CCTP » (#147) : étape du tutoriel, bouton des pages de documents d'Aviso (« Prépare les PDF avant import Aviso ») et titre de la page de l'outil. Libellés seulement : l'outil, ses réglages et ses compteurs sont inchangés, rien à recopier dans `Code.gs`
+
 ## v2.36.5 — 2026-12-01
 - **Nettoyage des fichiers du CCTP : bouton « Ouvrir le dossier créé »** sous le résumé, une fois la copie faite. Chrome ne donne pas le chemin complet d'un dossier et ne peut pas lancer l'Explorateur lui-même : le bouton ouvre l'**Explorateur Windows sur une recherche** du dossier créé dans `C:\Users\` (protocole `search-ms:`, comme le lien « C:\ » des liens d'affaire). Son nom horodaté est unique, il est donc le seul résultat. Chrome demande d'abord « Ouvrir Explorateur Windows ? ». Sur Mac, seul « Copier le nom du dossier » est proposé, à coller dans la recherche du Finder
 - Deux compteurs : `nettoyage_ouvrir_dossier`, `nettoyage_copier_nom`. **Recopier `Code.gs` et enregistrer** (libellés seulement, sans redéploiement)

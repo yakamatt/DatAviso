@@ -1746,7 +1746,7 @@ const PAGES_NETTOYAGE = [
   { chemin: '/revision_documents/', ancres: ['a[href*="/revision_documents/add_docs_from_pa"]', 'button.btn-documents-provisoires'], groupe: true },
   { chemin: '/documents_provisoires', ancres: ['button#import_to_aviso_btn_prov', 'button[data-target="#multi_upload_documents_provisoires"]'], groupe: false }
 ];
-const NETTOYAGE_LIBELLE = 'Nettoyage des fichiers du CCTP avant import Aviso';
+const NETTOYAGE_LIBELLE = 'Prépare les PDF avant import Aviso';
 const NETTOYAGE_INFOBULLE = 'Copie les fichiers reçus dans un dossier de travail, noms nettoyés, sans toucher aux originaux';
 const NETTOYAGE_CLASS = 'dataviso-nettoyage-cctp';
 const NETTOYAGE_HOTE_ID = 'dataviso-nettoyage-cctp';
