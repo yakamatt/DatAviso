@@ -1,5 +1,9 @@
 # Changelog — DatAviso
 
+## v2.36.8 — 2026-12-01
+- **Statistiques entre deux dates : une seule lecture du tableau par date tapée.** Taper l'année au clavier relisait le tableau à chaque chiffre (0002, 0020, 0202, 2026) ; la lecture part maintenant 0,4 s après la dernière saisie
+- Après une lecture échouée, « postes en service » et « utilisateurs actifs » affichent « — » au lieu de rester sur « … », qui laissait croire à un chargement en cours. Rien à recopier dans `Code.gs`
+
 ## v2.36.7 — 2026-12-01
 - **Page de statistiques du mode administrateur : un seul jour, ou entre deux dates** (#148). Deux choix s'ajoutent à 7 jours, 30 jours, 90 jours et 12 mois :
   - **1 jour** : un champ date (aujourd'hui par défaut). Tuiles et détail par fonction portent sur ce jour seul ; le graphique des utilisations le montre en couleur pleine parmi les 13 jours qui le précèdent, estompés
