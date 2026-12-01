@@ -746,7 +746,6 @@ const STATS_LIBELLES = {
   parametres: 'Ouvertures des Paramètres',
   tutoriel: 'Ouvertures du tutoriel',
   // Nettoyage des fichiers du CCTP avant import Aviso (v2.36.0, #139).
-  nettoyage_popup: 'Nettoyage CCTP : ouvert depuis le popup',
   nettoyage_aviso: 'Nettoyage CCTP : ouvert depuis Aviso',
   nettoyage_source: 'Nettoyage CCTP : dossier source choisi',
   nettoyage_copie: 'Nettoyage CCTP : dossier de travail créé',

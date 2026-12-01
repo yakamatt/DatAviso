@@ -47,6 +47,9 @@ progress { flex: 1; min-width: 160px; height: 8px; accent-color: var(--accent); 
 .resultat p + p { margin-top: 4px; }
 .resultat.alerte, .alerte { background: none; border: 1px solid var(--danger-border); color: var(--danger-ink); padding: 10px 12px; border-radius: 8px; margin: 0; }
 
+.illisibles p { margin: 0 0 4px; }
+.illisibles ul { margin: 0; padding-left: 18px; font-size: 12.5px; overflow-wrap: anywhere; }
+
 @media (max-width: 640px) {
   .apercu thead { display: none; }
   .apercu tr { display: block; border-bottom: 1px solid var(--border); }

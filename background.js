@@ -273,7 +273,7 @@ const STATS_CLES = [
   'lien_sgo', 'lien_sharepoint', 'lien_explorateur',
   'import_dataviso', 'clausier_import', 'clausier_export',
   'popup', 'parametres', 'tutoriel',
-  'nettoyage_popup', 'nettoyage_aviso', 'nettoyage_source', 'nettoyage_copie',
+  'nettoyage_aviso', 'nettoyage_source', 'nettoyage_copie',
   'nettoyage_opt_recu', 'nettoyage_opt_longueur', 'nettoyage_opt_regrouper',
   'admin_activation', 'admin_desactivation', 'admin_installations_vues', 'admin_revue_tableau', 'admin_statistiques',
   'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_champ_plus', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'

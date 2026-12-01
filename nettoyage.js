@@ -89,13 +89,45 @@ function attribuerNoms(fichiers, options) {
 
 // ---------- Lecture du dossier source ----------
 
-async function listerFichiers(dossier, chemin = [], resultat = { fichiers: [], ignores: 0 }) {
-  for await (const entree of dossier.values()) {
+// Un élément illisible ne doit pas arrêter tout le parcours. Chrome lève « NotFoundError » sur
+// un fichier qu'il liste mais ne peut pas ouvrir : fichier en ligne seulement d'un dossier
+// synchronisé (Google Drive, OneDrive), raccourci ou alias cassé, fichier déplacé pendant la
+// lecture… Jusqu'à la v2.36.0, une seule de ces erreurs annulait la lecture du dossier entier.
+// Chaque fichier est donc ouvert dès la lecture (getFile ne lit que ses métadonnées) : ce qui
+// échoue est mis de côté avec son chemin et sa raison, affiché, et ne sera pas copié.
+async function listerFichiers(dossier, chemin = [], resultat = { fichiers: [], ignores: 0, illisibles: [] }) {
+  const iterateur = dossier.values();
+  for (;;) {
+    let pas;
+    try {
+      pas = await iterateur.next();
+    } catch (e) {
+      // L'itérateur ne repart pas après une erreur : le reste de ce dossier est perdu, pas les autres.
+      resultat.illisibles.push({ chemin: [...chemin, '(contenu du dossier)'], raison: raisonLisible(e) });
+      break;
+    }
+    if (pas.done) break;
+    const entree = pas.value;
     if (fichierIgnore(entree.name)) { resultat.ignores++; continue; }
-    if (entree.kind === 'directory') await listerFichiers(entree, [...chemin, entree.name], resultat);
-    else resultat.fichiers.push({ handle: entree, dossiers: chemin, nom: entree.name });
+    if (entree.kind === 'directory') {
+      await listerFichiers(entree, [...chemin, entree.name], resultat);
+      continue;
+    }
+    try {
+      await entree.getFile();
+      resultat.fichiers.push({ handle: entree, dossiers: chemin, nom: entree.name });
+    } catch (e) {
+      resultat.illisibles.push({ chemin: [...chemin, entree.name], raison: raisonLisible(e) });
+    }
   }
   return resultat;
+}
+
+function raisonLisible(e) {
+  if (e && e.name === 'NotFoundError') return 'introuvable pour Chrome (fichier en ligne seulement, raccourci, ou déplacé)';
+  if (e && e.name === 'NotReadableError') return 'illisible (fichier ouvert ou verrouillé par une autre application ?)';
+  if (e && e.name === 'SecurityError') return 'refusé par Chrome';
+  return (e && e.message) || String(e);
 }
 
 // Ordre stable et lisible : par dossier, puis par nom, comme dans l'Explorateur ou le Finder.
@@ -106,7 +138,7 @@ function trierFichiers(fichiers) {
 
 // ---------- Page ----------
 
-const etat = { source: null, fichiers: [], ignores: 0, plan: [] };
+const etat = { source: null, fichiers: [], ignores: 0, illisibles: [], plan: [] };
 const $ = (id) => document.getElementById(id);
 
 function options() {
@@ -173,19 +205,40 @@ async function choisirSource() {
   compterUsage('nettoyage_source');
   $('source-etat').textContent = 'Lecture du dossier…';
   try {
-    const { fichiers, ignores } = await listerFichiers(dossier);
+    const { fichiers, ignores, illisibles } = await listerFichiers(dossier);
     etat.source = dossier;
     etat.fichiers = trierFichiers(fichiers);
     etat.ignores = ignores;
+    etat.illisibles = illisibles;
   } catch (e) {
     $('source-etat').textContent = `Lecture impossible : ${e.message}`;
     return;
   }
-  $('source-etat').textContent = `« ${dossier.name} » : ${pluriel(etat.fichiers.length, 'fichier')}`;
+  $('source-etat').textContent = `« ${dossier.name} » : ${pluriel(etat.fichiers.length, 'fichier')}` +
+    (etat.illisibles.length ? `, ${pluriel(etat.illisibles.length, 'élément illisible', 'éléments illisibles')} (voir ci-dessous)` : '');
+  afficherIllisibles();
   $('carte-options').hidden = false;
   $('carte-copie').hidden = false;
   $('resultat').hidden = true;
   afficherApercu();
+}
+
+// Liste des éléments mis de côté, pour que l'utilisateur sache quoi rendre disponible hors ligne
+// ou copier à la main.
+function afficherIllisibles() {
+  const zone = $('illisibles');
+  zone.textContent = '';
+  zone.hidden = !etat.illisibles.length;
+  if (!etat.illisibles.length) return;
+  const titre = document.createElement('p');
+  titre.textContent = `${pluriel(etat.illisibles.length, 'élément n\'a pas pu être lu', 'éléments n\'ont pas pu être lus')} et ne ${etat.illisibles.length > 1 ? 'seront' : 'sera'} pas copié${etat.illisibles.length > 1 ? 's' : ''}. Dans un dossier Google Drive ou OneDrive, rendez-les disponibles hors connexion, puis choisissez à nouveau le dossier.`;
+  const liste = document.createElement('ul');
+  for (const i of etat.illisibles) {
+    const li = document.createElement('li');
+    li.textContent = `${i.chemin.join(' / ')} : ${i.raison}`;
+    liste.appendChild(li);
+  }
+  zone.append(titre, liste);
 }
 
 function horodatage(d = new Date()) {
