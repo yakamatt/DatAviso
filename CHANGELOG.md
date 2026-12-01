@@ -1,5 +1,11 @@
 # Changelog — DatAviso
 
+## v2.35.2 — 2026-12-01
+- **Jetons de couleur et de police regroupés dans `jetons.css`**, chargé par le popup, les Paramètres, les statistiques et le tutoriel avant leur propre feuille. Chaque feuille en recopiait la liste à la main, et une couleur changée à un endroit pouvait diverger ailleurs. Les quatre pages ont été comparées avant et après, capture contre capture, en clair et en sombre : rendu identique, sauf l'ombre des cartes des statistiques en mode sombre, qui prend enfin celle des Paramètres (elle gardait l'ombre du mode clair)
+- La carte du Clausier Personnel lit son jaune dans le jeton `--jaune` au lieu d'une valeur écrite en dur
+- Ajout de `PRODUCT.md` (contexte produit) et `DESIGN.md` (système visuel), références pour les prochains travaux d'interface ; ils ne font pas partie du paquet
+- Aucune action nouvelle, donc aucun compteur ; `Code.gs` et le tutoriel ne changent pas
+
 ## v2.35.1 — 2026-11-28
 - **Sécurité : une page ne peut plus faire développer un déclencheur pour lire le snippet** (#124, audit H1). Le script tourne sur tous les sites : une page pouvait écrire `/GN4` dans un champ caché, simuler la saisie, puis relire le champ, et obtenir ainsi le texte du snippet, y compris la version personnelle d'un déclencheur commun. L'expansion exige maintenant une saisie réelle : un évènement de confiance, précédé d'une vraie touche sur le même champ. Le seul test `isTrusted` ne suffisait pas : `document.execCommand('insertText')` produit une saisie « de confiance » sans aucune touche
 - Effet visible : un déclencheur **collé à la souris** ou **dicté** ne se développe plus. La frappe, Ctrl/Cmd+V et les claviers à composition (accents, IME) fonctionnent comme avant

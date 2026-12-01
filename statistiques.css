@@ -1,32 +1,10 @@
-/* Page de statistiques du mode administrateur (#119). Mêmes jetons que les Paramètres. */
+/* Page de statistiques du mode administrateur (#119). */
+/* Jetons communs : jetons.css, chargé avant cette feuille. */
 :root {
-  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --bg: #f2f4fb;
-  --surface: #ffffff;
-  --ink: #16213d;
-  --ink-muted: #5b6a8f;
-  --ink-faint: #97a3c2;
-  --border: #dde3f3;
-  --accent: #2d51b2;
-  --accent-hover: #1f3d8f;
-  --accent-ink: #ffffff;
-  --accent-wash: #e6ebfa;
   --grille: #e8ecf6;
-  --shadow: 0 1px 2px rgba(15, 25, 55, 0.06), 0 4px 14px rgba(15, 25, 55, 0.06);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0d1220;
-    --surface: #161d33;
-    --ink: #e8ecf7;
-    --ink-muted: #8f9ac0;
-    --ink-faint: #576088;
-    --border: #26304e;
-    --accent: #6a8ce0;
-    --accent-hover: #8aa6ea;
-    --accent-ink: #0b1224;
-    --accent-wash: #1c2647;
     --grille: #222b47;
   }
 }

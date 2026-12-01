@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T12:28:30.195137Z",
+  "title": "Design System: DatAviso",
+  "extensions": {
+    "colorMeta": {
+      "encre-marine": {
+        "role": "neutral",
+        "displayName": "Encre marine",
+        "canonical": "#16213d",
+        "tonalRamp": [
+          "#070a12",
+          "#0b101e",
+          "#0f172b",
+          "#131d36",
+          "#454d64",
+          "#7f8594",
+          "#b9bcc5",
+          "#e8e9ec"
+        ],
+        "dark": "#e8ecf7"
+      },
+      "encre-ardoise": {
+        "role": "neutral",
+        "displayName": "Encre ardoise",
+        "canonical": "#5b6a8f",
+        "tonalRamp": [
+          "#1b202b",
+          "#2e3548",
+          "#404a64",
+          "#505d7e",
+          "#7c88a5",
+          "#a5adc1",
+          "#ced2dd",
+          "#eff0f4"
+        ],
+        "dark": "#8f9ac0"
+      },
+      "encre-brume": {
+        "role": "neutral",
+        "displayName": "Encre brume",
+        "canonical": "#97a3c2",
+        "tonalRamp": [
+          "#2d313a",
+          "#4c5261",
+          "#6a7288",
+          "#858fab",
+          "#acb5ce",
+          "#c6ccdd",
+          "#e0e3ed",
+          "#f5f6f9"
+        ],
+        "dark": "#576088"
+      },
+      "papier-bleute": {
+        "role": "neutral",
+        "displayName": "Papier bleuté",
+        "canonical": "#f2f4fb",
+        "tonalRamp": [
+          "#49494b",
+          "#797a7e",
+          "#a9abb0",
+          "#d5d7dd",
+          "#f5f6fc",
+          "#f8f9fd",
+          "#fbfcfe",
+          "#fefeff"
+        ],
+        "dark": "#0d1220"
+      },
+      "surface-blanche": {
+        "role": "neutral",
+        "displayName": "Surface blanche",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#4d4d4d",
+          "#808080",
+          "#b2b2b2",
+          "#e0e0e0",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ],
+        "dark": "#161d33"
+      },
+      "trait-clair": {
+        "role": "neutral",
+        "displayName": "Trait clair",
+        "canonical": "#dde3f3",
+        "tonalRamp": [
+          "#424449",
+          "#6e727a",
+          "#9b9faa",
+          "#c2c8d6",
+          "#e4e9f5",
+          "#ecf0f8",
+          "#f5f7fb",
+          "#fcfcfe"
+        ],
+        "dark": "#26304e"
+      },
+      "trait-appuye": {
+        "role": "neutral",
+        "displayName": "Trait appuyé",
+        "canonical": "#c3cdea",
+        "tonalRamp": [
+          "#3b3e46",
+          "#626675",
+          "#8890a4",
+          "#acb4ce",
+          "#cfd7ee",
+          "#dee4f3",
+          "#edf0f9",
+          "#f9fafd"
+        ],
+        "dark": "#333f63"
+      },
+      "bleu-commun": {
+        "role": "primary",
+        "displayName": "Bleu Commun",
+        "canonical": "#2d51b2",
+        "tonalRamp": [
+          "#0e1835",
+          "#162859",
+          "#1f397d",
+          "#28479d",
+          "#5774c1",
+          "#8c9fd5",
+          "#c0cbe8",
+          "#eaeef7"
+        ],
+        "dark": "#6a8ce0"
+      },
+      "bleu-commun-profond": {
+        "role": "primary",
+        "displayName": "Bleu Commun profond",
+        "canonical": "#1f3d8f",
+        "tonalRamp": [
+          "#09122b",
+          "#101e48",
+          "#162b64",
+          "#1b367e",
+          "#4c64a5",
+          "#8494c1",
+          "#bcc5dd",
+          "#e9ecf4"
+        ],
+        "dark": "#8aa6ea"
+      },
+      "voile-bleu": {
+        "role": "primary",
+        "displayName": "Voile bleu",
+        "canonical": "#e6ebfa",
+        "tonalRamp": [
+          "#45474b",
+          "#73767d",
+          "#a1a4af",
+          "#cacfdc",
+          "#ebeffb",
+          "#f1f4fc",
+          "#f8f9fe",
+          "#fcfdfe"
+        ],
+        "dark": "#1c2647"
+      },
+      "sarcelle-tableau": {
+        "role": "secondary",
+        "displayName": "Sarcelle Tableau",
+        "canonical": "#1c8a92",
+        "tonalRamp": [
+          "#08292c",
+          "#0e4549",
+          "#146166",
+          "#197980",
+          "#49a1a8",
+          "#82bfc3",
+          "#bbdcde",
+          "#e8f3f4"
+        ],
+        "dark": "#4fc2c9"
+      },
+      "voile-sarcelle": {
+        "role": "secondary",
+        "displayName": "Voile sarcelle",
+        "canonical": "#e2f4f5",
+        "tonalRamp": [
+          "#44494a",
+          "#717a7a",
+          "#9eabac",
+          "#c7d7d8",
+          "#e8f6f7",
+          "#eff9fa",
+          "#f6fcfc",
+          "#fcfefe"
+        ],
+        "dark": "#123033"
+      },
+      "jaune-personnel": {
+        "role": "secondary",
+        "displayName": "Jaune Personnel",
+        "canonical": "#f2b705",
+        "tonalRamp": [
+          "#493702",
+          "#795c02",
+          "#a98004",
+          "#d5a104",
+          "#f5c537",
+          "#f8d776",
+          "#fbe9b4",
+          "#fef8e6"
+        ]
+      },
+      "jaune-personnel-encre": {
+        "role": "secondary",
+        "displayName": "Encre jaune",
+        "canonical": "#3d2e00",
+        "tonalRamp": [
+          "#120e00",
+          "#1e1700",
+          "#2b2000",
+          "#362800",
+          "#645833",
+          "#948c73",
+          "#c5c0b2",
+          "#eceae6"
+        ]
+      },
+      "voile-jaune": {
+        "role": "secondary",
+        "displayName": "Voile jaune",
+        "canonical": "#fdf3d0",
+        "tonalRamp": [
+          "#4c493e",
+          "#7e7a68",
+          "#b1aa92",
+          "#dfd6b7",
+          "#fdf5d9",
+          "#fef8e5",
+          "#fefbf1",
+          "#fffefa"
+        ],
+        "dark": "#3a3014"
+      },
+      "vert-dossier": {
+        "role": "tertiary",
+        "displayName": "Vert Dossier",
+        "canonical": "#0f8a5f",
+        "tonalRamp": [
+          "#05291d",
+          "#084530",
+          "#0a6142",
+          "#0d7954",
+          "#3fa17f",
+          "#7bbfa7",
+          "#b7dccf",
+          "#e7f3ef"
+        ]
+      },
+      "rouge-effacer": {
+        "role": "error",
+        "displayName": "Rouge Effacer",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#360b09",
+          "#5a130f",
+          "#7d1b15",
+          "#9e211a",
+          "#c2514b",
+          "#d58883",
+          "#e8bebc",
+          "#f7e9e8"
+        ],
+        "dark": "#f2938c"
+      },
+      "voile-rouge": {
+        "role": "error",
+        "displayName": "Voile rouge",
+        "canonical": "#fbeceb",
+        "tonalRamp": [
+          "#4b4747",
+          "#7e7676",
+          "#b0a5a4",
+          "#ddd0cf",
+          "#fcf0ef",
+          "#fdf5f4",
+          "#fef9f9",
+          "#fffdfd"
+        ],
+        "dark": "#2a1614"
+      },
+      "trait-rouge": {
+        "role": "error",
+        "displayName": "Trait rouge",
+        "canonical": "#eccbc8",
+        "tonalRamp": [
+          "#473d3c",
+          "#766664",
+          "#a58e8c",
+          "#d0b3b0",
+          "#f0d5d3",
+          "#f5e2e1",
+          "#f9efee",
+          "#fdfafa"
+        ],
+        "dark": "#5c2a27"
+      },
+      "avis-favorable": {
+        "role": "status",
+        "displayName": "Avis favorable",
+        "canonical": "#2e7d32",
+        "tonalRamp": [
+          "#0e260f",
+          "#173e19",
+          "#205823",
+          "#286e2c",
+          "#58975b",
+          "#8cb88e",
+          "#c0d8c2",
+          "#eaf2ea"
+        ]
+      },
+      "avis-observation": {
+        "role": "status",
+        "displayName": "Avis observation",
+        "canonical": "#e67e22",
+        "tonalRamp": [
+          "#45260a",
+          "#733f11",
+          "#a15818",
+          "#ca6f1e",
+          "#eb984e",
+          "#f1b885",
+          "#f8d8bd",
+          "#fcf2e9"
+        ]
+      },
+      "avis-a-preciser": {
+        "role": "status",
+        "displayName": "Avis à préciser",
+        "canonical": "#1f6fb2",
+        "tonalRamp": [
+          "#092135",
+          "#103859",
+          "#164e7d",
+          "#1b629d",
+          "#4c8cc1",
+          "#84b0d5",
+          "#bcd4e8",
+          "#e9f1f7"
+        ]
+      },
+      "avis-neutre": {
+        "role": "status",
+        "displayName": "Avis neutre",
+        "canonical": "#6b6b6b",
+        "tonalRamp": [
+          "#202020",
+          "#363636",
+          "#4b4b4b",
+          "#5e5e5e",
+          "#898989",
+          "#aeaeae",
+          "#d3d3d3",
+          "#f0f0f0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Titres de partie du tutoriel."
+      },
+      "headline": {
+        "displayName": "Nom de page",
+        "purpose": "« DatAviso » en tête des pages."
+      },
+      "title": {
+        "displayName": "Titre de carte",
+        "purpose": "Titres de cartes et de sections."
+      },
+      "body": {
+        "displayName": "Texte",
+        "purpose": "Texte, champs, tableaux, boutons."
+      },
+      "hint": {
+        "displayName": "Aide",
+        "purpose": "Explications sous les champs."
+      },
+      "label": {
+        "displayName": "Libellé",
+        "purpose": "En-têtes de tableau, sur-titres, en capitales."
+      }
+    },
+    "shadows": [
+      {
+        "name": "fiche",
+        "value": "0 1px 2px rgba(15,25,55,0.06), 0 4px 14px rgba(15,25,55,0.06)",
+        "purpose": "Cartes et fenêtre de conflit."
+      },
+      {
+        "name": "fiche-sombre",
+        "value": "0 1px 2px rgba(0,0,0,0.35), 0 4px 16px rgba(0,0,0,0.3)",
+        "purpose": "Cartes en mode sombre."
+      },
+      {
+        "name": "fenetre-aviso",
+        "value": "0 10px 40px rgba(0,0,0,0.3)",
+        "purpose": "Fenêtre d'édition posée sur Aviso."
+      },
+      {
+        "name": "halo-focus",
+        "value": "0 0 0 3px #e6ebfa",
+        "purpose": "Focus des champs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "etat",
+        "value": "0.15s ease",
+        "purpose": "Fond, bordure et filtre des boutons et champs."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tutoriel-une-colonne",
+        "value": "820px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Action principale d'une carte ou du popup.",
+      "html": "<button class=\"ds-btn\">Importer un fichier (.xlsx, .csv)</button>",
+      "css": ".ds-btn{background:#2d51b2;color:#fff;border:none;padding:9px 16px;border-radius:8px;font:600 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;cursor:pointer;transition:background .15s ease}.ds-btn:hover{background:#1f3d8f}.ds-btn:focus-visible{outline:2px solid #2d51b2;outline-offset:2px}"
+    },
+    {
+      "name": "Bouton secondaire",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Action d'appoint : exporter, consulter.",
+      "html": "<button class=\"ds-btn-sec\">Exporter en .csv</button>",
+      "css": ".ds-btn-sec{background:#e6ebfa;color:#1f3d8f;border:none;padding:9px 16px;border-radius:8px;font:600 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;cursor:pointer;transition:filter .15s ease}.ds-btn-sec:hover{filter:brightness(.95)}.ds-btn-sec:focus-visible{outline:2px solid #2d51b2;outline-offset:2px}"
+    },
+    {
+      "name": "Bouton Tableau",
+      "kind": "button",
+      "refersTo": "button-tableau",
+      "description": "Ouvre le Google Sheets du Clausier Commun.",
+      "html": "<a class=\"ds-btn-tab\" href=\"#\">Consulter le Clausier Commun</a>",
+      "css": ".ds-btn-tab{display:inline-flex;background:#1c8a92;color:#fff;padding:9px 16px;border-radius:8px;font:600 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;text-decoration:none;transition:filter .15s ease}.ds-btn-tab:hover{filter:brightness(.92)}.ds-btn-tab:focus-visible{outline:2px solid #1c8a92;outline-offset:2px}"
+    },
+    {
+      "name": "Bouton destructeur",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Effacer, tout supprimer : contour rouge, jamais d'aplat.",
+      "html": "<button class=\"ds-btn-danger\">Effacer les données DatAviso AI</button>",
+      "css": ".ds-btn-danger{background:none;color:#b3261e;border:1px solid #eccbc8;padding:9px 16px;border-radius:8px;font:600 13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;cursor:pointer}.ds-btn-danger:hover{background:#fbeceb}.ds-btn-danger:focus-visible{outline:2px solid #b3261e;outline-offset:2px}"
+    },
+    {
+      "name": "Champ",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Champ texte des Paramètres.",
+      "html": "<input class=\"ds-input\" placeholder=\"/GN4\">",
+      "css": ".ds-input{width:260px;padding:9px 12px;border:1px solid #c3cdea;background:#fff;color:#16213d;border-radius:8px;font:14px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;transition:border-color .15s ease,box-shadow .15s ease}.ds-input:focus{outline:none;border-color:#2d51b2;box-shadow:0 0 0 3px #e6ebfa}"
+    },
+    {
+      "name": "Carte Clausier Personnel",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Fiche blanche sur papier bleuté, liseré jaune pour la source personnelle.",
+      "html": "<section class=\"ds-card\"><h2>Clausier Personnel <span>(12)</span></h2><p>Vos propres snippets.</p></section>",
+      "css": ".ds-card{background:#fff;border:1px solid #dde3f3;border-top:4px solid #f2b705;border-radius:12px;padding:22px 24px;box-shadow:0 1px 2px rgba(15,25,55,.06),0 4px 14px rgba(15,25,55,.06);color:#16213d;font:13.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;max-width:420px}.ds-card h2{margin:0 0 10px;font:700 15.5px ui-monospace,'SF Mono',Menlo,Consolas,monospace}.ds-card h2 span{color:#5b6a8f;font-weight:500}.ds-card p{margin:0;color:#5b6a8f;font-size:12.5px}"
+    },
+    {
+      "name": "Déclencheur",
+      "kind": "chip",
+      "refersTo": "code-trigger",
+      "description": "Déclencheur ou code cité dans un texte.",
+      "html": "<code class=\"ds-code\">/GN4</code>",
+      "css": ".ds-code{background:#e6ebfa;color:#1f3d8f;font:12px ui-monospace,'SF Mono',Menlo,Consolas,monospace;padding:1px 6px;border-radius:4px}"
+    },
+    {
+      "name": "Pastilles d'avis",
+      "kind": "custom",
+      "refersTo": "pastille-avis",
+      "description": "Rangée posée dans Aviso au-dessus du menu d'avis ; l'avis en cours est plein.",
+      "html": "<div class=\"ds-avis\"><button class=\"ds-p\" style=\"--c:#6b6b6b\">Aucun</button><button class=\"ds-p on\" style=\"--c:#2e7d32\">Fav.</button><button class=\"ds-p\" style=\"--c:#e67e22\">Obs.</button><button class=\"ds-p\" style=\"--c:#6b6b6b\">H.M.</button><button class=\"ds-p\" style=\"--c:#1f6fb2\">À préc.</button><button class=\"ds-p\" style=\"--c:#6b6b6b\">S.O.</button></div>",
+      "css": ".ds-avis{display:flex;gap:3px}.ds-p{all:unset;cursor:pointer;box-sizing:border-box;padding:1px 5px;border-radius:10px;font:600 11px/16px Arial,sans-serif;white-space:nowrap;border:1px solid var(--c);color:var(--c);background:#fff}.ds-p.on{background:var(--c);color:#fff}.ds-p:focus-visible{outline:2px solid var(--c);outline-offset:1px}"
+    },
+    {
+      "name": "Icônes Aviso",
+      "kind": "custom",
+      "description": "Ordre fixe dans « Dispositions réalisées » : Personnel, crayon, Commun, DatAviso AI.",
+      "html": "<div class=\"ds-ico\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><rect x=\".5\" y=\".5\" width=\"15\" height=\"15\" rx=\"2.5\" fill=\"#f2b705\"/><path d=\"M4.5 5v6M1.75 8h5.5\" stroke=\"#3d2e00\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M9.25 8h4.5M11.75 5.75 13.9 8l-2.15 2.25\" fill=\"none\" stroke=\"#3d2e00\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><rect x=\".5\" y=\".5\" width=\"15\" height=\"15\" rx=\"2.5\" fill=\"#f2b705\"/><path d=\"M4 12l.6-2.6 5.9-5.9a1.2 1.2 0 0 1 1.7 0l.3.3a1.2 1.2 0 0 1 0 1.7l-5.9 5.9z\" fill=\"none\" stroke=\"#3d2e00\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/></svg><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><rect x=\".5\" y=\".5\" width=\"15\" height=\"15\" rx=\"2.5\" fill=\"#2d51b2\"/><path d=\"M4.5 5v6M1.75 8h5.5\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M9.25 8h4.5M11.75 5.75 13.9 8l-2.15 2.25\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\"><rect x=\"2\" y=\"1\" width=\"12\" height=\"14\" rx=\"2.5\" fill=\"#0f8a5f\"/><path d=\"M5 5.25h6M5 8h6M5 10.75h3.5\" stroke=\"#fff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></svg></div>",
+      "css": ".ds-ico{display:flex;gap:8px}.ds-ico svg{cursor:pointer}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le carnet du contrôleur",
+    "overview": "DatAviso ressemble à un carnet de travail bien tenu : un papier légèrement bleuté, des fiches blanches posées dessus, des titres tapés à la machine (police à chasse fixe) et un code couleur appris une fois pour toutes. Chaque couleur vive désigne une source de texte, jamais une humeur. L'interface est dense et calme, faite pour un professionnel qui revient vingt fois par jour au même geste.\n\nLe système vit sur deux terrains. Dans les pages de l'extension, il a sa propre identité. Dans Aviso, il se fait invité : des icônes de 16 px et des pastilles d'avis qui se glissent dans la mise en page de l'application sans la redessiner.",
+    "keyCharacteristics": [
+      "Bleu marine et papier bleuté, en clair comme en sombre.",
+      "Titres et libellés en chasse fixe, texte courant en police système.",
+      "Code couleur fonctionnel : jaune = Personnel, bleu = Commun, vert = DatAviso AI, gris = création, sarcelle = le tableau.",
+      "Fiches blanches à coins doux (12 px), ombre ambiante légère.",
+      "Aucune police web, aucune image décorative."
+    ],
+    "rules": [
+      {
+        "name": "La règle de la source",
+        "body": "Une couleur vive désigne une source de texte, et une seule. On n'emprunte jamais l'une de ces teintes pour décorer, ni pour un état.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle de l'encre foncée sur jaune",
+        "body": "Sur le jaune, le tracé et le texte sont toujours #3d2e00 : le blanc ne se lit pas à 16 px.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle de la machine à écrire",
+        "body": "La chasse fixe est réservée aux titres, aux libellés en capitales et aux déclencheurs. Jamais pour un paragraphe.",
+        "section": "typography"
+      },
+      {
+        "name": "La règle de l'ombre ambiante",
+        "body": "Une seule ombre de fiche pour tout ce qui est carte. Pas d'ombre au survol : l'état se dit par la couleur.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do charger jetons.css avant la feuille propre de toute nouvelle page de l'extension, et y ajouter un jeton partagé plutôt que de le recopier. La fenêtre d'édition d'Aviso (content.js) garde ses valeurs en dur, à tenir alignées.",
+      "Do donner à toute nouvelle source de texte dans Aviso sa propre couleur et l'ajouter à la règle de la source, plutôt que réutiliser une teinte existante.",
+      "Do dessiner les icônes en SVG à 16 px, encre foncée sur fond clair ou jaune.",
+      "Do écrire un nouvel élément injecté dans Aviso dans un Shadow DOM, ou en styles en ligne avec `all:unset`, pour ne pas hériter des styles de l'application.",
+      "Do garder les titres et libellés en chasse fixe, le texte courant en police système."
+    ],
+    "donts": [
+      "Don't utiliser jaune, bleu commun, vert ou sarcelle pour autre chose que leur source.",
+      "Don't mettre du blanc sur le jaune.",
+      "Don't charger une police web ou une image distante : aucune dépendance, aucune requête hors des hôtes déclarés.",
+      "Don't reprendre le logo ni l'identité visuelle de Bureau Veritas sans accord confirmé.",
+      "Don't redessiner Aviso : dans l'application, l'extension ajoute des repères, elle ne change ni la mise en page ni la typographie d'Aviso.",
+      "Don't signaler une action destructrice par un aplat rouge : contour seulement."
+    ]
+  }
+}
