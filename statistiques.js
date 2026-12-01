@@ -319,6 +319,8 @@ function charger() {
     if (numero !== lecture) return;
     if (chrome.runtime.lastError || !rep || !rep.ok) {
       statut.textContent = `❌ ${(rep && rep.error) || 'Pas de réponse de l\'extension'}. Le mode administrateur doit être actif (Paramètres avancés).`;
+      // Lecture de l'intervalle échouée : « — » plutôt qu'un « … » qui semblerait encore attendre.
+      if (donnees && donnees.intervalle === null) { donnees.intervalle = undefined; rendre(); }
       return;
     }
     donnees = rep;
@@ -383,10 +385,14 @@ document.querySelectorAll('[data-periode], [data-mode]').forEach(b => b.addEvent
 document.getElementById('jour').addEventListener('change', (e) => {
   if (dateValide(e.target.value)) { jourChoisi = e.target.value; rendre(); }
 });
+// Saisie au clavier : Chrome émet un `change` à chaque année valide tapée (0002, 0020, 0202, 2026),
+// chacun relirait tout le tableau. Seule la dernière date, après une courte pause, est lue.
+let attenteDate;
 ['debut', 'fin'].forEach(id => document.getElementById(id).addEventListener('change', (e) => {
   if (!dateValide(e.target.value)) return;
   if (id === 'debut') debutChoisi = e.target.value; else finChoisie = e.target.value;
-  intervalleChange();
+  clearTimeout(attenteDate);
+  attenteDate = setTimeout(intervalleChange, 400);
 }));
 document.getElementById('actualiser').addEventListener('click', charger);
 let attenteResize;
