@@ -1,5 +1,11 @@
 # Changelog — DatAviso
 
+## v2.35.3 — 2026-12-01
+- **Tutoriel : finitions visuelles, sans changement de contenu.** Les arrondis reprennent l'échelle de `DESIGN.md` (4, 8, 12 px) au lieu de valeurs isolées (5, 6, 14, 16 px), et le liseré des cartes des clausiers passe à 4 px comme dans les Paramètres. En mode sombre, l'ombre des maquettes était une lueur marine sur fond marine : elle passe au noir et détache enfin les maquettes du fond
+- Le bouton « C'est parti ! » et « Fermer le tutoriel » montrent le halo de focus au clavier, la sélection de texte prend le voile bleu, et le curseur de la démonstration ne clignote plus quand le système demande moins d'animations
+- La maquette du message « Numéro d'affaire … copié » reprend les dimensions réelles de celui de content.js ; les libellés SGO, ShP et C:\ de la barre bleue passent de 10 à 11 px. Les couleurs propres à Aviso des maquettes deviennent des jetons nommés dans `tutoriel.css`
+- Aucune action nouvelle, donc aucun compteur ; `Code.gs` ne change pas
+
 ## v2.35.2 — 2026-12-01
 - **Jetons de couleur et de police regroupés dans `jetons.css`**, chargé par le popup, les Paramètres, les statistiques et le tutoriel avant leur propre feuille. Chaque feuille en recopiait la liste à la main, et une couleur changée à un endroit pouvait diverger ailleurs. Les quatre pages ont été comparées avant et après, capture contre capture, en clair et en sombre : rendu identique, sauf l'ombre des cartes des statistiques en mode sombre, qui prend enfin celle des Paramètres (elle gardait l'ombre du mode clair)
 - La carte du Clausier Personnel lit son jaune dans le jeton `--jaune` au lieu d'une valeur écrite en dur
