@@ -254,7 +254,7 @@ Boutons de 16 px de haut, coins 10 px, 600 11px Arial, contour 1 px de la couleu
 ## Do's and Don'ts
 
 ### Do:
-- **Do** reprendre les jetons `:root` des Paramètres (et leur bloc `prefers-color-scheme: dark`) pour toute nouvelle page de l'extension.
+- **Do** charger `jetons.css` avant la feuille propre de toute nouvelle page de l'extension, et y ajouter un jeton partagé plutôt que de le recopier. La fenêtre d'édition d'Aviso (content.js) garde ses valeurs en dur, à tenir alignées.
 - **Do** donner à toute nouvelle source de texte dans Aviso sa propre couleur et l'ajouter à la règle de la source, plutôt que réutiliser une teinte existante.
 - **Do** dessiner les icônes en SVG à 16 px, encre foncée sur fond clair ou jaune.
 - **Do** écrire un nouvel élément injecté dans Aviso dans un Shadow DOM, ou en styles en ligne avec `all:unset`, pour ne pas hériter des styles de l'application.

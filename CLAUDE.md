@@ -24,6 +24,7 @@ jamais avoir « testé », dis ce que tu as vérifié et comment.
 | `sitesecurite-articles.js` | Tables des articles ERP, Habitation et code du travail → URL sitesecurite.com |
 | `legifrance-articles.js` | Tables des articles HAND, ERP, Habitation et code du travail → URL Légifrance (identifiants relevés, contrôlés par empreinte) |
 | `background.js` | Service worker : synchro Sheets, sauvegarde du Clausier Personnel, statistiques d'utilisation, ouverture du tutoriel, alarmes |
+| `jetons.css` | Jetons communs (couleurs, polices, ombre, mode sombre) des quatre pages de l'extension, chargés avant la feuille de chaque page. Système visuel décrit dans `DESIGN.md` |
 | `options.js/html/css` | Page Paramètres : Clausier Personnel, DatAviso AI, paramètres avancés (dont l'activation du mode administrateur) |
 | `statistiques.js/html/css` | Page de statistiques du mode administrateur, graphiques SVG écrits à la main |
 | `popup.js/html/css` | Popup de l'icône : lien du tutoriel, liens vers les deux clausiers, import DatAviso AI, formulaire de retour, partage |
@@ -260,7 +261,7 @@ et **Version cible**, qui groupe ce qui part dans un même envoi.
     changé, rappeler le redéploiement « Nouvelle version » (section Apps Script).
   - **« push store »** : d'abord « push gh » si le travail n'est pas sur `main`, puis, depuis
     `main`, le zip du paquet seul (`zip -r … manifest.json *.js *.html *.css icons -x '*.DS_Store'`,
-    soit les 29 fichiers habituels depuis la v2.35.0) dans `dist/` et le dossier `../Chrome store/`, nommé
+    soit 32 entrées depuis la v2.35.2, dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
     `snippet-expander-vX.Y.Z.zip`. Puis, par **Claude in Chrome** dans le Chrome de l'utilisateur
     (déjà connecté au Developer Dashboard) : fiche de l'extension > Package > envoi du zip,
     contrôle que la version affichée est la nouvelle, **Submit for review**. Avant : vérifier que

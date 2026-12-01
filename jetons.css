@@ -1,0 +1,72 @@
+/* ---------- Jetons communs à toutes les pages de l'extension ----------
+   Popup, Paramètres, statistiques et tutoriel lisent ces variables ; chaque page charge ce
+   fichier avant sa propre feuille, qui n'ajoute que ses jetons propres. Avant la v2.35.2,
+   chaque feuille en recopiait la liste, et une couleur changée à un endroit divergeait ailleurs.
+   La fenêtre d'édition posée sur Aviso (content.js, Shadow DOM) ne peut pas charger ce fichier
+   sans le rendre accessible à tous les sites : elle garde ses valeurs écrites en dur, à tenir
+   alignées sur celles-ci. Le système visuel est décrit dans DESIGN.md. */
+:root {
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+
+  --bg: #f2f4fb;
+  --surface: #ffffff;
+  --ink: #16213d;
+  --ink-muted: #5b6a8f;
+  --ink-faint: #97a3c2;
+  --border: #dde3f3;
+  --border-strong: #c3cdea;
+
+  /* Bleu : l'extension et le Clausier Commun. */
+  --accent: #2d51b2;
+  --accent-hover: #1f3d8f;
+  --accent-ink: #ffffff;
+  --accent-wash: #e6ebfa;
+
+  /* Sarcelle : le tableau Google Sheets et les bandeaux d'information. */
+  --info: #1c8a92;
+  --info-bg: #e2f4f5;
+
+  /* Jaune : le Clausier Personnel, comme ses icônes sur Aviso. */
+  --jaune: #f2b705;
+  --jaune-wash: #fdf4d6;
+
+  /* Vert : DatAviso AI. */
+  --vert: #1f8a4c;
+  --vert-wash: #e3f4ea;
+
+  --danger: #b3261e;
+  --danger-border: #eccbc8;
+  --danger-wash: #fbeceb;
+
+  --shadow: 0 1px 2px rgba(15, 25, 55, 0.06), 0 4px 14px rgba(15, 25, 55, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1220;
+    --surface: #161d33;
+    --ink: #e8ecf7;
+    --ink-muted: #8f9ac0;
+    --ink-faint: #576088;
+    --border: #26304e;
+    --border-strong: #333f63;
+
+    --accent: #6a8ce0;
+    --accent-hover: #8aa6ea;
+    --accent-ink: #0b1224;
+    --accent-wash: #1c2647;
+
+    --info: #4fc2c9;
+    --info-bg: #123033;
+
+    --jaune-wash: #3a3014;
+    --vert-wash: #13301f;
+
+    --danger: #f2938c;
+    --danger-border: #5c2a27;
+    --danger-wash: #2a1614;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 16px rgba(0, 0, 0, 0.3);
+  }
+}
