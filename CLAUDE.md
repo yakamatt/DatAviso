@@ -29,7 +29,7 @@ jamais avoir « testé », dis ce que tu as vérifié et comment.
 | `statistiques.js/html/css` | Page de statistiques du mode administrateur, graphiques SVG écrits à la main |
 | `popup.js/html/css` | Popup de l'icône : ligne d'état (snippets, synchro), lien du tutoriel, liens vers les deux clausiers, import DatAviso AI, formulaire de retour, partage |
 | `tutoriel.js/html/css` | Tutoriel visuel sur une seule page (clausiers, puis ergonomie Aviso, #120) : maquettes HTML avec les vraies icônes, pas de captures d'écran |
-| `nettoyage.js/html/css` | Nettoyage des fichiers du CCTP avant import Aviso (#139), ouvert seulement depuis Aviso (retiré du popup en v2.36.1) : dossier source en lecture seule, copie renommée dans un dossier neuf (File System Access, aucune permission) |
+| `nettoyage.js/html/css` | Nettoyage des fichiers du CCTP avant import Aviso (#139), ouvert seulement depuis Aviso (retiré du popup en v2.36.1) : dossier source lu par `<input webkitdirectory>` (File System Access refuse les fichiers OneDrive en ligne seulement, v2.36.2), copie renommée dans un dossier neuf choisi par `showDirectoryPicker` (aucune permission) |
 | `partage.js` | Lien d'installation du Store à copier ou envoyer, utilisé par le popup |
 | `google-apps-script/Code.gs` | Mini-API côté Sheets. **Copie de référence** : le code qui tourne vit dans l'éditeur Apps Script, ce fichier ne se déploie pas tout seul |
 
@@ -179,7 +179,7 @@ Les icônes s'insèrent dans la cellule « Dispositions réalisées », dans l'o
   `MutationObserver`, qui ne suit que `childList`) et les lignes sans « Descendre l'avis » (#115).
   L'élargissement suit le masquage du menu (`masquerMenuAvis` / `demasquerMenuAvis`), marqué par
   `data-dataviso-avis-elargi`, seul critère pour rendre ces styles à Aviso.
-- **Bouton de nettoyage du CCTP** (`scanBoutonNettoyage`, #139) : cadre principal seulement, sur les chemins de `PAGES_NETTOYAGE`, posé après l'ancre relevée (révision : `add_docs_from_pa` dans son `div.btn-group`, à défaut `.btn-documents-provisoires` ; provisoires : « Ajout multiple », en haut et en bas), classes `btn btn-primary` d'Aviso, `type="button"`. Sans ancre, flottant en bas à droite (Shadow DOM fermé), retiré dès qu'une ancre apparaît. Il n'ouvre que `nettoyage.html` (message `OUVRIR_NETTOYAGE`) : le choix de dossier reste à l'extension, jamais accordé au site. La page ne modifie **jamais** la source (sélecteur en mode `read`) et refuse un dossier de travail situé dans la source (`resolve`).
+- **Bouton de nettoyage du CCTP** (`scanBoutonNettoyage`, #139) : cadre principal seulement, sur les chemins de `PAGES_NETTOYAGE`, posé après l'ancre relevée (révision : `add_docs_from_pa` dans son `div.btn-group`, à défaut `.btn-documents-provisoires` ; provisoires : « Ajout multiple », en haut et en bas), classes `btn btn-primary` d'Aviso, `type="button"`. Sans ancre, flottant en bas à droite (Shadow DOM fermé), retiré dès qu'une ancre apparaît. Il n'ouvre que `nettoyage.html` (message `OUVRIR_NETTOYAGE`) : le choix de dossier reste à l'extension, jamais accordé au site. La page ne modifie **jamais** un fichier source : elle ne fait que lire la sélection, et crée un dossier neuf (permis dans la source, ignoré à la relecture).
 - L'intégration est toujours active sur Aviso (le réglage « Intégration Aviso » a été retiré en
   v2.18.0) et sans effet ailleurs (`isAvisoSite`).
 

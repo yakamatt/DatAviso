@@ -1,5 +1,11 @@
 # Changelog — DatAviso
 
+## v2.36.2 — 2026-12-01
+- **Nettoyage des fichiers du CCTP : les fichiers OneDrive « en ligne seulement » sont pris en compte.** Sur un dossier OneDrive, une bonne partie des fichiers restaient de côté comme illisibles : l'API de choix de dossier de Chrome (File System Access) les liste mais refuse de les ouvrir, sans demander à OneDrive de les télécharger. Le dossier source se choisit maintenant par le champ « dossier » classique de Chrome, qui ouvre les fichiers comme toute application au moment de la copie : OneDrive les télécharge alors, comme pour le script PowerShell que l'outil remplace. Chrome demande de confirmer l'« importation » des fichiers : ils ne sont que lus, rien n'est envoyé
+- Sans regroupement, les **noms des sous-dossiers** suivent les mêmes règles que ceux des fichiers (retrait de « reçu le », 50 caractères), comme dans le script ; deux dossiers frères devenus homonymes restent distincts (« (2) »)
+- Le dossier de travail **peut être créé dans le dossier source**, comme le `_temp_touslesfichiers` du script : rien d'existant n'y est modifié, et un dossier « DatAviso nettoyage … » est ignoré si le dossier source est choisi à nouveau
+- Un fichier qui ne se télécharge pas au moment de la copie est signalé dans le résumé, avec la marche à suivre (« Toujours conserver sur cet appareil »)
+
 ## v2.36.1 — 2026-12-01
 - **Correctif du nettoyage des fichiers du CCTP : « Lecture impossible : A requested file or directory could not be found… »** sur un dossier réel. Un seul élément que Chrome liste sans pouvoir l'ouvrir (fichier en ligne seulement d'un dossier Google Drive ou OneDrive, raccourci ou alias cassé, fichier déplacé pendant la lecture) annulait la lecture de tout le dossier. Chaque fichier est maintenant ouvert dès la lecture : ceux qui échouent sont listés à part, avec leur chemin et la raison, ne sont pas copiés, et la lecture continue avec les autres
 - **Le bouton du popup est retiré** : l'outil s'ouvre depuis les pages de documents d'Aviso seulement. Compteur `nettoyage_popup` retiré (`STATS_CLES` et `Code.gs`) : **recopier `Code.gs` et enregistrer**, sans redéploiement
