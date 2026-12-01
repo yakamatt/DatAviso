@@ -1736,14 +1736,15 @@ function scanLiensAffaire() {
 // - Révision de documents : barre d'outils fixe (Doc, Rev, … Documents provisoires), sur sa
 //   deuxième ligne, après « Copie Docs autre Plan d'affaire » (`add_docs_from_pa`), dans un
 //   `div.btn-group` comme ses voisins ; à défaut, après « Documents provisoires ».
-// - Documents provisoires : après « Ajout multiple », en haut et en bas de la liste.
+// - Documents provisoires : après « Inclure les documents dans @VISO » (`#import_to_aviso_btn_prov`,
+//   id répété en haut et en bas de la liste), à défaut après « Ajout multiple ».
 // Le bouton prend les classes d'Aviso (`btn btn-primary`) : mêmes couleurs par construction.
 // Aviso répète certaines barres dans un bloc masqué : un bouton y reste masqué avec elle.
 // Si aucune de ces ancres n'existe (Aviso modifié), un bouton flotte au coin bas droit, dans un
 // Shadow DOM fermé ; il disparaît dès qu'une ancre apparaît (barre chargée après le scan).
 const PAGES_NETTOYAGE = [
   { chemin: '/revision_documents/', ancres: ['a[href*="/revision_documents/add_docs_from_pa"]', 'button.btn-documents-provisoires'], groupe: true },
-  { chemin: '/documents_provisoires', ancres: ['button[data-target="#multi_upload_documents_provisoires"]'], groupe: false }
+  { chemin: '/documents_provisoires', ancres: ['button#import_to_aviso_btn_prov', 'button[data-target="#multi_upload_documents_provisoires"]'], groupe: false }
 ];
 const NETTOYAGE_LIBELLE = 'Nettoyage des fichiers du CCTP avant import Aviso';
 const NETTOYAGE_INFOBULLE = 'Copie les fichiers reçus dans un dossier de travail, noms nettoyés, sans toucher aux originaux';
