@@ -141,25 +141,13 @@ function renderImportCount() {
 }
 
 function runImport(text, source) {
-  const articles = parseImportedData(text);
-  if (!articles.length) {
-    importStatusEl.textContent = '❌ Aucun article détecté. Chaque bloc doit commencer par une ligne du type "GN 12 — Titre".';
-    return;
-  }
-  chrome.storage.local.get(['importedMeta'], (avant) => {
-    const ancien = avant.importedMeta && avant.importedMeta.count ? avant.importedMeta : null;
-    chrome.storage.local.set({
-      importedArticles: articles,
-      importedMeta: { importedAt: new Date().toISOString(), source, count: articles.length }
-    }, () => {
-      const codes = articles.slice(0, 3).map(a => a.code).join(', ');
-      const remplace = ancien
-        ? ` Remplace les ${ancien.count} article${ancien.count > 1 ? 's' : ''}${ancien.source ? ` de ${ancien.source}` : ''}.`
-        : '';
-      importStatusEl.textContent =
-        `✅ ${articles.length} article${articles.length > 1 ? 's' : ''} importé${articles.length > 1 ? 's' : ''} (${codes}${articles.length > 3 ? '…' : ''}).` + remplace;
-      renderImportCount();
-    });
+  enregistrerImportDataviso(text, source).then(resultat => {
+    if (!resultat.articles.length) {
+      importStatusEl.textContent = '❌ Aucun article détecté. Chaque bloc doit commencer par une ligne du type "GN 12 — Titre".';
+      return;
+    }
+    importStatusEl.textContent = bilanImportDataviso(resultat);
+    renderImportCount();
   });
 }
 

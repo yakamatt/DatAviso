@@ -1,0 +1,85 @@
+// Tests des règles pures partagées (node --test tests/*.test.js). Node n'est pas sur le poste de
+// développement : ces tests tournent dans GitHub Actions (.github/workflows/tests.yml).
+// Les fichiers de l'extension sont chargés tels quels, sans module ni build.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const racine = path.join(__dirname, '..');
+const contexte = vm.createContext({});
+for (const f of ['regles.js', 'imported-data.js', 'google-apps-script/Code.gs']) {
+  vm.runInContext(fs.readFileSync(path.join(racine, f), 'utf8'), contexte, { filename: f });
+}
+const ex = (code) => vm.runInContext(code, contexte);
+
+// Invariant 6 : un libellé de Référentiel d'Aviso et l'en-tête du même article dans un fichier
+// DatAviso AI donnent le même code. Paires relevées sur Aviso et dans les fichiers d'exemple.
+const PAIRES = [
+  ['GN 4 - Procédure d\'adaptation', 'GN 4 — Procédure d\'adaptation'],
+  ['CO 24 - Parois et façades', 'CO 24 – Parois et façades'],
+  ['CH 12-1 - Conduits', 'CH 12-1 - Conduits'],
+  ['AM 8', 'AM 8 — Revêtements'],
+  ['Reconnaissance des sols', 'Reconnaissance des sols'],
+  ['Dallage - données relatives au sol support', 'Dallage - données relatives au sol support'],
+  ['Données relatives à la structure', 'Données relatives à la structure'],
+];
+
+test('invariant 6 : extractRefCode et importedHeader calculent le même code', () => {
+  for (const [aviso, fichier] of PAIRES) {
+    const enTete = ex(`importedHeader(${JSON.stringify(fichier)})`);
+    assert.ok(enTete, `en-tête non reconnu : ${fichier}`);
+    assert.equal(ex(`extractRefCode(${JSON.stringify(aviso)})`), enTete.code, aviso);
+  }
+});
+
+test('deux rubriques « Dallage - … » restent distinctes', () => {
+  assert.notEqual(ex('extractRefCode("Dallage - données relatives au sol support")'),
+    ex('extractRefCode("Dallage - Exigences d\'utilisation et conception")'));
+});
+
+test('triggerToRefCode (extension) = cleDeclencheur_ (Code.gs)', () => {
+  for (const t of ['/GN4', '/gn 4', 'GN4', ';co24', '!/AM 8', '/Dallage - sol']) {
+    assert.equal(ex(`triggerToRefCode(${JSON.stringify(t)})`), ex(`cleDeclencheur_(${JSON.stringify(t)})`), t);
+  }
+});
+
+test('parseImportedData : champs, suites de valeur, lignes sans libellé, blocs vides écartés', () => {
+  const texte = [
+    'GN 12 — Classements',
+    '  Exigence : réaction au feu',
+    '  suite de l\'exigence',
+    '  Source : CCTP p. 4',
+    'Reconnaissance des sols',
+    '  Sondages réalisés par Fondasol.',
+    'CO 1 — Bloc sans champ',
+  ].join('\n');
+  const articles = JSON.parse(JSON.stringify(ex(`parseImportedData(${JSON.stringify(texte)})`)));
+  assert.deepEqual(articles.map(a => a.code), ['GN12', 'RECONNAISSANCEDESSOLS']);
+  assert.deepEqual(articles[0].champs, [
+    { label: 'Exigence', valeur: 'réaction au feu suite de l\'exigence' },
+    { label: 'Source', valeur: 'CCTP p. 4' },
+  ]);
+  assert.equal(ex(`importedArticleToText(${JSON.stringify(articles[1])})`), 'Sondages réalisés par Fondasol.');
+});
+
+test('positionCurseur compte {date} résolu, pas le texte brut', () => {
+  const date = ex('new Date().toLocaleDateString()');
+  assert.equal(ex('positionCurseur("Le {date}, {cursor}fin")'), `Le ${date}, `.length);
+  assert.equal(ex('positionCurseur("a\\n{cursor}b")'), 2);
+  assert.equal(ex('positionCurseur("sans curseur")'), -1);
+});
+
+test('snippetsActifs : le personnel masque le commun, le plus long déclencheur d\'abord', () => {
+  const actifs = ex(`snippetsActifs(
+    [{ trigger: '/gn4', content: 'perso' }],
+    [{ trigger: '/gn4', content: 'commun' }, { trigger: '/gn41', content: 'long' }])`);
+  assert.equal(ex(`trouverSnippet(${JSON.stringify(actifs)}, 'x /gn4')`).content, 'perso');
+  assert.equal(ex(`trouverSnippet(${JSON.stringify(actifs)}, 'x /gn41')`).content, 'long');
+});
+
+test('Code.gs : le Texte final cumule commun et variantes sans ligne vide', () => {
+  assert.equal(ex('cumulTexteFinal_("A", ["B\\n", "C"])'), 'A\nB\nC');
+  assert.equal(ex('cumulTexteFinal_("", ["B"])'), 'B');
+});

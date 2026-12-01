@@ -1,5 +1,14 @@
 # Changelog — DatAviso
 
+## v2.36.9 — 2026-12-01
+Correctifs de l'audit qualité du 1er décembre.
+- **Synchro dès le démarrage de Chrome.** L'alarme horaire était recréée à chaque démarrage, mise à jour et réglage modifié, ce qui repoussait chaque fois la synchro d'une heure : un poste où Chrome reste ouvert moins d'une heure ne récupérait jamais le Clausier Commun, et n'envoyait ni sauvegarde ni statistiques. L'alarme n'est plus recréée si elle existe déjà, et sinon la première synchro part au bout d'une minute
+- **Curseur à la bonne place après `{date}` ou `{time}`** dans le champ Remarque d'Aviso et les autres éditeurs riches : avec « Le {date}, {cursor}… », le curseur tombait au milieu de la date
+- **Import d'un Clausier Personnel** : un snippet créé ailleurs (« + » dans Aviso) pendant qu'une question de conflit attendait n'est plus effacé à la fin de l'import
+- **Scan d'Aviso plus rapide** sur les gros rapports : chaque ligne trouve son snippet par un index au lieu de parcourir tout le Clausier, et la corbeille ne relance plus le scan complet de la page à chaque frappe
+- **Script du tableau : sauvegarde plafonnée** (#125). 500 snippets au plus par envoi, 100 caractères par déclencheur et 20 000 par texte (au-delà, le snippet est ignoré), 2 000 lignes par utilisateur et 100 000 pour tout l'onglet `Local_Snippets_Backup` (au-delà, seuls les snippets déjà sauvegardés se mettent à jour). Le script est public : sans plafond, une boucle d'envois pouvait remplir le classeur du Clausier Commun. **Recopier `Code.gs` et redéployer en « Nouvelle version »** (l'API reste en v7 ; un script non redéployé continue de fonctionner sans plafond)
+- Interne : les règles communes au script de contenu, aux Paramètres et au popup sont dans `regles.js` (une seule copie au lieu de deux ; le délai d'expansion par défaut est de 500 ms partout), l'import DatAviso AI est commun au popup et aux Paramètres, code mort retiré. Premiers tests automatiques (`tests/regles.test.js`, GitHub Actions), dont l'invariant 6
+
 ## v2.36.8 — 2026-12-01
 - **Statistiques entre deux dates : une seule lecture du tableau par date tapée.** Taper l'année au clavier relisait le tableau à chaque chiffre (0002, 0020, 0202, 2026) ; la lecture part maintenant 0,4 s après la dernière saisie
 - Après une lecture échouée, « postes en service » et « utilisateurs actifs » affichent « — » au lieu de rester sur « … », qui laissait croire à un chargement en cours. Rien à recopier dans `Code.gs`

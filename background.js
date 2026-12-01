@@ -83,13 +83,18 @@ chrome.runtime.onStartup.addListener(() => {
 // manifest (popup.html), donc Chrome affiche directement le popup au clic sur l'icône et
 // n'émet jamais cet événement.
 
+// Recréer l'alarme la repousse d'une période entière : appelée au démarrage de Chrome, à chaque
+// mise à jour et à chaque réglage modifié, elle ne se déclenchait jamais sur un poste où Chrome
+// reste ouvert moins d'une heure. La première synchro part donc une minute après, puis à la
+// fréquence réglée ; une alarme déjà à la bonne fréquence est laissée telle quelle.
 function scheduleAlarms() {
   chrome.storage.sync.get(['syncSettings'], (res) => {
-    const settings = res.syncSettings || {};
-    chrome.alarms.clear(SYNC_ALARM);
-    if (settings.autoSyncMinutes > 0) {
-      chrome.alarms.create(SYNC_ALARM, { periodInMinutes: settings.autoSyncMinutes });
-    }
+    const minutes = (res.syncSettings || {}).autoSyncMinutes;
+    chrome.alarms.get(SYNC_ALARM, (alarme) => {
+      if (!(minutes > 0)) { chrome.alarms.clear(SYNC_ALARM); return; }
+      if (alarme && alarme.periodInMinutes === minutes) return;
+      chrome.alarms.create(SYNC_ALARM, { delayInMinutes: 1, periodInMinutes: minutes });
+    });
   });
 }
 
@@ -116,8 +121,7 @@ async function pullFromSheet() {
 
   const snippets = remoteRaw.map(s => ({
     trigger: s.trigger,
-    content: s.content,
-    folder: s.folder || ''
+    content: s.content
   }));
 
   // Garde-fou : un tableau distant vide n'écrase jamais une liste locale non vide. Sans cela, un

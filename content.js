@@ -8,7 +8,13 @@ let LOCAL_SNIPPETS = [];
 let ACTIVE_SNIPPETS = [];
 let IMPORTED_ARTICLES = [];
 let MAX_TRIGGER_LEN = 1;
-let EXPANSION_DELAY_MS = 1000;
+let EXPANSION_DELAY_MS = EXPANSION_DELAI_DEFAUT_MS;
+// Code de Référentiel -> snippet (premier trouvé), pour le scan d'Aviso : chercher dans la liste à
+// chaque ligne coûtait lignes × snippets à chaque modification de la page (~200 ms pour 600
+// lignes et 1 500 snippets). Reconstruits quand une source change.
+let SNIPPETS_PAR_CODE = new Map();
+let LOCAUX_PAR_CODE = new Map();
+let ARTICLES_PAR_CODE = new Map();
 // Liens SGO / SharePoint / Explorateur posés sur les affaires dans Aviso, un réglage par lien
 // (Paramètres, carte « Dans Aviso »). Actifs par défaut : un réglage absent vaut "activé".
 let LIENS_AFFAIRE = { sgo: true, sharepoint: true, explorateur: true };
@@ -16,20 +22,8 @@ let LIENS_AFFAIRE = { sgo: true, sharepoint: true, explorateur: true };
 // boutons, le menu étant alors masqué (par défaut), ou laissés d'origine, sans bouton. Deux choix
 // exclusifs : un menu n'est jamais masqué sans boutons pour le remplacer.
 let BOUTONS_AVIS = true;
-// Sources réglementaires (Paramètres, « Dans Aviso ») : pour chaque trame, sitesecurite.com et Légifrance
-// se règlent séparément, tous actifs par défaut (HAND : Légifrance seul). Clés source<Trame><Source> (sourceErpLegifrance…),
-// lues par sourcesReglementaires() — même lecture dans options.js.
-// HAND n'a que Légifrance (l'arrêté du 20 avril 2017 n'est pas sur sitesecurite), de même que
-// l'accessibilité des logements neufs (HandHab) et des lieux de travail (HandTravail).
-const SOURCES_PAR_TRAME = {
-  Erp: ['Sitesecurite', 'Legifrance'],
-  Hab: ['Sitesecurite', 'Legifrance'],
-  BupIncendie: ['Sitesecurite', 'Legifrance'],
-  BupAcces: ['Sitesecurite', 'Legifrance'],
-  Hand: ['Legifrance'],
-  HandHab: ['Legifrance'],
-  HandTravail: ['Legifrance'],
-};
+// Sources réglementaires (Paramètres, « Dans Aviso ») : clés source<Trame><Source>, lues par
+// sourcesReglementaires() (regles.js, partagé avec options.js).
 let SOURCES_REGLEMENTAIRES = sourcesReglementaires({});
 let pendingTimeoutId = null;
 
@@ -67,9 +61,17 @@ function isAvisoSite() {
 // déclencheur. Sans ce filtre, findMatch départagerait deux déclencheurs identiques à la
 // longueur, donc arbitrairement.
 function rebuildActiveSnippets() {
-  const locaux = new Set(LOCAL_SNIPPETS.map(s => s.trigger));
-  ACTIVE_SNIPPETS = LOCAL_SNIPPETS.concat(SNIPPETS.filter(s => !locaux.has(s.trigger)));
+  ACTIVE_SNIPPETS = snippetsActifs(LOCAL_SNIPPETS, SNIPPETS);
   MAX_TRIGGER_LEN = ACTIVE_SNIPPETS.reduce((m, s) => Math.max(m, s.trigger.length), 1);
+  SNIPPETS_PAR_CODE = indexParCode(SNIPPETS, s => triggerToRefCode(s.trigger));
+  LOCAUX_PAR_CODE = indexParCode(LOCAL_SNIPPETS, s => triggerToRefCode(s.trigger));
+}
+
+// Le premier élément de chaque code l'emporte, comme le find() d'avant.
+function indexParCode(liste, code) {
+  const index = new Map();
+  liste.forEach(x => { const c = code(x); if (!index.has(c)) index.set(c, x); });
+  return index;
 }
 
 function loadSnippets() {
@@ -77,6 +79,7 @@ function loadSnippets() {
     SNIPPETS = res.snippets || [];
     LOCAL_SNIPPETS = res.localSnippets || [];
     IMPORTED_ARTICLES = res.importedArticles || [];
+    ARTICLES_PAR_CODE = indexParCode(IMPORTED_ARTICLES, a => a.code);
     rebuildActiveSnippets();
     if (isAvisoSite()) scheduleAvisoScan();
     // Les icônes des champs retenus n'affichent que des snippets personnels existants : le premier
@@ -87,7 +90,7 @@ function loadSnippets() {
 // Applique les réglages ; renvoie les classes des éléments Aviso dont le réglage a changé, pour
 // que l'appelant retire ceux déjà affichés (le scan suivant repose ce qui reste activé).
 function appliquerReglages(s) {
-  EXPANSION_DELAY_MS = Number.isFinite(s.expansionDelayMs) ? s.expansionDelayMs : 1000;
+  EXPANSION_DELAY_MS = delaiExpansion(s);
   const aRetirer = [];
   const avant = JSON.stringify(LIENS_AFFAIRE);
   LIENS_AFFAIRE = {
@@ -105,24 +108,6 @@ function appliquerReglages(s) {
   if (boutonsAvis !== BOUTONS_AVIS) aRetirer.push(AVISO_AVIS_CLASS);
   BOUTONS_AVIS = boutonsAvis;
   return aRetirer;
-}
-
-// 'boutons' (par défaut) ou 'menu'. Avant la v2.32.0, deux cases : qui avait décoché « Afficher
-// les boutons d'avis » (boutonsAvis: false) retrouve le menu d'origine. Même règle dans options.js.
-function modeAvis(s) {
-  if (s.modeAvis === 'boutons' || s.modeAvis === 'menu') return s.modeAvis;
-  return s.boutonsAvis === false ? 'menu' : 'boutons';
-}
-
-// { ErpSitesecurite: true, ErpLegifrance: true, … } : un réglage absent vaut "activé".
-function sourcesReglementaires(s) {
-  const sources = {};
-  for (const [trame, noms] of Object.entries(SOURCES_PAR_TRAME)) {
-    for (const source of noms) {
-      sources[trame + source] = s['source' + trame + source] !== false;
-    }
-  }
-  return sources;
 }
 
 function reglagesModifies(s) {
@@ -164,6 +149,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   // Un import depuis le popup doit se voir tout de suite sur l'onglet Aviso déjà ouvert.
   if (area === 'local' && changes.importedArticles) {
     IMPORTED_ARTICLES = changes.importedArticles.newValue || [];
+    ARTICLES_PAR_CODE = indexParCode(IMPORTED_ARTICLES, a => a.code);
     if (isAvisoSite()) retirerIconesAviso([AVISO_IMPORT_CLASS]);
   }
   if (area === 'sync' && changes.syncSettings) {
@@ -186,23 +172,9 @@ function compterExpansion(match) {
   if (!isAvisoSite()) compterUsage('clavier_hors_aviso');
 }
 
-function resolveContent(text) {
-  const now = new Date();
-  return text
-    .replace(/\{date\}/gi, now.toLocaleDateString())
-    .replace(/\{time\}/gi, now.toLocaleTimeString())
-    .replace(/\{cursor\}/gi, '');
-}
-
-function findCursorOffset(rawText) {
-  return rawText.search(/\{cursor\}/i);
-}
-
+// resolveContent, positionCurseur, snippetsActifs, trouverSnippet : regles.js.
 function findMatch(before) {
-  return ACTIVE_SNIPPETS
-    .slice()
-    .sort((a, b) => b.trigger.length - a.trigger.length)
-    .find(s => before.endsWith(s.trigger));
+  return trouverSnippet(ACTIVE_SNIPPETS, before);
 }
 
 function setNativeValue(element, value) {
@@ -221,20 +193,14 @@ function doExpandInInput(el, match) {
   const before = value.substring(Math.max(0, start - MAX_TRIGGER_LEN), start);
   if (!before.endsWith(match.trigger)) return; // le contexte a changé entre-temps, on annule
 
-  const cursorMarker = findCursorOffset(match.content);
+  const curseur = positionCurseur(match.content);
   const replacement = resolveContent(match.content); // \n est préservé nativement dans <textarea>
   const triggerStart = start - match.trigger.length;
   const newValue = value.substring(0, triggerStart) + replacement + value.substring(start);
 
   setNativeValue(el, newValue);
 
-  let newPos;
-  if (cursorMarker >= 0) {
-    const beforeCursor = resolveContent(match.content.substring(0, cursorMarker));
-    newPos = triggerStart + beforeCursor.length;
-  } else {
-    newPos = triggerStart + replacement.length;
-  }
+  const newPos = triggerStart + (curseur >= 0 ? curseur : replacement.length);
   el.setSelectionRange(newPos, newPos);
   el.dispatchEvent(new Event('input', { bubbles: true }));
   compterExpansion(match);
@@ -268,7 +234,9 @@ function doExpandInContentEditable(match, doc = document) {
   const before = text.substring(windowStart, offset);
   if (!before.endsWith(match.trigger)) return; // contexte changé, on annule
 
-  const cursorMarker = findCursorOffset(match.content);
+  // Position dans le texte résolu : un {date} placé avant {cursor} change sa longueur, et la
+  // compter dans le texte brut posait le curseur au milieu de la date.
+  const cursorMarker = positionCurseur(match.content);
   const replacement = resolveContent(match.content);
   const triggerStart = offset - match.trigger.length;
 
@@ -458,30 +426,7 @@ if (isAvisoSite()) {
 // présent (jamais d'écrasement). Limité à ce site : aucun effet sur les autres pages visitées.
 // (AVISO_HOSTNAME, AVISO_ICON_CLASS et isAvisoSite() sont déclarés en haut du fichier.)
 
-function normalizeRefCode(str) {
-  return String(str || '').replace(/\s+/g, '').toUpperCase();
-}
-
-// Un code d'article : une à quatre lettres, un numéro, éventuellement un suffixe ("CO 24",
-// "CH 12-1"). Ce qui n'y ressemble pas est un libellé de rubrique, pas un code.
-const REF_CODE_RE = /^[A-Za-z]{1,4}\s*\d+(?:-\d+)?$/;
-
-// "GN 4 - Procédure d'adaptation..." -> "GN4"
-// "Dallage - Exigences d'utilisation et conception" -> le libellé entier : les référentiels
-// solidité n'ont pas de code, et deux rubriques d'un même groupe ("Dallage - données relatives
-// au sol support") se confondraient si l'on coupait au premier " - ".
-function extractRefCode(referentielText) {
-  const text = String(referentielText || '').trim();
-  const sepIndex = text.indexOf(' - ');
-  if (sepIndex < 0) return normalizeRefCode(text);
-  const prefixe = text.slice(0, sepIndex).trim();
-  return normalizeRefCode(REF_CODE_RE.test(prefixe) ? prefixe : text);
-}
-
-// "/GN4" -> "GN4" (retire un préfixe usuel de déclencheur avant comparaison)
-function triggerToRefCode(trigger) {
-  return normalizeRefCode(String(trigger || '').replace(/^[/;:!]+/, ''));
-}
+// normalizeRefCode, extractRefCode, triggerToRefCode : regles.js (partagés avec imported-data.js).
 
 function escapeHtmlAviso(str) {
   const div = document.createElement('div');
@@ -1117,9 +1062,15 @@ function insertAvisoClearButton(container, dispoCell) {
   // Texte effacé, en attente d'une éventuelle annulation ; null hors de ce mode.
   let texteEfface = null;
 
+  // L'icône n'est réécrite que lorsqu'elle change : réécrite à chaque frappe, elle relançait le
+  // scan complet de la page (MutationObserver) à chaque pause de saisie.
+  let modeAffiche = null;
   const majAffichage = () => {
     const enAnnulation = texteEfface !== null;
-    btn.innerHTML = enAnnulation ? AVISO_SVG_ANNULER : AVISO_SVG_CORBEILLE;
+    if (modeAffiche !== enAnnulation) {
+      btn.innerHTML = enAnnulation ? AVISO_SVG_ANNULER : AVISO_SVG_CORBEILLE;
+      modeAffiche = enAnnulation;
+    }
     btn.style.color = enAnnulation ? AVISO_COULEUR_ANNULER : AVISO_COULEUR_CORBEILLE;
     btn.title = enAnnulation ? "Annuler l'effacement : remettre le texte effacé" : 'Effacer le contenu de ce champ';
     btn.style.display = enAnnulation || textarea.value.trim() ? 'inline-flex' : 'none';
@@ -1911,7 +1862,7 @@ function scanAvisoTable() {
     const refCode = extractRefCode(refCell.textContent);
     if (!refCode) return;
 
-    const local = LOCAL_SNIPPETS.find(s => triggerToRefCode(s.trigger) === refCode);
+    const local = LOCAUX_PAR_CODE.get(refCode);
     if (local) {
       insertAvisoLocalIcon(container, dispoCell, local);
       insertAvisoEditIcon(container, local);
@@ -1919,7 +1870,7 @@ function scanAvisoTable() {
       insertAvisoAddIcon(container, dispoCell, refCode);
     }
 
-    const match = SNIPPETS.find(s => triggerToRefCode(s.trigger) === refCode);
+    const match = SNIPPETS_PAR_CODE.get(refCode);
     if (match) insertAvisoIcon(container, dispoCell, match);
 
     liensReglementairesLigne(refCell.textContent, refCode, articlesHab.get(tr))
@@ -1928,7 +1879,7 @@ function scanAvisoTable() {
     const lienHand = lienLegifranceHand(articlesHand.get(tr));
     if (lienHand) insertAvisoLawLink(container, lienHand);
 
-    const article = IMPORTED_ARTICLES.find(a => a.code === refCode);
+    const article = ARTICLES_PAR_CODE.get(refCode);
     if (article) insertAvisoImportIcon(container, dispoCell, article);
   });
 
@@ -2231,19 +2182,13 @@ const CHAMP_CSS = `
   .oublier:hover { color: #b3261e; }
 `;
 
-// Rapprochement des déclencheurs commun et personnel : comme cleDeclencheur_ dans Code.gs, sans
-// tenir compte de la casse, des espaces ni du préfixe (« /gn4 » = « GN4 »).
-function cleTrigger(t) {
-  return String(t || '').replace(/^[\/;:!]+/, '').replace(/\s+/g, '').toUpperCase();
-}
-
 function construireRangee(champ, entree) {
   // Pour chaque déclencheur, comme dans Aviso : le « + » gris OU l'icône jaune (jamais les deux),
   // puis l'icône bleue s'il existe un snippet commun de même déclencheur.
   const groupes = entree.triggers.map(trigger => ({
     trigger,
     perso: LOCAL_SNIPPETS.find(x => x.trigger === trigger),
-    commun: SNIPPETS.find(x => cleTrigger(x.trigger) === cleTrigger(trigger))
+    commun: SNIPPETS_PAR_CODE.get(triggerToRefCode(trigger))
   }));
   const signature = groupes.map(g => `${g.trigger}:${g.perso ? 1 : 0}${g.commun ? 1 : 0}`).join('|');
   const existant = hotesChamps.get(champ);
@@ -2283,7 +2228,7 @@ function construireRangee(champ, entree) {
     const groupe = document.createElement('span');
     groupe.className = 'groupe';
     const trouverPerso = () => LOCAL_SNIPPETS.find(x => x.trigger === g.trigger);
-    const trouverCommun = () => SNIPPETS.find(x => cleTrigger(x.trigger) === cleTrigger(g.trigger));
+    const trouverCommun = () => SNIPPETS_PAR_CODE.get(triggerToRefCode(g.trigger));
     if (g.perso) {
       groupe.appendChild(bouton(ICONE_CHAMP_PERSO,
         apercu('Ajouter le contenu du snippet du Clausier Personnel', trouverPerso, g.trigger),

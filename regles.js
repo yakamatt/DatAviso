@@ -1,0 +1,108 @@
+// regles.js — règles partagées par le script de contenu, la page Paramètres et le popup
+//
+// Chargé avant les autres scripts partout où ces règles servent (manifest.json, options.html,
+// popup.html). Une seule copie : jusqu'à la v2.36.8, les Paramètres en avaient leur propre
+// version, qui dérivait déjà (délai par défaut de la zone de test). Pur JavaScript, sans
+// chrome.* : tests/regles.test.js le charge tel quel sous Node.
+
+// ---------- Codes de Référentiel (invariant 6) ----------
+// extractRefCode (lignes d'Aviso) et importedHeader (imported-data.js, fichiers DatAviso AI)
+// passent tous deux par normalizeRefCode : les désaccorder casserait toute reconnaissance.
+
+// "GN 4" et "GN4" désignent le même code ; "Reconnaissance des sols" -> "RECONNAISSANCEDESSOLS".
+function normalizeRefCode(str) {
+  return String(str || '').replace(/\s+/g, '').toUpperCase();
+}
+
+// Un code d'article : une à quatre lettres, un numéro, éventuellement un suffixe ("CO 24",
+// "CH 12-1"). Ce qui n'y ressemble pas est un libellé de rubrique, pas un code.
+const REF_CODE_RE = /^[A-Za-z]{1,4}\s*\d+(?:-\d+)?$/;
+
+// "GN 4 - Procédure d'adaptation..." -> "GN4"
+// "Dallage - Exigences d'utilisation et conception" -> le libellé entier : les référentiels
+// solidité n'ont pas de code, et deux rubriques d'un même groupe ("Dallage - données relatives
+// au sol support") se confondraient si l'on coupait au premier " - ".
+function extractRefCode(referentielText) {
+  const text = String(referentielText || '').trim();
+  const sepIndex = text.indexOf(' - ');
+  if (sepIndex < 0) return normalizeRefCode(text);
+  const prefixe = text.slice(0, sepIndex).trim();
+  return normalizeRefCode(REF_CODE_RE.test(prefixe) ? prefixe : text);
+}
+
+// "/GN4", "/gn 4", "GN4" -> "GN4" : préfixe usuel de déclencheur retiré, casse et espaces
+// ignorés. Même rapprochement que cleDeclencheur_ dans Code.gs.
+function triggerToRefCode(trigger) {
+  return normalizeRefCode(String(trigger || '').replace(/^[/;:!]+/, ''));
+}
+
+// ---------- Réglages « Dans Aviso » ----------
+
+// Sources réglementaires : pour chaque trame, sitesecurite.com et Légifrance se règlent
+// séparément, tous actifs par défaut (HAND : Légifrance seul — l'arrêté du 20 avril 2017 n'est
+// pas sur sitesecurite, de même que les logements neufs et les lieux de travail).
+const SOURCES_PAR_TRAME = {
+  Erp: ['Sitesecurite', 'Legifrance'],
+  Hab: ['Sitesecurite', 'Legifrance'],
+  BupIncendie: ['Sitesecurite', 'Legifrance'],
+  BupAcces: ['Sitesecurite', 'Legifrance'],
+  Hand: ['Legifrance'],
+  HandHab: ['Legifrance'],
+  HandTravail: ['Legifrance'],
+};
+
+// { ErpSitesecurite: true, ErpLegifrance: true, … } : un réglage absent vaut "activé".
+function sourcesReglementaires(s) {
+  const sources = {};
+  for (const [trame, noms] of Object.entries(SOURCES_PAR_TRAME)) {
+    for (const source of noms) {
+      sources[trame + source] = s['source' + trame + source] !== false;
+    }
+  }
+  return sources;
+}
+
+// 'boutons' (par défaut) ou 'menu'. Avant la v2.32.0, deux cases : qui avait décoché « Afficher
+// les boutons d'avis » (boutonsAvis: false) retrouve le menu d'origine.
+function modeAvis(s) {
+  if (s.modeAvis === 'boutons' || s.modeAvis === 'menu') return s.modeAvis;
+  return s.boutonsAvis === false ? 'menu' : 'boutons';
+}
+
+// Délai avant expansion quand le réglage manque (background.js l'enregistre à l'installation).
+const EXPANSION_DELAI_DEFAUT_MS = 500;
+
+function delaiExpansion(s) {
+  return Number.isFinite(s && s.expansionDelayMs) ? s.expansionDelayMs : EXPANSION_DELAI_DEFAUT_MS;
+}
+
+// ---------- Expansion d'un snippet ----------
+
+function resolveContent(text) {
+  const now = new Date();
+  return text
+    .replace(/\{date\}/gi, now.toLocaleDateString())
+    .replace(/\{time\}/gi, now.toLocaleTimeString())
+    .replace(/\{cursor\}/gi, '');
+}
+
+// Position du curseur dans le texte inséré (après resolveContent), ou -1 sans {cursor}. Le
+// texte qui précède {cursor} est résolu lui aussi : un {date} placé avant change sa longueur.
+function positionCurseur(contenu) {
+  const marqueur = contenu.search(/\{cursor\}/i);
+  return marqueur < 0 ? -1 : resolveContent(contenu.substring(0, marqueur)).length;
+}
+
+// Le snippet personnel masque, pour l'expansion au clavier, le snippet commun de même
+// déclencheur. Triés du plus long déclencheur au plus court, une fois pour toutes : à
+// déclencheurs emboîtés ("/gn4" et "/gn41"), le plus long l'emporte.
+function snippetsActifs(locaux, communs) {
+  const masques = new Set(locaux.map(s => s.trigger));
+  return locaux.concat(communs.filter(s => !masques.has(s.trigger)))
+    .sort((a, b) => b.trigger.length - a.trigger.length);
+}
+
+// actifs : la liste de snippetsActifs (déjà triée).
+function trouverSnippet(actifs, avant) {
+  return actifs.find(s => avant.endsWith(s.trigger));
+}

@@ -26,7 +26,7 @@ function load(ouverture = false) {
   chrome.storage.sync.get(['syncSettings'], (res) => {
     const s = res.syncSettings || {};
     document.getElementById('autosync-minutes').value = s.autoSyncMinutes ?? 60;
-    document.getElementById('expansion-delay').value = s.expansionDelayMs ?? 500;
+    document.getElementById('expansion-delay').value = delaiExpansion(s);
     document.getElementById('lien-sgo').checked = s.lienSgo !== false;
     document.getElementById('lien-sharepoint').checked = s.lienSharepoint !== false;
     document.getElementById('lien-explorateur').checked = s.lienExplorateur !== false;
@@ -99,12 +99,6 @@ function texteSauvegarde(s) {
     case 'desactivee': return '🛟 Sauvegarde du Clausier Personnel désactivée (Paramètres avancés).';
     default: return '';
   }
-}
-
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str ?? '';
-  return div.innerHTML;
 }
 
 // ---------- Clausier Personnel (snippets locaux) ----------
@@ -326,6 +320,7 @@ async function importerClausier(file) {
   const index = new Map(liste.map((s, i) => [s.trigger, i]));
   let ajoutes = 0, remplaces = 0, conserves = 0, identiques = 0;
   let choixPourTous = null;
+  const remplacements = new Map(); // déclencheur existant -> contenu importé retenu
 
   for (let n = 0; n < entrants.length; n++) {
     const s = entrants[n];
@@ -352,13 +347,21 @@ async function importerClausier(file) {
     }
     if (choix === 'remplacer') {
       liste[i] = { ...liste[i], content: s.content };
+      remplacements.set(s.trigger, s.content);
       remplaces++;
     } else {
       conserves++;
     }
   }
 
-  await sauverLocal(liste);
+  // Les questions ont pu attendre longtemps : un snippet créé entre-temps (« + » dans Aviso,
+  // autre onglet) serait effacé par la liste lue au début. On repart donc de la liste actuelle,
+  // et on n'y applique que ce que l'import a décidé.
+  const { localSnippets: aJour } = await chrome.storage.local.get(['localSnippets']);
+  const finale = (aJour || []).map(s => remplacements.has(s.trigger) ? { ...s, content: remplacements.get(s.trigger) } : s);
+  const presents = new Set(finale.map(s => s.trigger));
+  liste.slice((actuels || []).length).forEach(s => { if (!presents.has(s.trigger)) finale.push(s); });
+  await sauverLocal(finale);
   const parties = [`${ajoutes} ajouté${ajoutes > 1 ? 's' : ''}`];
   if (remplaces) parties.push(`${remplaces} remplacé${remplaces > 1 ? 's' : ''}`);
   if (conserves) parties.push(`${conserves} conservé${conserves > 1 ? 's' : ''} tel${conserves > 1 ? 's' : ''} quel${conserves > 1 ? 's' : ''}`);
@@ -508,8 +511,7 @@ importedSearchEl.addEventListener('input', () => {
   renderImported();
 });
 
-// Même import que dans le popup (popup.js, runImport) : chaque import REMPLACE entièrement les
-// données précédentes, le fichier faisant foi pour le dossier en cours.
+// Même import que dans le popup : enregistrerImportDataviso (imported-data.js).
 const importedStatusEl = document.getElementById('imported-status');
 
 document.getElementById('imported-file').addEventListener('change', (e) => {
@@ -519,19 +521,15 @@ document.getElementById('imported-file').addEventListener('change', (e) => {
   const reader = new FileReader();
   reader.onerror = () => { importedStatusEl.textContent = '❌ Lecture du fichier impossible.'; };
   reader.onload = () => {
-    const articles = parseImportedData(String(reader.result));
-    if (!articles.length) {
-      importedStatusEl.textContent = '❌ Aucun article détecté. Chaque bloc doit commencer par une ligne d\'en-tête du type "GN 12 — Titre".';
-      return;
-    }
-    const meta = { importedAt: new Date().toISOString(), source: file.name, count: articles.length };
-    chrome.storage.local.set({ importedArticles: articles, importedMeta: meta }, () => {
-      importedArticles = articles;
+    enregistrerImportDataviso(String(reader.result), file.name).then(resultat => {
+      if (!resultat.articles.length) {
+        importedStatusEl.textContent = '❌ Aucun article détecté. Chaque bloc doit commencer par une ligne d\'en-tête du type "GN 12 — Titre".';
+        return;
+      }
+      importedArticles = resultat.articles;
       renderImported();
-      renderImportedMeta(meta);
-      const codes = articles.slice(0, 3).map(a => a.code).join(', ');
-      importedStatusEl.textContent =
-        `✅ ${articles.length} article${articles.length > 1 ? 's' : ''} importé${articles.length > 1 ? 's' : ''} (${codes}${articles.length > 3 ? '…' : ''}).`;
+      renderImportedMeta(resultat.meta);
+      importedStatusEl.textContent = bilanImportDataviso(resultat);
     });
   };
   reader.readAsText(file, 'utf-8');
@@ -649,26 +647,7 @@ document.getElementById('admin-desactiver').addEventListener('click', () => {
 // sa clé (sourceErpLegifrance…), actives par défaut. Même lecture que content.js, qui retire et
 // repose aussitôt les icônes des onglets Aviso ouverts. Chaque case est comptée dans ses deux
 // sens (reglage_source_<trame>_<source>_off / _on, voir STATS_CLES) : seul le sens part.
-// HAND n'a que Légifrance (l'arrêté du 20 avril 2017 n'est pas sur sitesecurite), de même que
-// l'accessibilité des logements neufs (HandHab) et des lieux de travail (HandTravail).
-const SOURCES_PAR_TRAME = {
-  Erp: ['Sitesecurite', 'Legifrance'],
-  Hab: ['Sitesecurite', 'Legifrance'],
-  BupIncendie: ['Sitesecurite', 'Legifrance'],
-  BupAcces: ['Sitesecurite', 'Legifrance'],
-  Hand: ['Legifrance'],
-  HandHab: ['Legifrance'],
-  HandTravail: ['Legifrance'],
-};
-function sourcesReglementaires(s) {
-  const sources = {};
-  for (const [trame, noms] of Object.entries(SOURCES_PAR_TRAME)) {
-    for (const source of noms) {
-      sources[trame + source] = s['source' + trame + source] !== false;
-    }
-  }
-  return sources;
-}
+// SOURCES_PAR_TRAME et sourcesReglementaires : regles.js.
 // "BupIncendie" -> "bup_incendie"
 const cleStatistique = (nom) => nom.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
 Object.entries(SOURCES_PAR_TRAME).forEach(([trame, noms]) => noms.forEach(source => {
@@ -681,11 +660,7 @@ Object.entries(SOURCES_PAR_TRAME).forEach(([trame, noms]) => noms.forEach(source
 
 // Boutons d'avis : deux choix exclusifs (boutons radio), une seule clé. Même lecture que
 // content.js, qui applique le choix aussitôt sur les onglets Aviso ouverts. Chaque choix a son
-// compteur.
-function modeAvis(s) {
-  if (s.modeAvis === 'boutons' || s.modeAvis === 'menu') return s.modeAvis;
-  return s.boutonsAvis === false ? 'menu' : 'boutons';
-}
+// compteur. modeAvis : regles.js.
 document.querySelectorAll('input[name="mode-avis"]').forEach(radio => {
   radio.addEventListener('change', (e) => {
     if (!e.target.checked) return;
@@ -813,39 +788,21 @@ function renderEtatCommun() {
 // Clausier Personnel sur le Clausier Commun à déclencheur égal (rebuildActiveSnippets).
 let testTimeoutId = null;
 
-function testActiveSnippets() {
-  const locaux = new Set(localSnippets.map(s => s.trigger));
-  return localSnippets.concat(snippets.filter(s => !locaux.has(s.trigger)));
-}
-
-function testResolveContent(text) {
-  const now = new Date();
-  return text
-    .replace(/\{date\}/gi, now.toLocaleDateString())
-    .replace(/\{time\}/gi, now.toLocaleTimeString())
-    .replace(/\{cursor\}/gi, '');
-}
-
-function testFindMatch(actifs, before) {
-  return actifs
-    .slice()
-    .sort((a, b) => b.trigger.length - a.trigger.length)
-    .find(s => before.endsWith(s.trigger));
-}
-
+// Même expansion que content.js : snippetsActifs, trouverSnippet, resolveContent, positionCurseur
+// (regles.js).
 document.getElementById('test-area').addEventListener('input', (e) => {
   const el = e.target;
   const start = el.selectionStart;
-  const actifs = testActiveSnippets();
+  const actifs = snippetsActifs(localSnippets, snippets);
   if (start == null || start === 0 || !actifs.length) return;
   const maxTriggerLen = actifs.reduce((m, s) => Math.max(m, s.trigger.length), 1);
   const before = el.value.substring(Math.max(0, start - maxTriggerLen), start);
-  const match = testFindMatch(actifs, before);
+  const match = trouverSnippet(actifs, before);
   if (!match) return;
 
   if (testTimeoutId) clearTimeout(testTimeoutId);
   chrome.storage.sync.get(['syncSettings'], (res) => {
-    const delay = (res.syncSettings || {}).expansionDelayMs ?? 500;
+    const delay = delaiExpansion(res.syncSettings || {});
     testTimeoutId = setTimeout(() => {
       testTimeoutId = null;
       // Revérifie le contexte juste avant d'agir : la frappe a pu continuer entre-temps et invalider le match.
@@ -854,14 +811,12 @@ document.getElementById('test-area').addEventListener('input', (e) => {
       const before2 = el.value.substring(Math.max(0, start2 - maxTriggerLen), start2);
       if (!before2.endsWith(match.trigger)) return;
 
-      const cursorMarker = match.content.search(/\{cursor\}/i);
-      const replacement = testResolveContent(match.content);
+      const curseur = positionCurseur(match.content);
+      const replacement = resolveContent(match.content);
       const triggerStart = start2 - match.trigger.length;
       el.value = el.value.substring(0, triggerStart) + replacement + el.value.substring(start2);
 
-      const newPos = cursorMarker >= 0
-        ? triggerStart + testResolveContent(match.content.substring(0, cursorMarker)).length
-        : triggerStart + replacement.length;
+      const newPos = triggerStart + (curseur >= 0 ? curseur : replacement.length);
       el.setSelectionRange(newPos, newPos);
     }, delay);
   });

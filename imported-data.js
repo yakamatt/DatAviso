@@ -49,17 +49,13 @@ function splitImportedField(line) {
   return { label, valeur: m[2].trim() };
 }
 
-// Normalisation commune à l'import et au scan Aviso : "GN 4" et "GN4" désignent le même code,
-// "Reconnaissance des sols" devient "RECONNAISSANCEDESSOLS".
-function normalizeImportedCode(str) {
-  return String(str || '').replace(/\s+/g, '').toUpperCase();
-}
+// Normalisation : normalizeRefCode (regles.js), la même que le scan Aviso (invariant 6).
 
 // Rend { code, titre } si la ligne ouvre un bloc, sinon null.
 function importedHeader(rawLine) {
   const m = IMPORT_HEADER_RE.exec(rawLine);
   if (m) {
-    return { code: normalizeImportedCode(m[1] + m[2]), titre: m[3] };
+    return { code: normalizeRefCode(m[1] + m[2]), titre: m[3] };
   }
 
   // En-tête « libellé seul » : colonne 0, pas une ligne de champ, pas une séparation.
@@ -72,7 +68,7 @@ function importedHeader(rawLine) {
   // d'utilisation et conception"). Même règle que extractRefCode dans content.js.
   const text = rawLine.trim();
   if (!text) return null;
-  const code = normalizeImportedCode(text);
+  const code = normalizeRefCode(text);
   if (!code) return null;
   return { code, titre: text };
 }
@@ -119,4 +115,27 @@ function importedArticleToText(article) {
   return (article && article.champs ? article.champs : [])
     .map(c => (c.label ? `${c.label} : ${c.valeur}` : c.valeur))
     .join('\n');
+}
+
+// Import d'un fichier DatAviso AI, commun au popup et aux Paramètres : chaque import REMPLACE
+// entièrement les données précédentes, le fichier faisant foi pour le dossier en cours. Rend
+// { articles, ancien } (ancien : les métadonnées remplacées, ou null), ou articles vide si le
+// texte ne contient aucun article (rien n'est alors écrit).
+async function enregistrerImportDataviso(texte, source) {
+  const articles = parseImportedData(texte);
+  if (!articles.length) return { articles, ancien: null };
+  const { importedMeta } = await chrome.storage.local.get(['importedMeta']);
+  const meta = { importedAt: new Date().toISOString(), source, count: articles.length };
+  await chrome.storage.local.set({ importedArticles: articles, importedMeta: meta });
+  return { articles, meta, ancien: importedMeta && importedMeta.count ? importedMeta : null };
+}
+
+// « ✅ 12 articles importés (GN4, GN5, CO24…). Remplace les 9 articles de x.txt. »
+function bilanImportDataviso({ articles, ancien }) {
+  const pl = articles.length > 1 ? 's' : '';
+  const codes = articles.slice(0, 3).map(a => a.code).join(', ');
+  const remplace = ancien
+    ? ` Remplace les ${ancien.count} article${ancien.count > 1 ? 's' : ''}${ancien.source ? ` de ${ancien.source}` : ''}.`
+    : '';
+  return `✅ ${articles.length} article${pl} importé${pl} (${codes}${articles.length > 3 ? '…' : ''}).` + remplace;
 }

@@ -106,6 +106,10 @@
 const SHEET_NAME = 'Snippets';
 const BACKUP_SHEET_NAME = 'Local_Snippets_Backup';
 const BACKUP_HEADER = ['trigger', 'content', 'Ref_User', 'Date'];
+const SAUVEGARDE_LOT_MAX = 500;
+// Lignes de sauvegarde d'un même Ref_User : au-delà, ses nouveaux déclencheurs sont refusés.
+const SAUVEGARDE_PAR_UTILISATEUR_MAX = 2000;
+const SAUVEGARDE_TOTAL_MAX = 100000;
 
 function getSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -222,6 +226,12 @@ function sauvegarderClausier_(body) {
   // n'importe quoi dans la colonne qui sert de clé.
   if (!/^[A-Za-z0-9-]{8,64}$/.test(refUser)) return { ok: false, error: 'Ref_User invalide' };
   const recus = Array.isArray(body.snippets) ? body.snippets : [];
+  // Le script est public : sans plafond, une boucle de POST (ou un client bogué) remplirait le
+  // classeur, qui porte aussi "Snippets", jusqu'à la limite de cellules de Google Sheets.
+  // L'extension envoie par lots de 200. Un snippet hors bornes (même bornes que
+  // proposerAuClausierCommun_) est ignoré plutôt que de faire refuser son lot : refusé, le lot
+  // serait renvoyé à chaque synchro, sans fin.
+  if (recus.length > SAUVEGARDE_LOT_MAX) return { ok: false, error: 'Lot trop gros' };
 
   // Deux utilisateurs qui sauvegardent en même temps liraient le même état puis ajouteraient
   // chacun leurs lignes au même endroit.
@@ -236,24 +246,35 @@ function sauvegarderClausier_(body) {
       index[String(lignes[i][2]) + '\u0000' + String(lignes[i][0]).trim()] = i + 1;
     }
 
+    // Plafonds de lignes : par utilisateur, et pour tout l'onglet (un Ref_User aléatoire par
+    // envoi contournerait le premier). Les mises à jour d'une ligne existante passent toujours.
+    let lignesUtilisateur = 0;
+    for (let i = 1; i < lignes.length; i++) if (String(lignes[i][2]) === refUser) lignesUtilisateur++;
+    let placesLibres = Math.min(SAUVEGARDE_PAR_UTILISATEUR_MAX - lignesUtilisateur,
+      SAUVEGARDE_TOTAL_MAX - (lignes.length - 1));
+
     const ajouts = [];
-    let maj = 0;
+    let maj = 0, refuses = 0;
     recus.forEach(s => {
       const trigger = String((s && s.trigger) || '').trim();
       if (!trigger) return;
+      if (trigger.length > 100 || String(s.content || '').length > 20000) { refuses++; return; }
       const ligne = [texteBrut_(trigger), texteBrut_(s.content), refUser, date];
       const existante = index[refUser + '\u0000' + trigger];
       if (existante) {
         sheet.getRange(existante, 1, 1, 4).setValues([ligne]);
         maj++;
-      } else {
+      } else if (placesLibres > 0) {
         ajouts.push(ligne);
+        placesLibres--;
+      } else {
+        refuses++;
       }
     });
     if (ajouts.length) {
       sheet.getRange(sheet.getLastRow() + 1, 1, ajouts.length, 4).setValues(ajouts);
     }
-    return { ok: true, api: 'backup', updated: maj, added: ajouts.length };
+    return { ok: true, api: 'backup', updated: maj, added: ajouts.length, refused: refuses };
   } finally {
     lock.releaseLock();
   }
