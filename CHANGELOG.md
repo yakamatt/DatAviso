@@ -1,5 +1,10 @@
 # Changelog — DatAviso
 
+## v2.36.1 — 2026-12-01
+- **Correctif du nettoyage des fichiers du CCTP : « Lecture impossible : A requested file or directory could not be found… »** sur un dossier réel. Un seul élément que Chrome liste sans pouvoir l'ouvrir (fichier en ligne seulement d'un dossier Google Drive ou OneDrive, raccourci ou alias cassé, fichier déplacé pendant la lecture) annulait la lecture de tout le dossier. Chaque fichier est maintenant ouvert dès la lecture : ceux qui échouent sont listés à part, avec leur chemin et la raison, ne sont pas copiés, et la lecture continue avec les autres
+- **Le bouton du popup est retiré** : l'outil s'ouvre depuis les pages de documents d'Aviso seulement. Compteur `nettoyage_popup` retiré (`STATS_CLES` et `Code.gs`) : **recopier `Code.gs` et enregistrer**, sans redéploiement
+- Tutoriel, README et CLAUDE.md mis à jour
+
 ## v2.36.0 — 2026-12-01
 - **Nettoyage des fichiers du CCTP avant import Aviso** (#139). Nouveau bouton dans le popup (section « Fichiers du CCTP ») et, sur les pages de documents d'Aviso (adresses en `/revision_documents/` et `/documents_provisoires`), le même bouton dans la barre d'outils d'Aviso, à ses couleurs : sur la révision de documents, après « Copie Docs autre Plan d'affaire » ; sur les documents provisoires, après « Ajout multiple », en haut et en bas de la liste. Si Aviso change et que ces boutons disparaissent, il flotte en bas à droite. Les deux ouvrent la même page de l'extension :
   1. **Dossier source** : choisi dans une fenêtre de Chrome, ouvert **en lecture seule**, sous-dossiers compris. Les fichiers système (`.DS_Store`, `Thumbs.db`, `desktop.ini`, verrous `~$` d'Office) sont ignorés

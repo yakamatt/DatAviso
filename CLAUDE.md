@@ -27,9 +27,9 @@ jamais avoir « testé », dis ce que tu as vérifié et comment.
 | `jetons.css` | Jetons communs (couleurs, polices, ombre, mode sombre) des quatre pages de l'extension, chargés avant la feuille de chaque page. Système visuel décrit dans `DESIGN.md` |
 | `options.js/html/css` | Page Paramètres : état du Clausier Commun, Clausier Personnel, DatAviso AI, zone de test, réglages « Dans Aviso » (avis, liens réglementaires, liens d'affaire), paramètres avancés repliés (dont l'activation du mode administrateur) |
 | `statistiques.js/html/css` | Page de statistiques du mode administrateur, graphiques SVG écrits à la main |
-| `popup.js/html/css` | Popup de l'icône : ligne d'état (snippets, synchro), lien du tutoriel, liens vers les deux clausiers, import DatAviso AI, nettoyage des fichiers du CCTP, formulaire de retour, partage |
+| `popup.js/html/css` | Popup de l'icône : ligne d'état (snippets, synchro), lien du tutoriel, liens vers les deux clausiers, import DatAviso AI, formulaire de retour, partage |
 | `tutoriel.js/html/css` | Tutoriel visuel sur une seule page (clausiers, puis ergonomie Aviso, #120) : maquettes HTML avec les vraies icônes, pas de captures d'écran |
-| `nettoyage.js/html/css` | Nettoyage des fichiers du CCTP avant import Aviso (#139) : dossier source en lecture seule, copie renommée dans un dossier neuf (File System Access, aucune permission) |
+| `nettoyage.js/html/css` | Nettoyage des fichiers du CCTP avant import Aviso (#139), ouvert seulement depuis Aviso (retiré du popup en v2.36.1) : dossier source en lecture seule, copie renommée dans un dossier neuf (File System Access, aucune permission) |
 | `partage.js` | Lien d'installation du Store à copier ou envoyer, utilisé par le popup |
 | `google-apps-script/Code.gs` | Mini-API côté Sheets. **Copie de référence** : le code qui tourne vit dans l'éditeur Apps Script, ce fichier ne se déploie pas tout seul |
 
