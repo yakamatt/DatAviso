@@ -111,6 +111,11 @@ const localStatusEl = document.getElementById('local-status');
 // le reste jusqu'à Enregistrer ou Annuler, même si la liste est redessinée entre-temps.
 let localEnEdition = null;
 
+// Déclencheur dont le bouton « Modifier » reprend le focus au prochain rendu. Le tableau est
+// reconstruit à chaque changement : sans cela, après Enregistrer, Annuler ou Supprimer, le
+// focus retombait en haut de la page et il fallait tout retraverser au clavier.
+let localFocusApresRendu = null;
+
 function sauverLocal(liste) {
   return chrome.storage.local.set({ localSnippets: liste });
 }
@@ -140,6 +145,14 @@ function renderLocal() {
   }
 
   lignes.forEach(s => localBodyEl.appendChild(s.trigger === localEnEdition ? ligneEdition(s) : ligneLecture(s)));
+
+  if (localFocusApresRendu !== null && localEnEdition === null) {
+    const boutons = [...localBodyEl.querySelectorAll('button[data-modifier]')];
+    const cible = boutons.find(b => b.dataset.modifier === localFocusApresRendu) || boutons[0];
+    localFocusApresRendu = null;
+    if (cible) cible.focus();
+    else document.getElementById('local-new-trigger').focus();
+  }
 }
 
 function ligneLecture(s) {
@@ -153,6 +166,8 @@ function ligneLecture(s) {
   const modifier = document.createElement('button');
   modifier.className = 'link-btn row-action';
   modifier.textContent = 'Modifier';
+  modifier.dataset.modifier = s.trigger;
+  modifier.setAttribute('aria-label', `Modifier ${s.trigger}`);
   modifier.addEventListener('click', () => {
     localEnEdition = s.trigger;
     renderLocal();
@@ -161,8 +176,12 @@ function ligneLecture(s) {
   const supprimer = document.createElement('button');
   supprimer.className = 'link-btn row-action';
   supprimer.textContent = 'Supprimer';
+  supprimer.setAttribute('aria-label', `Supprimer ${s.trigger}`);
   supprimer.addEventListener('click', () => {
     if (!confirm(`Supprimer le snippet "${s.trigger}" du Clausier Personnel ?`)) return;
+    // Le focus passe à la ligne suivante (ou à la première s'il n'y en a plus après).
+    const suivant = tr.nextElementSibling && tr.nextElementSibling.querySelector('button[data-modifier]');
+    localFocusApresRendu = suivant ? suivant.dataset.modifier : '';
     sauverLocal(localSnippets.filter(x => x.trigger !== s.trigger));
   });
   triggerTd.append(code, modifier, supprimer);
@@ -185,6 +204,7 @@ function ligneEdition(s) {
   const textarea = document.createElement('textarea');
   textarea.className = 'local-edit';
   textarea.value = s.content;
+  textarea.setAttribute('aria-label', `Contenu de ${s.trigger}`);
   const actions = document.createElement('div');
   actions.className = 'button-row';
   const enregistrer = document.createElement('button');
@@ -195,6 +215,7 @@ function ligneEdition(s) {
       return;
     }
     localEnEdition = null;
+    localFocusApresRendu = s.trigger;
     sauverLocal(localSnippets.map(x => x.trigger === s.trigger ? { ...x, content: normaliserContenu(textarea.value) } : x));
   });
   const annuler = document.createElement('button');
@@ -202,6 +223,7 @@ function ligneEdition(s) {
   annuler.textContent = 'Annuler';
   annuler.addEventListener('click', () => {
     localEnEdition = null;
+    localFocusApresRendu = s.trigger;
     renderLocal();
   });
   actions.append(enregistrer, annuler);
@@ -434,7 +456,10 @@ function renderImported() {
     const delBtn = document.createElement('button');
     delBtn.className = 'link-btn imported-del';
     delBtn.textContent = 'Supprimer';
+    delBtn.setAttribute('aria-label', `Supprimer l'article ${article.code}`);
     delBtn.addEventListener('click', () => {
+      // Confirmation, comme pour un snippet : un clic de travers retirait l'article sans retour.
+      if (!confirm(`Supprimer l'article ${article.code} des données DatAviso AI ?`)) return;
       importedArticles = importedArticles.filter(a => a !== article);
       chrome.storage.local.set({ importedArticles }, renderImported);
     });
@@ -530,7 +555,16 @@ document.getElementById('autosync-minutes').addEventListener('change', (e) => {
 document.getElementById('toggle-advanced').addEventListener('click', () => {
   const panel = document.getElementById('advanced-panel');
   panel.hidden = !panel.hidden;
-  document.getElementById('toggle-advanced').textContent = panel.hidden ? '⚙️ Paramètres avancés ▾' : '⚙️ Paramètres avancés ▴';
+  const bouton = document.getElementById('toggle-advanced');
+  bouton.textContent = panel.hidden ? '⚙️ Paramètres avancés ▾' : '⚙️ Paramètres avancés ▴';
+  bouton.setAttribute('aria-expanded', String(!panel.hidden));
+});
+
+// Les champs de fichier restent masqués : un vrai bouton les ouvre. Un <label for> prenait
+// leur place à l'écran, mais ni lui ni le champ masqué n'entraient dans l'ordre de tabulation,
+// et l'import était impossible au clavier.
+document.querySelectorAll('[data-fichier]').forEach(bouton => {
+  bouton.addEventListener('click', () => document.getElementById(bouton.dataset.fichier).click());
 });
 
 // Lu par background.js à la synchro suivante : décocher arrête les envois, recocher envoie ce

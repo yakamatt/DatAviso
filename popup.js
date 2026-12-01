@@ -124,6 +124,12 @@ document.getElementById('import-clear').addEventListener('click', () => {
   });
 });
 
+// Un vrai bouton ouvre le champ de fichier masqué : le <label for> d'avant n'entrait pas dans
+// l'ordre de tabulation, et l'import était impossible au clavier.
+document.querySelector('[data-fichier]').addEventListener('click', (e) => {
+  document.getElementById(e.currentTarget.dataset.fichier).click();
+});
+
 document.getElementById('import-file').addEventListener('change', (e) => {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
