@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.36.11 — 2026-12-02
+- **Champ « Etendue mission » : tout le texte visible.** Sur la fiche Plan d'affaire et dans l'acte d'informations émis, un texte déjà saisi qui dépasse la hauteur du champ l'agrandit à l'ouverture, une fois élargi, sans barre de défilement. Le champ n'est jamais rapetissé. Rien à recopier dans `Code.gs`
+
 ## v2.36.10 — 2026-12-02
 - **Champ « Etendue mission » élargi aussi dans un acte d'informations émis** (#154) : onglet « Renseignements Généraux » d'un rapport (RVRAT…), où Aviso le fige à 350 px. Même règle que sur la fiche Plan d'affaire (v2.36.4, #143) : trois fois plus large, dans la limite de la fenêtre. Rien à recopier dans `Code.gs`
 
