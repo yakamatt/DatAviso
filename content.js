@@ -1825,6 +1825,17 @@ function ajusterEtendueMission(champ) {
     const depassement = Math.ceil(depart + largeur - bordLigne);
     ligne.style.marginRight = depassement > 0 ? `${-depassement}px` : '';
   }
+  // Hauteur (#154) : un texte déjà saisi se lit en entier, sans barre de défilement. Mesurée
+  // après l'élargissement, qui réduit le nombre de lignes. Jamais rapetissé (la hauteur d'Aviso
+  // ou celle que l'utilisateur a tirée à la poignée reste un plancher) et sans plafond, à la
+  // différence d'ajusterHauteurAviso : c'est l'intégralité du texte qui est demandée.
+  if (champ.scrollHeight > champ.clientHeight) {
+    const style = getComputedStyle(champ);
+    const bordureEtPadding = style.boxSizing === 'border-box'
+      ? champ.offsetHeight - champ.clientHeight
+      : -(parseFloat(style.paddingTop) + parseFloat(style.paddingBottom));
+    champ.style.height = `${Math.ceil(champ.scrollHeight + bordureEtPadding)}px`;
+  }
 }
 
 function elargirEtendueMission() {
