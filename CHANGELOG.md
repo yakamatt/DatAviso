@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.36.10 — 2026-12-02
+- **Champ « Etendue mission » élargi aussi dans un acte d'informations émis** (#154) : onglet « Renseignements Généraux » d'un rapport (RVRAT…), où Aviso le fige à 350 px. Même règle que sur la fiche Plan d'affaire (v2.36.4, #143) : trois fois plus large, dans la limite de la fenêtre. Rien à recopier dans `Code.gs`
+
 ## v2.36.9 — 2026-12-01
 Correctifs de l'audit qualité du 1er décembre.
 - **Synchro dès le démarrage de Chrome.** L'alarme horaire était recréée à chaque démarrage, mise à jour et réglage modifié, ce qui repoussait chaque fois la synchro d'une heure : un poste où Chrome reste ouvert moins d'une heure ne récupérait jamais le Clausier Commun, et n'envoyait ni sauvegarde ni statistiques. L'alarme n'est plus recréée si elle existe déjà, et sinon la première synchro part au bout d'une minute
