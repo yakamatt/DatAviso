@@ -1789,7 +1789,11 @@ function scanBoutonNettoyage() {
 // mesure que champ visible : la fiche est un onglet, que l'on ouvre sans que le DOM change
 // (invisible au MutationObserver). Un IntersectionObserver reprend donc la mesure à l'affichage,
 // et le redimensionnement de la fenêtre aussi.
-const ETENDUE_MISSION_SELECTEUR = 'textarea[name^="plans_affaire["][name$="[etendue_mission]"]';
+// Le même champ revient dans l'onglet « Renseignements Généraux » d'un acte d'informations émis
+// (/acte_dinformations_emis/edit/…, #154), nommé `acte_dinformations_emi[…][plans_affaire][…]
+// [etendue_mission]` et figé à 350 px : d'où un sélecteur sur la fin du nom seulement.
+const ETENDUE_MISSION_SELECTEUR = 'textarea[name$="[etendue_mission]"]';
+const PAGES_ETENDUE_MISSION = ['/plans_affaires/', '/acte_dinformations_emis/'];
 const ETENDUE_MISSION_ATTR = 'data-dataviso-largeur-origine';
 const ETENDUE_MISSION_FACTEUR = 3;
 const champsEtendueSuivis = new WeakSet();
@@ -1824,7 +1828,7 @@ function ajusterEtendueMission(champ) {
 }
 
 function elargirEtendueMission() {
-  if (window.top !== window || !location.pathname.startsWith('/plans_affaires/')) return;
+  if (window.top !== window || !PAGES_ETENDUE_MISSION.some(c => location.pathname.startsWith(c))) return;
   document.querySelectorAll(ETENDUE_MISSION_SELECTEUR).forEach(champ => {
     if (!champsEtendueSuivis.has(champ)) {
       champsEtendueSuivis.add(champ);
