@@ -1,6 +1,6 @@
 # Politique de confidentialité — DatAviso
 
-*Dernière mise à jour : 4 décembre 2026 (version 2.36.15)*
+*Dernière mise à jour : 4 décembre 2026 (version 2.36.16)*
 
 DatAviso est une extension Chrome gratuite qui remplace un raccourci court (un « déclencheur », par exemple `/GN4`) par un texte complet, dans les champs de texte du navigateur, et ajoute des raccourcis à l'application Aviso. Cette page explique quelles données l'extension utilise, où elles vont, et comment garder la main dessus.
 
@@ -9,7 +9,7 @@ DatAviso est une extension Chrome gratuite qui remplace un raccourci court (un �
 - **Ce que vous tapez dans les pages web.** L'extension lit le texte saisi dans un champ uniquement pour repérer un déclencheur et le remplacer par son texte. Ce texte n'est **jamais envoyé** nulle part, ni enregistré.
 - **Le Clausier Personnel** (vos propres snippets), les **données DatAviso AI** que vous importez et vos **réglages** sont enregistrés dans le stockage de Chrome (`chrome.storage`), sur votre ordinateur. Les réglages peuvent être synchronisés par Chrome entre vos appareils si vous avez activé la synchronisation de votre compte Chrome.
 - **Les champs retenus du mode administrateur** (adresse de la page, sans paramètres, et emplacement du champ où le garant a créé un snippet au clic droit) restent dans le stockage local de Chrome, pour y reproposer le snippet. Ils ne sont jamais envoyés.
-- **Le nettoyage des fichiers du CCTP** lit les fichiers du dossier que vous choisissez, et les copie, sous un nom raccourci, dans un nouveau dossier de votre dossier Téléchargements. Tout se fait sur votre ordinateur : ni les fichiers, ni leurs noms, ni les dossiers ne sont envoyés ou enregistrés par l'extension, et les fichiers d'origine ne sont pas modifiés. Seul le fait d'avoir utilisé l'outil est compté par les statistiques anonymes ci-dessous.
+- **Le nettoyage des fichiers du CCTP** lit les fichiers du dossier que vous choisissez, et les copie, sous un nom raccourci, dans un nouveau dossier que vous choisissez aussi. Tout se fait sur votre ordinateur : ni les fichiers, ni leurs noms, ni les dossiers ne sont envoyés ou enregistrés par l'extension, et les fichiers d'origine ne sont pas modifiés. Seul le fait d'avoir utilisé l'outil est compté par les statistiques anonymes ci-dessous.
 - **Les liens d'affaire** (SGO, SharePoint, Explorateur Windows) sont de simples liens construits à partir du numéro d'affaire affiché dans Aviso. L'extension n'envoie rien elle-même : c'est votre clic qui ouvre la page ou l'application visée.
 
 ## Ce qui est échangé avec Google Sheets
@@ -44,7 +44,6 @@ Réservé au garant du Clausier Commun et activé par un code qu'il définit dan
 | `alarms` | Actualiser le Clausier Commun et envoyer la sauvegarde et les statistiques anonymes à intervalle régulier |
 | `script.google.com`, `script.googleusercontent.com` | Lire le Clausier Commun et y envoyer la sauvegarde et les statistiques anonymes |
 | `contextMenus` | En mode administrateur seulement (réservé au garant du Clausier Commun, activé par un code) : créer un snippet ou le proposer au Clausier Commun depuis le clic droit. Aucune entrée n'est ajoutée au clic droit sans ce mode |
-| `downloads` | Nettoyage des fichiers du CCTP : écrire les copies renommées dans un nouveau dossier de Téléchargements, afficher son adresse et l'ouvrir. Rien n'est téléchargé depuis Internet |
 
 ## Vos choix
 

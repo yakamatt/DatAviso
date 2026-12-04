@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "DatAviso",
-  "version": "2.36.15",
+  "version": "2.36.16",
   "description": "Remplacement automatique de texte par des snippets prédéfinis — gratuit et open-source.",
-  "permissions": ["storage", "unlimitedStorage", "alarms", "contextMenus", "downloads"],
+  "permissions": ["storage", "unlimitedStorage", "alarms", "contextMenus"],
   "host_permissions": [
     "https://script.google.com/*",
     "https://script.googleusercontent.com/*"
