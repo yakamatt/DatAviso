@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.36.12 — 2026-12-04
+- **Attestations HAND : boutons d'avis colorés** (#158). Les menus « Aucun, Réglementaire, Non Réglementaire, Sans objet, Hors mission » avaient déjà leur rangée de boutons, mais tous en gris avec le libellé entier : Régl. passe en vert, Non régl. en orange, comme Favorable / Observation et Conforme / Non conforme. Libellé complet au survol. Rien à recopier dans `Code.gs`
+
 ## v2.36.11 — 2026-12-02
 - **Champ « Etendue mission » : tout le texte visible.** Sur la fiche Plan d'affaire et dans l'acte d'informations émis, un texte déjà saisi qui dépasse la hauteur du champ l'agrandit à l'ouverture, une fois élargi, sans barre de défilement. Le champ n'est jamais rapetissé. Rien à recopier dans `Code.gs`
 
