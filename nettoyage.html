@@ -18,6 +18,8 @@
       <p class="hint">Les fichiers d'origine ne sont jamais modifiés : le dossier source est seulement lu, et les fichiers nettoyés sont <strong>copiés</strong> dans un nouveau dossier de travail. Rien ne quitte votre ordinateur.</p>
     </header>
 
+    <p class="alerte" id="non-pris-en-charge" role="alert" hidden>Ce navigateur ne permet pas de choisir un dossier (il faut Chrome 86 ou plus récent, sur ordinateur).</p>
+
     <!-- 1. Dossier source : champ « dossier » classique, en lecture seulement (voir nettoyage.js). -->
     <section class="carte" aria-labelledby="titre-source">
       <h2 id="titre-source"><span class="numero">1</span> Dossier source</h2>
@@ -49,9 +51,9 @@
     <!-- 3. Copie dans un dossier neuf, créé à l'endroit choisi. -->
     <section class="carte" aria-labelledby="titre-copie" id="carte-copie" hidden>
       <h2 id="titre-copie"><span class="numero">3</span> Dossier de travail</h2>
-      <p class="hint">Un dossier <strong>DatAviso nettoyage</strong> daté est créé dans Téléchargements, puis rempli. Son adresse s'affiche à la fin, avec de quoi l'ouvrir ou la copier.</p>
+      <p class="hint">Choisissez où créer le dossier de travail : un dossier <strong>DatAviso nettoyage</strong> daté y est créé, puis rempli. Chrome refuse de choisir directement Téléchargements, Bureau ou Documents : prenez un sous-dossier, ou créez-en un avec « Nouveau dossier » dans la fenêtre. Il peut se trouver dans le dossier source : rien n'y est modifié, un dossier neuf s'y ajoute seulement.</p>
       <div class="ligne-action">
-        <button type="button" class="btn btn-principal" id="copier">Créer le dossier de travail</button>
+        <button type="button" class="btn btn-principal" id="copier">Créer le dossier de travail…</button>
         <progress id="progression" max="1" value="0" hidden></progress>
       </div>
       <div class="resultat" id="resultat" role="status" hidden></div>

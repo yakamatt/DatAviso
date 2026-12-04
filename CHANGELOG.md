@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.36.16 — 2026-12-04
+- **Nettoyage du CCTP : retour au choix d'un seul dossier.** La copie par Téléchargements de la v2.36.15 ouvrait une fenêtre « Enregistrer sous » par fichier chez qui a coché « Demander dans quel dossier enregistrer chaque fichier » dans Chrome : intenable avec beaucoup de fichiers. On choisit de nouveau une fois l'emplacement du dossier de travail. Chrome ne révélant pas le chemin complet d'un dossier choisi, la page affiche « dossier choisi › dossier créé », et « Copier le nom du dossier » sert à le retrouver par la recherche de l'Explorateur ou du Finder. « Ouvrir le dossier créé » (recherche dans `C:\Users\`, peu fiable) est retiré. La permission `downloads` est retirée. Si `Code.gs` a été recopié pour la v2.36.15, **le recopier de nouveau et enregistrer** (libellés d'origine)
+
 ## v2.36.15 — 2026-12-04
 - **Nettoyage du CCTP : adresse exacte du dossier créé, et ouverture directe.** « Ouvrir le dossier créé » passait par une recherche de l'Explorateur dans `C:\Users\`, lente et pas toujours fructueuse, et « Copier le nom du dossier » ne donnait que son nom : Chrome ne révèle jamais le chemin d'un dossier choisi à la main. Le dossier de travail est maintenant créé dans **Téléchargements** : la page affiche son adresse complète, « Copier l'adresse du dossier » la copie, « Ouvrir le dossier » l'ouvre dans l'Explorateur ou le Finder, sur Windows comme sur Mac. Le choix de l'emplacement disparaît, et avec lui le refus de Chrome sur Téléchargements, Bureau ou Documents. **Nouvelle permission `downloads`** (justification au Store et PRIVACY.md à jour). **Recopier `Code.gs` et enregistrer** (libellés des deux compteurs)
 

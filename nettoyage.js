@@ -4,8 +4,12 @@
 // sous-dossiers, avec une mention « reçu le AAAA-MM-JJ » qui n'apporte rien une fois importés.
 // Cette page prépare une copie propre, prête à glisser dans Aviso.
 //
-// Règle d'or : AUCUN fichier source n'est modifié. Le dossier source est seulement lu (champ
-// « dossier »), et tout est copié dans un dossier neuf de Téléchargements. Rien ne sort de l'ordinateur.
+// Règle d'or : AUCUN fichier source n'est modifié. Le dossier source est ouvert en lecture seule
+// (sélecteur en mode 'read' : le navigateur lui-même refuserait une écriture), et tout est copié
+// dans un dossier neuf, créé dans un dossier choisi à part, jamais à l'intérieur du dossier source.
+//
+// L'API File System Access ne donne jamais le chemin complet d'un dossier, seulement son nom :
+// le résumé nomme donc « dossier choisi / dossier créé ». Rien ne sort de l'ordinateur.
 
 const LONGUEUR_MAX = 50;
 const PREFIXE_DOSSIER_TRAVAIL = 'DatAviso nettoyage ';
@@ -251,45 +255,48 @@ function horodatage(d = new Date()) {
   return `${d.getFullYear()}-${n(d.getMonth() + 1)}-${n(d.getDate())} ${n(d.getHours())}h${n(d.getMinutes())}`;
 }
 
-// Copie par l'API des téléchargements, dans Téléchargements : c'est la seule qui donne le chemin
-// complet du fichier écrit (DownloadItem.filename) et sait ouvrir son dossier (downloads.show).
-// File System Access ne donne que le nom d'un dossier, et search-ms: ne le retrouvait pas à coup
-// sûr. Le fichier est lu au moment du téléchargement : OneDrive le télécharge s'il le faut.
-function attendreTelechargement(id) {
-  return new Promise((resolve, reject) => {
-    const fin = (item) => {
-      const etatDl = item.state && (item.state.current || item.state);
-      if (etatDl === 'complete') { chrome.downloads.onChanged.removeListener(suivre); resolve(); }
-      else if (etatDl === 'interrupted') {
-        chrome.downloads.onChanged.removeListener(suivre);
-        reject(new Error(`interrompu (${(item.error && (item.error.current || item.error)) || 'raison inconnue'})`));
-      }
-    };
-    const suivre = (delta) => { if (delta.id === id) fin(delta); };
-    chrome.downloads.onChanged.addListener(suivre);
-    chrome.downloads.search({ id }, ([item]) => item && fin(item)); // déjà fini avant l'écoute
-  });
+async function existe(dossier, nom) {
+  try { await dossier.getDirectoryHandle(nom); return true; } catch { /* absent */ }
+  try { await dossier.getFileHandle(nom); return true; } catch { return false; }
 }
 
-async function copierFichier(f, dossier) {
-  const url = URL.createObjectURL(f.fichier);
+// Dossier neuf, jamais un dossier existant : un second nettoyage dans la même minute prend « (2) ».
+async function creerDossierTravail(parent) {
+  const base = `${PREFIXE_DOSSIER_TRAVAIL}${horodatage()}`;
+  let nom = base;
+  for (let n = 2; await existe(parent, nom); n++) nom = `${base} (${n})`;
+  return parent.getDirectoryHandle(nom, { create: true });
+}
+
+async function copierFichier(f, racine) {
+  let dossier = racine;
+  for (const nom of f.dossierDest) dossier = await dossier.getDirectoryHandle(nom, { create: true });
+  const cible = await dossier.getFileHandle(f.nomDest, { create: true });
+  const ecriture = await cible.createWritable();
   try {
-    const id = await chrome.downloads.download({
-      url, filename: [dossier, ...f.dossierDest, f.nomDest].join('/'), conflictAction: 'uniquify', saveAs: false
-    });
-    await attendreTelechargement(id);
-    return id;
-  } finally {
-    URL.revokeObjectURL(url);
+    await ecriture.write(f.fichier); // lecture à ce moment : OneDrive télécharge le fichier s'il le faut
+    await ecriture.close();
+  } catch (e) {
+    await ecriture.abort().catch(() => {});
+    throw e;
   }
 }
 
 async function copier() {
   if (!etat.fichiers.length) return;
+  let parent;
+  try {
+    parent = await window.showDirectoryPicker({ id: 'dataviso-cctp-travail', mode: 'readwrite', startIn: 'downloads' });
+  } catch (e) {
+    if (e.name !== 'AbortError') afficherResultat([`Dossier refusé : ${e.message}`], true);
+    return;
+  }
+  // Le dossier de travail peut être créé dans le dossier source, comme le faisait le script
+  // PowerShell (_temp_touslesfichiers) : rien d'existant n'y est modifié, seul un dossier neuf
+  // s'ajoute, et lireSelection l'ignore si le dossier source est choisi à nouveau.
+
   const opts = options();
   const plan = attribuerNoms(etat.fichiers, opts); // l'aperçu affiché, recalculé à l'identique
-  // shortcut: deux nettoyages dans la même minute partagent le dossier (uniquify renomme les fichiers en double), ajouter les secondes si ça gêne.
-  const dossier = `${PREFIXE_DOSSIER_TRAVAIL}${horodatage()}`;
   $('copier').disabled = true;
   $('choisir-source').disabled = true;
   const barre = $('progression');
@@ -298,29 +305,27 @@ async function copier() {
   barre.hidden = false;
   $('resultat').hidden = true;
 
+  let racine;
   const erreurs = [];
-  const ids = [];
-  let repere; // un fichier à la racine du dossier : son chemin donne celui du dossier, et show() l'y montre
-  for (const f of plan) {
-    try {
-      const id = await copierFichier(f, dossier);
-      ids.push(id);
-      if (!repere || (!f.dossierDest.length && repere.f.dossierDest.length)) repere = { id, f };
-    } catch (e) {
-      erreurs.push(`${[...f.dossiers, f.nom].join(' / ')} : ${raisonLisible(e)}`);
+  try {
+    racine = await creerDossierTravail(parent);
+    for (const f of plan) {
+      try {
+        await copierFichier(f, racine);
+      } catch (e) {
+        erreurs.push(`${[...f.dossiers, f.nom].join(' / ')} : ${raisonLisible(e)}`);
+      }
+      barre.value++;
     }
-    barre.value++;
+  } catch (e) {
+    erreurs.push(`Création du dossier de travail impossible : ${e.message}`);
+  } finally {
+    barre.hidden = true;
+    $('copier').disabled = false;
+    $('choisir-source').disabled = false;
   }
-  barre.hidden = true;
-  $('copier').disabled = false;
-  $('choisir-source').disabled = false;
 
-  if (!repere) { afficherResultat(erreurs.length ? erreurs : ['Aucun fichier copié.'], true); return; }
-  // Le chemin réel, puis la liste des téléchargements allégée : seul le repère y reste, pour show().
-  const [item] = await chrome.downloads.search({ id: repere.id });
-  const chemin = cheminDossier(item.filename, repere.f.dossierDest.length + 1);
-  for (const id of ids) if (id !== repere.id) chrome.downloads.erase({ id });
-
+  if (!racine) { afficherResultat(erreurs, true); return; }
   compterUsage('nettoyage_copie');
   if (opts.recu) compterUsage('nettoyage_opt_recu');
   if (opts.longueur) compterUsage('nettoyage_opt_longueur');
@@ -329,7 +334,7 @@ async function copier() {
   const compte = (m) => plan.filter(f => f.modifs.includes(m)).length;
   const copies = plan.length - erreurs.length;
   const lignes = [
-    `<strong>Dossier de travail créé dans Téléchargements</strong>`,
+    `<strong>Dossier de travail créé : ${echapper(parent.name)} › ${echapper(racine.name)}</strong>`,
     `${pluriel(copies, 'fichier copié', 'fichiers copiés')} sur ${plan.length}.`,
     `${compte('recu')} sans la mention « reçu le », ${pluriel(compte('longueur'), 'raccourci')} à ${LONGUEUR_MAX} caractères, ${pluriel(compte('doublon'), 'doublon renuméroté', 'doublons renumérotés')}.`,
     opts.regrouper ? 'Tous les fichiers sont réunis dans ce seul dossier.' : 'Les sous-dossiers d\'origine sont conservés.',
@@ -337,49 +342,36 @@ async function copier() {
   ];
   if (erreurs.length) lignes.push('Ces fichiers n\'ont pas été copiés. Dans OneDrive ou Google Drive, rendez le dossier disponible hors connexion (clic droit > « Toujours conserver sur cet appareil »), puis relancez.');
   afficherResultat(lignes.concat(erreurs.map(e => `⚠️ ${echapper(e)}`)), erreurs.length > 0, true);
-  afficherActionsDossier(chemin, repere.id);
+  afficherActionsDossier(racine.name);
 }
 
-// Chemin du dossier de travail : celui du fichier, moins ses `niveaux` derniers éléments
-// (le nom du fichier, et ses sous-dossiers s'il n'est pas à la racine du dossier de travail).
-function cheminDossier(fichier, niveaux) {
-  const morceaux = fichier.split(/[\\/]/);
-  const sep = fichier.includes('\\') ? '\\' : '/';
-  return morceaux.slice(0, morceaux.length - niveaux).join(sep);
-}
-
-function afficherActionsDossier(chemin, idRepere) {
-  const adresse = document.createElement('p');
-  adresse.className = 'chemin-dossier';
-  adresse.textContent = chemin;
+// ---------- Retrouver le dossier créé ----------
+// Chrome ne donne jamais le chemin complet d'un dossier choisi (File System Access n'en connaît
+// que le nom). L'API des téléchargements le connaît, mais avec le réglage « Demander où enregistrer
+// chaque fichier », Chrome ouvre une fenêtre par fichier (essayé en v2.36.15, abandonné). La
+// recherche search-ms: de l'Explorateur ne le trouvait pas à coup sûr. Reste le nom, à coller
+// dans la recherche de l'Explorateur, du Finder ou de la fenêtre d'import d'Aviso.
+function afficherActionsDossier(nom) {
   const ligne = document.createElement('div');
   ligne.className = 'actions-dossier';
-  const ouvrir = document.createElement('button');
-  ouvrir.type = 'button';
-  ouvrir.className = 'btn btn-principal';
-  ouvrir.textContent = 'Ouvrir le dossier';
-  ouvrir.addEventListener('click', () => {
-    compterUsage('nettoyage_ouvrir_dossier');
-    chrome.downloads.show(idRepere);
-  });
   const copier = document.createElement('button');
   copier.type = 'button';
   copier.className = 'btn btn-secondaire';
-  copier.textContent = 'Copier l\'adresse du dossier';
+  copier.textContent = 'Copier le nom du dossier';
   const etatCopie = document.createElement('span');
   etatCopie.className = 'hint';
   etatCopie.setAttribute('role', 'status');
   copier.addEventListener('click', async () => {
     compterUsage('nettoyage_copier_nom');
     try {
-      await navigator.clipboard.writeText(chemin);
-      etatCopie.textContent = 'Adresse copiée.';
+      await navigator.clipboard.writeText(nom);
+      etatCopie.textContent = 'Copié : collez-le dans la recherche de l\'Explorateur ou du Finder.';
     } catch {
       etatCopie.textContent = 'Copie refusée par le navigateur.';
     }
   });
-  ligne.append(ouvrir, copier, etatCopie);
-  $('resultat').append(adresse, ligne);
+  ligne.append(copier, etatCopie);
+  $('resultat').appendChild(ligne);
 }
 
 function echapper(texte) {
@@ -399,6 +391,10 @@ function afficherResultat(lignes, alerte, html = false) {
   zone.hidden = false;
 }
 
+if (typeof window.showDirectoryPicker !== 'function') {
+  $('non-pris-en-charge').hidden = false;
+  $('choisir-source').disabled = true;
+}
 $('source-champ').addEventListener('change', sourceChoisie);
 $('longueur-max').textContent = LONGUEUR_MAX;
 $('choisir-source').addEventListener('click', choisirSource);
