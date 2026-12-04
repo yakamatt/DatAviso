@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.37.0 — 2026-12-04
+- **Compteur de relecture dans un rapport Aviso** (#171). En bas à gauche d'un rapport, une pastille compte les lignes **sans avis** et celles **à compléter** (avis donné, « Dispositions réalisées » vide) ; un clic fait défiler jusqu'à la ligne suivante concernée, surlignée un instant, en boucle. Un titre de chapitre dont les lignes portent l'avis n'est pas compté, ni une ligne d'un chapitre en « Sans objet » ou « Hors mission », qui se passent aussi de dispositions. Une ligne d'un chapitre replié mène au titre visible qui la précède. Lecture seule : rien n'est écrit dans Aviso. Le compteur se met à jour à chaque avis choisi et à la sortie d'un champ. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
+
 ## v2.36.19 — 2026-12-04
 - **Clausier sur un champ : éditeurs riches (TinyMCE d'Aviso…) et icônes hors du champ** (#165). Dans un éditeur riche, le clic droit ouvrait la fenêtre dans le cadre de l'éditeur, coupée et illisible, et les icônes s'y posaient aussi. La page principale prend maintenant le champ en charge : fenêtre pleine page, icônes à droite de l'éditeur, ajout du texte à la fin de son contenu. Partout, les icônes se placent à droite du champ, hors de lui, et au-dessus seulement faute de place. Avec la v2.36.18, activer un éditeur riche activait aussi tous les autres de la page (même adresse, même champ vu du cadre) : ces anciens réglages ne s'affichent plus, chaque éditeur est maintenant reconnu à son propre cadre, et il suffit de le réactiver. Rien à recopier dans `Code.gs`
 

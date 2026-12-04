@@ -1390,6 +1390,103 @@ function scanSelecteursAvis() {
   });
 }
 
+// ---------- Compteur de relecture d'un rapport (#171) ----------
+// Pastille flottante en bas à gauche : « 42 sans avis · 7 à compléter » (etatsRelecture,
+// regles.js). Un clic fait défiler jusqu'à la ligne suivante concernée, en boucle. Lecture
+// seule : rien n'est écrit dans Aviso (invariant 5). Recomptée à chaque scan, et au 'change'
+// d'un menu ou d'un champ (écouteur posé avec le MutationObserver), qu'aucune mutation ne signale.
+const RELECTURE_HOTE_ID = 'dataviso-relecture';
+const RELECTURE_LIBELLES = { sansAvis: 'sans avis', aCompleter: 'à compléter' };
+let relectureLignes = { sansAvis: [], aCompleter: [], vues: 0 };
+let relectureDerniere = null;
+
+function lignesARelire() {
+  const lignes = { sansAvis: [], aCompleter: [], vues: 0 };
+  if (window.top !== window || pageSansBoutonsAvis()) return lignes;
+  const trs = [];
+  const donnees = [];
+  document.querySelectorAll('td.referentiel.content').forEach(refCell => {
+    const tr = refCell.closest('tr');
+    const menu = tr && [...tr.querySelectorAll('select')].find(s => AVIS_NOM_RE.test(s.name || ''));
+    if (!menu) return;
+    const option = menu.options[menu.selectedIndex];
+    const dispo = tr.querySelector('textarea.verification');
+    // Rattachement relevé sur Aviso : data-ref-id, et data-level1…3 pour les titres au-dessus.
+    const id = tr.dataset.refId || '';
+    trs.push(tr);
+    donnees.push({
+      id,
+      ancetres: [tr.dataset.level1, tr.dataset.level2, tr.dataset.level3].filter(a => a && a !== id),
+      valeur: menu.value,
+      libelle: option ? option.textContent : '',
+      disposition: dispo ? dispo.value : ''
+    });
+  });
+  lignes.vues = trs.length;
+  etatsRelecture(donnees).forEach((etat, i) => { if (etat) lignes[etat].push(trs[i]); });
+  return lignes;
+}
+
+// Une ligne d'un chapitre replié (display:none) ne se montre pas : on mène au titre visible
+// qui la précède.
+function ligneVisible(tr) {
+  let l = tr;
+  while (l && !l.getClientRects().length) l = l.previousElementSibling;
+  return l || tr;
+}
+
+function allerALigneSuivante(etat) {
+  compterUsage('aviso_relecture');
+  const cibles = [...new Set(relectureLignes[etat].filter(tr => tr.isConnected).map(ligneVisible))];
+  if (!cibles.length) return;
+  // Après la ligne montrée au clic précédent si elle est encore à l'écran, sinon depuis le haut
+  // de la fenêtre : l'utilisateur a pu défiler entre deux clics.
+  const repere = relectureDerniere && relectureDerniere.isConnected ? relectureDerniere.getBoundingClientRect() : null;
+  const seuil = repere && repere.bottom > 0 && repere.top < innerHeight ? repere.top + 1 : 0;
+  const cible = cibles.find(tr => tr.getBoundingClientRect().top >= seuil) || cibles[0];
+  relectureDerniere = cible;
+  cible.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  // Repère passager (Web Animations) : aucun style n'est laissé sur la ligne.
+  [...cible.cells].forEach(td => td.animate(
+    [{ backgroundColor: '#fff3b0' }, { backgroundColor: 'transparent' }], { duration: 1600 }));
+}
+
+function scanRelecture() {
+  relectureLignes = lignesARelire();
+  let hote = document.getElementById(RELECTURE_HOTE_ID);
+  const total = relectureLignes.sansAvis.length + relectureLignes.aCompleter.length;
+  if (!relectureLignes.vues) {
+    if (hote) hote.remove();
+    return;
+  }
+  if (!hote) {
+    hote = document.createElement('div');
+    hote.id = RELECTURE_HOTE_ID;
+    hote.style.cssText = 'all:initial;position:fixed;left:16px;bottom:16px;z-index:2147483000;';
+    const ombre = hote.attachShadow({ mode: 'open' });
+    ombre.innerHTML = `<style>
+      div { display:inline-flex; align-items:center; gap:4px; padding:4px; border-radius:999px; background:#ffffff;
+        box-shadow:0 2px 8px rgba(15,25,55,0.25); font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; }
+      img { width:16px; height:16px; margin:0 2px 0 4px; }
+      button { border:none; border-radius:999px; padding:5px 10px; background:#2d51b2; color:#ffffff; font:inherit; cursor:pointer; }
+      button:hover { background:#1f3d8f; }
+      button:focus-visible { outline:2px solid #1f3d8f; outline-offset:2px; }
+      button[hidden], span[hidden] { display:none; }
+      span { color:#2e7d32; padding:0 8px 0 2px; }
+    </style><div><img alt="" /><button type="button" data-etat="sansAvis"></button><button type="button" data-etat="aCompleter"></button><span>Rapport relu</span></div>`;
+    ombre.querySelector('img').src = chrome.runtime.getURL('icons/icon16.png');
+    ombre.querySelectorAll('button').forEach(b => b.addEventListener('click', () => allerALigneSuivante(b.dataset.etat)));
+    document.body.appendChild(hote);
+  }
+  hote.shadowRoot.querySelectorAll('button').forEach(b => {
+    const n = relectureLignes[b.dataset.etat].length;
+    b.hidden = !n;
+    b.textContent = `${n} ${RELECTURE_LIBELLES[b.dataset.etat]} ›`;
+    b.title = `Aller à la ligne suivante ${RELECTURE_LIBELLES[b.dataset.etat]}`;
+  });
+  hote.shadowRoot.querySelector('span').hidden = total > 0;
+}
+
 // ---------- Liens d'affaire : SGO, SharePoint, Explorateur Windows ----------
 // À partir du numéro d'affaire (8 chiffres en général, parfois 7 : utilisé tel quel), trois
 // liens discrets, monochromes, chacun désactivable dans les Paramètres (« Dans Aviso ») :
@@ -1919,6 +2016,7 @@ function scanAvisoTable() {
 
   scanLiensAffaire();
   elargirEtendueMission();
+  scanRelecture();
 }
 
 let avisoScanTimeoutId = null;
@@ -1933,6 +2031,8 @@ if (isAvisoSite()) {
   // Les lignes se chargent/déplient dynamiquement (boutons d'expansion, AJAX) : on réagit à
   // toute modification du DOM plutôt qu'à un seul passage au chargement de la page.
   new MutationObserver(scheduleAvisoScan).observe(document.body, { childList: true, subtree: true });
+  // Un avis choisi ou une disposition saisie ne mutent pas le DOM : le compteur de relecture suit le 'change'.
+  document.addEventListener('change', scheduleAvisoScan, true);
   // La place des liens de la cellule Remarques dépend de la largeur de la fenêtre.
   window.addEventListener('resize', scheduleAvisoScan);
   scheduleAvisoScan();
