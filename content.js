@@ -1795,16 +1795,32 @@ function scanBoutonNettoyage() {
 // Le même champ revient dans l'onglet « Renseignements Généraux » d'un acte d'informations émis
 // (/acte_dinformations_emis/edit/…, #154), nommé `acte_dinformations_emi[…][plans_affaire][…]
 // [etendue_mission]` et figé à 350 px : d'où un sélecteur sur la fin du nom seulement.
-const ETENDUE_MISSION_SELECTEUR = 'textarea[name$="[etendue_mission]"]';
-const PAGES_ETENDUE_MISSION = ['/plans_affaires/', '/acte_dinformations_emis/'];
+// Partout dans Aviso, modifiable ou non : le bloc est aussi trouvé par son libellé « Etendue
+// mission: » (élément qui le suit), seule forme commune à un champ en lecture seule, qu'Aviso peut
+// afficher sans textarea. Ancré sur le texte entier, pour ne pas prendre l'alerte « … compléter
+// le champ Etendue de la mission … » de l'acte.
+const ETENDUE_MISSION_SELECTEUR = 'textarea[name$="[etendue_mission]"], input[name$="[etendue_mission]"]';
+const ETENDUE_MISSION_LIBELLE = /^\s*etendue\s+(de\s+la\s+)?mission\s*:?\s*$/i;
 const ETENDUE_MISSION_ATTR = 'data-dataviso-largeur-origine';
 const ETENDUE_MISSION_FACTEUR = 3;
 const champsEtendueSuivis = new WeakSet();
 let etendueObservateur = null;
 
-function ajusterEtendueMission(champ) {
-  const bloc = champ.parentElement && champ.parentElement.classList.contains('input-group')
-    ? champ.parentElement : champ;
+function blocsEtendueMission() {
+  const blocs = new Set();
+  document.querySelectorAll(ETENDUE_MISSION_SELECTEUR).forEach(champ => {
+    blocs.add(champ.parentElement && champ.parentElement.classList.contains('input-group') ? champ.parentElement : champ);
+  });
+  document.querySelectorAll('label').forEach(libelle => {
+    const suivant = libelle.nextElementSibling;
+    if (suivant && ETENDUE_MISSION_LIBELLE.test(libelle.textContent)) blocs.add(suivant);
+  });
+  return blocs;
+}
+
+function ajusterEtendueMission(bloc) {
+  // Le texte : le champ de saisie, ou en lecture seule le `.form-control` d'Aviso, sinon le bloc.
+  const champ = bloc.matches('textarea, input') ? bloc : (bloc.querySelector('textarea, .form-control') || bloc);
   let origine = parseFloat(bloc.getAttribute(ETENDUE_MISSION_ATTR));
   if (!origine) {
     origine = parseFloat(getComputedStyle(bloc).width);
@@ -1842,21 +1858,18 @@ function ajusterEtendueMission(champ) {
 }
 
 function elargirEtendueMission() {
-  if (window.top !== window || !PAGES_ETENDUE_MISSION.some(c => location.pathname.startsWith(c))) return;
-  document.querySelectorAll(ETENDUE_MISSION_SELECTEUR).forEach(champ => {
-    if (!champsEtendueSuivis.has(champ)) {
-      champsEtendueSuivis.add(champ);
+  blocsEtendueMission().forEach(bloc => {
+    if (!champsEtendueSuivis.has(bloc)) {
+      champsEtendueSuivis.add(bloc);
       if (!etendueObservateur) {
         etendueObservateur = new IntersectionObserver(entrees => entrees.forEach(entree => {
           if (entree.isIntersecting) ajusterEtendueMission(entree.target);
         }));
-        window.addEventListener('resize', () => {
-          document.querySelectorAll(ETENDUE_MISSION_SELECTEUR).forEach(ajusterEtendueMission);
-        });
+        window.addEventListener('resize', () => blocsEtendueMission().forEach(ajusterEtendueMission));
       }
-      etendueObservateur.observe(champ);
+      etendueObservateur.observe(bloc);
     }
-    ajusterEtendueMission(champ);
+    ajusterEtendueMission(bloc);
   });
 }
 
