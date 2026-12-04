@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.36.17 — 2026-12-04
+- **Version affichée en bas du popup** (#166) : « Version 2.36.17 », lue dans le manifeste, pour savoir d'un coup d'œil quelle version est installée. Rien à recopier dans `Code.gs`
+
 ## v2.36.16 — 2026-12-04
 - **Nettoyage du CCTP : retour au choix d'un seul dossier.** La copie par Téléchargements de la v2.36.15 ouvrait une fenêtre « Enregistrer sous » par fichier chez qui a coché « Demander dans quel dossier enregistrer chaque fichier » dans Chrome : intenable avec beaucoup de fichiers. On choisit de nouveau une fois l'emplacement du dossier de travail. Chrome ne révélant pas le chemin complet d'un dossier choisi, la page affiche « dossier choisi › dossier créé », et « Copier le nom du dossier » sert à le retrouver par la recherche de l'Explorateur ou du Finder. « Ouvrir le dossier créé » (recherche dans `C:\Users\`, peu fiable) est retiré. La permission `downloads` est retirée. Si `Code.gs` a été recopié pour la v2.36.15, **le recopier de nouveau et enregistrer** (libellés d'origine)
 
