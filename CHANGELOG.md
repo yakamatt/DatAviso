@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.36.15 — 2026-12-04
+- **Nettoyage du CCTP : adresse exacte du dossier créé, et ouverture directe.** « Ouvrir le dossier créé » passait par une recherche de l'Explorateur dans `C:\Users\`, lente et pas toujours fructueuse, et « Copier le nom du dossier » ne donnait que son nom : Chrome ne révèle jamais le chemin d'un dossier choisi à la main. Le dossier de travail est maintenant créé dans **Téléchargements** : la page affiche son adresse complète, « Copier l'adresse du dossier » la copie, « Ouvrir le dossier » l'ouvre dans l'Explorateur ou le Finder, sur Windows comme sur Mac. Le choix de l'emplacement disparaît, et avec lui le refus de Chrome sur Téléchargements, Bureau ou Documents. **Nouvelle permission `downloads`** (justification au Store et PRIVACY.md à jour). **Recopier `Code.gs` et enregistrer** (libellés des deux compteurs)
+
 ## v2.36.14 — 2026-12-04
 - **Page « Prépare les PDF avant import Aviso » : le pourquoi en tête** (#161). Deux lignes disent ce qu'elle fait : regrouper tous les PDF dans un même répertoire temporaire, renommer les fichiers pour éviter les noms tronqués à l'import. Rien à recopier dans `Code.gs`
 
