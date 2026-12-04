@@ -1,5 +1,10 @@
 # Changelog — DatAviso
 
+## v2.36.18 — 2026-12-04
+- **Mode administrateur : clausier sur n'importe quel champ** (#165). Nouvelle entrée du clic droit, « DatAviso : activer le clausier sur ce champ » : le champ est retenu sans créer de snippet, et ses icônes apparaissent aussitôt. Un déclencheur est proposé d'office (site + nom du champ, « /exemple-commentaire »), modifiable à la création
+- **Phrases centralisées dans le tableau** : le « + » d'un champ retenu propose la phrase au Clausier Commun (revue, marquée « proposé par le garant ») et la garde dans le Clausier Personnel. Un déclencheur changé dans la fenêtre remplace celui du champ
+- **Fenêtre de création lisible sur tout site** : un site en mode sombre noircissait le fond des champs sous un texte foncé, et un site zoomé rapetissait la fenêtre et les icônes du champ. Icônes du champ plus grandes (20 px) et bordées. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
+
 ## v2.36.17 — 2026-12-04
 - **Version affichée en bas du popup** (#166) : « Version 2.36.17 », lue dans le manifeste, pour savoir d'un coup d'œil quelle version est installée. Rien à recopier dans `Code.gs`
 

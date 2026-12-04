@@ -282,7 +282,7 @@ const STATS_CLES = [
   'nettoyage_ouvrir_dossier', 'nettoyage_copier_nom',
   'admin_activation', 'admin_desactivation', 'admin_installations_vues', 'admin_revue_tableau', 'admin_statistiques',
   'admin_statistiques_jour', 'admin_statistiques_intervalle',
-  'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_champ_plus', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
+  'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_clic_droit_champ', 'admin_champ_plus', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
 ];
 let fileStats = Promise.resolve();
 
@@ -511,6 +511,7 @@ async function marquerInstallationsVues() {
 // contenu ne peut demander une écriture du mode administrateur qu'à la suite de ce geste.
 const MENU_ADMIN_PERSO = 'dataviso-admin-perso';
 const MENU_ADMIN_COMMUN = 'dataviso-admin-commun';
+const MENU_ADMIN_CHAMP = 'dataviso-admin-champ';
 const JETON_DUREE_MS = 30 * 60 * 1000;
 
 async function majMenusAdmin() {
@@ -519,20 +520,25 @@ async function majMenusAdmin() {
   if (!adminCode) return;
   chrome.contextMenus.create({ id: MENU_ADMIN_PERSO, title: 'DatAviso : créer un snippet personnel…', contexts: ['editable', 'selection'] });
   chrome.contextMenus.create({ id: MENU_ADMIN_COMMUN, title: 'DatAviso : proposer au Clausier Commun…', contexts: ['editable', 'selection'] });
+  chrome.contextMenus.create({ id: MENU_ADMIN_CHAMP, title: 'DatAviso : activer le clausier sur ce champ', contexts: ['editable'] });
+}
+
+// Jeton de proposition : remis au clic droit « proposer », ou au clic (réel, vérifié par le script
+// de contenu) sur le « + » d'un champ retenu, seule autre porte vers une proposition.
+async function nouveauJeton() {
+  const jeton = crypto.randomUUID();
+  // storage.session : le service worker peut s'arrêter pendant que la fenêtre est ouverte.
+  await chrome.storage.session.set({ jetonProposition: { jeton, expire: Date.now() + JETON_DUREE_MS } });
+  return jeton;
 }
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (!tab || (info.menuItemId !== MENU_ADMIN_PERSO && info.menuItemId !== MENU_ADMIN_COMMUN)) return;
-  const commun = info.menuItemId === MENU_ADMIN_COMMUN;
-  compterUsage(commun ? 'admin_clic_droit_commun' : 'admin_clic_droit_perso');
-  let jeton = null;
-  if (commun) {
-    jeton = crypto.randomUUID();
-    // storage.session : le service worker peut s'arrêter pendant que la fenêtre est ouverte.
-    await chrome.storage.session.set({ jetonProposition: { jeton, expire: Date.now() + JETON_DUREE_MS } });
-  }
+  const mode = { [MENU_ADMIN_PERSO]: 'perso', [MENU_ADMIN_COMMUN]: 'commun', [MENU_ADMIN_CHAMP]: 'champ' }[info.menuItemId];
+  if (!tab || !mode) return;
+  compterUsage('admin_clic_droit_' + mode);
+  const jeton = mode === 'commun' ? await nouveauJeton() : null;
   chrome.tabs.sendMessage(tab.id,
-    { type: 'DATAVISO_CLIC_DROIT', mode: commun ? 'commun' : 'perso', selection: info.selectionText || '', jeton },
+    { type: 'DATAVISO_CLIC_DROIT', mode, selection: info.selectionText || '', jeton },
     { frameId: info.frameId || 0 },
     // Pas de script de contenu (page chrome://, onglet ouvert avant l'installation) : rien à faire.
     () => void chrome.runtime.lastError);
@@ -611,6 +617,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       : demandeAdmin(msg.demande, msg.code !== undefined ? { code: msg.code } : {});
     action.then(data => sendResponse(data))
       .catch(e => sendResponse({ ok: false, error: e.message }));
+    return true;
+  }
+  if (msg.type === 'JETON_PROPOSITION') {
+    chrome.storage.local.get(['adminCode']).then(({ adminCode }) => {
+      if (sender.id !== chrome.runtime.id || !sender.tab || !adminCode) return { ok: false };
+      return nouveauJeton().then(jeton => ({ ok: true, jeton }));
+    }).then(sendResponse, () => sendResponse({ ok: false }));
     return true;
   }
   if (msg.type === 'STAT') {

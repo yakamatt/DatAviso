@@ -890,7 +890,10 @@ async function supprimerSnippetLocal(trigger) {
 
 const AVISO_EDITOR_ID = 'snippet-expander-editeur-local';
 
+// :host remet à zéro ce que la page transmet par héritage (color-scheme sombre, qui noircissait
+// le fond des champs sous un texte foncé, tailles et interlignes du site).
 const AVISO_EDITOR_CSS = `
+  :host { all: initial; }
   .fond { position: fixed; inset: 0; z-index: 2147483647; background: rgba(15, 20, 35, 0.45);
     display: flex; align-items: center; justify-content: center;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
@@ -902,8 +905,8 @@ const AVISO_EDITOR_CSS = `
     padding: 1px 6px; border-radius: 4px; }
   .aide { margin: 0; color: #5b6a8f; font-size: 12px; line-height: 1.5; }
   textarea { width: 100%; min-height: 260px; box-sizing: border-box; padding: 10px 12px; resize: vertical;
-    border: 1px solid #c3cdea; border-radius: 8px; font-family: inherit; font-size: 13.5px;
-    line-height: 1.5; color: inherit; }
+    border: 1px solid #c3cdea; border-radius: 8px; font-family: inherit; font-size: 14px;
+    line-height: 1.5; color: inherit; background: #ffffff; }
   textarea:focus { outline: none; border-color: #c99700; box-shadow: 0 0 0 3px #fdf3d0; }
   .erreur { margin: 0; color: #b3261e; font-size: 12.5px; }
   .erreur[hidden] { display: none; }
@@ -1969,9 +1972,10 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
     .fenetre.commun { border-top-color: #2d51b2; }
     .commun .enregistrer { background: #2d51b2; color: #ffffff; }
     .commun .enregistrer:hover { background: #1f3d8f; }
-    label { font-size: 12.5px; font-weight: 600; }
+    label { font-size: 13px; font-weight: 600; }
     input[type="text"] { width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid #c3cdea;
-      border-radius: 8px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; }
+      border-radius: 8px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px;
+      color: #16213d; background: #ffffff; }
     .case { display: flex; align-items: center; gap: 6px; font-weight: 400; }
     .case[hidden] { display: none; }
     </style>
@@ -2044,7 +2048,8 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
       // Le champ cliqué est retenu : à chaque retour sur cette page, il portera les icônes du
       // déclencheur (voir « Champs retenus » plus bas), le « + » tant qu'il n'y a pas de snippet
       // personnel, et l'icône bleue dès que la proposition est adoptée dans le Clausier Commun.
-      if (champClicDroit) await retenirChamp(champClicDroit, trigger).catch(() => {});
+      // Ouverte depuis le « + » d'un champ, un déclencheur changé remplace l'ancien sur ce champ.
+      if (champClicDroit) await retenirChamp(champClicDroit, trigger, triggerInitial).catch(() => {});
       fermer();
     } catch (err) {
       btnEnregistrer.disabled = false;
@@ -2061,14 +2066,15 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); enregistrer(); }
   });
 
-  document.body.appendChild(host);
+  document.documentElement.appendChild(host);
   if (triggerInitial) textarea.focus();
   else champTrigger.focus();
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || msg.type !== 'DATAVISO_CLIC_DROIT' || sender.id !== chrome.runtime.id) return;
-  ouvrirCreationClicDroit(msg.mode, msg.selection, msg.jeton);
+  if (msg.mode === 'champ') activerClausierChamp();
+  else ouvrirCreationClicDroit(msg.mode, msg.selection, msg.jeton);
   sendResponse({ ok: true });
 });
 
@@ -2124,11 +2130,11 @@ function selecteurDuChamp(champ) {
   return unique(sel) ? sel : null;
 }
 
-async function retenirChamp(champ, trigger) {
+async function retenirChamp(champ, trigger, ancien = '', siNouveau = false) {
   // Une cellule « Dispositions réalisées » d'Aviso a déjà ses icônes.
-  if (isAvisoSite() && champ.matches('textarea.verification')) return;
+  if (isAvisoSite() && champ.matches('textarea.verification')) return 'aviso';
   const selecteur = selecteurDuChamp(champ);
-  if (!selecteur) return;
+  if (!selecteur) return 'introuvable';
   const page = cleDePage();
   const { champsRetenus } = await chrome.storage.local.get(['champsRetenus']);
   const liste = (champsRetenus || []).slice();
@@ -2137,11 +2143,35 @@ async function retenirChamp(champ, trigger) {
     entree = { page, selecteur, triggers: [] };
     liste.push(entree);
   }
+  if (siNouveau && entree.triggers.length) return 'deja';
+  if (ancien && ancien !== trigger) entree.triggers = entree.triggers.filter(t => t !== ancien);
   if (!entree.triggers.includes(trigger)) entree.triggers.push(trigger);
   entree.vu = new Date().toISOString();
   // Les plus anciens partent d'abord : la liste ne grossit pas sans fin.
   liste.sort((x, y) => String(y.vu).localeCompare(String(x.vu)));
   await chrome.storage.local.set({ champsRetenus: liste.slice(0, CHAMPS_RETENUS_MAX) });
+  return 'ok';
+}
+
+// Déclencheur proposé quand le garant active le clausier sur un champ sans créer de snippet (#165) :
+// site + nom du champ, "/exemple-commentaire". Modifiable dans la fenêtre du « + ».
+function declencheurAuto(champ) {
+  const propre = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const site = propre(location.hostname.replace(/^www\./, '').split('.')[0]);
+  const nom = propre(champ.getAttribute('aria-label') || champ.getAttribute('name') || champ.id ||
+    champ.getAttribute('placeholder')) || 'champ';
+  return ('/' + [site, nom].filter(Boolean).join('-')).slice(0, 40).replace(/-+$/, '');
+}
+
+// Clic droit « activer le clausier sur ce champ » : le champ est retenu sans créer de snippet, ses
+// icônes apparaissent aussitôt (« + » pour créer la phrase, puis jaune et bleue).
+async function activerClausierChamp() {
+  const champ = champClicDroit;
+  if (!champ) return;
+  const etat = await retenirChamp(champ, declencheurAuto(champ), '', true).catch(() => 'erreur');
+  if (etat === 'aviso') alert('DatAviso : cette cellule d\'Aviso a déjà ses icônes.');
+  else if (etat === 'introuvable' || etat === 'erreur') alert('DatAviso : ce champ ne peut pas être retrouvé au retour sur la page (il change à chaque affichage).');
 }
 
 async function oublierChamp(selecteur) {
@@ -2200,13 +2230,13 @@ const ICONE_CHAMP_COMMUN = iconeChampLogo('#2d51b2', '#ffffff');
 
 const CHAMP_CSS = `
   :host { all: initial; }
-  .rangee { position: absolute; display: flex; gap: 4px; align-items: center; z-index: 2147483646;
-    padding: 2px 3px; background: rgba(255, 255, 255, 0.92); border-radius: 5px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+  .rangee { position: absolute; display: flex; gap: 5px; align-items: center; z-index: 2147483646;
+    padding: 3px 4px; background: #ffffff; border: 1px solid #c3cdea; border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); }
   .groupe { display: flex; gap: 3px; }
   .groupe + .groupe { padding-left: 4px; border-left: 1px solid #dde3f3; }
   button { all: unset; cursor: pointer; display: inline-flex; }
-  button svg { display: block; }
+  button svg { display: block; width: 20px; height: 20px; }
   .oublier { color: #5b6a8f; font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     line-height: 16px; padding: 0 2px; display: none; }
   .rangee:hover .oublier { display: inline-flex; }
@@ -2240,7 +2270,7 @@ function construireRangee(champ, entree) {
     b.innerHTML = svg;
     b.addEventListener('mouseenter', () => { b.title = titre(); });
     b.addEventListener('mousedown', (e) => e.preventDefault()); // garde le focus du champ
-    b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); action(); });
+    b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); action(e); });
     return b;
   };
   // Le snippet est relu au clic (et l'infobulle au survol) : il a pu changer depuis la pose.
@@ -2265,12 +2295,19 @@ function construireRangee(champ, entree) {
         apercu('Ajouter le contenu du snippet du Clausier Personnel', trouverPerso, g.trigger),
         inserer(trouverPerso, 'admin_champ_perso')));
     } else {
+      // La phrase créée est proposée au Clausier Commun (revue du tableau) et gardée dans le
+      // Clausier Personnel : centralisée dans le Sheets sans attendre la sauvegarde. Un clic
+      // simulé par la page (isTrusted faux) n'obtient pas de jeton de proposition.
       groupe.appendChild(bouton(ICONE_CHAMP_PLUS,
-        () => `Créer le snippet "${g.trigger}" dans le Clausier Personnel, à partir du texte de ce champ`,
-        () => {
+        () => `Créer la phrase "${g.trigger}" de ce champ et la proposer au Clausier Commun`,
+        (e) => {
           champClicDroit = champ;
-          ouvrirCreationClicDroit('perso', '', null, g.trigger);
           compterUsage('admin_champ_plus');
+          if (!e.isTrusted) return;
+          chrome.runtime.sendMessage({ type: 'JETON_PROPOSITION' }, (r) => {
+            const jeton = !chrome.runtime.lastError && r && r.ok ? r.jeton : null;
+            ouvrirCreationClicDroit(jeton ? 'commun' : 'perso', '', jeton, g.trigger);
+          });
         }));
     }
     if (g.commun) {
@@ -2296,7 +2333,7 @@ function construireRangee(champ, entree) {
   ['keydown', 'keyup', 'keypress', 'input', 'click', 'mousedown', 'mouseup'].forEach(type => {
     hote.addEventListener(type, (e) => e.stopPropagation());
   });
-  document.body.appendChild(hote);
+  document.documentElement.appendChild(hote); // hors du <body> : son zoom la rapetissait
   hotesChamps.set(champ, { hote, rangee, signature });
   placerRangee(champ);
 }
@@ -2311,7 +2348,7 @@ function placerRangee(champ) {
   const largeur = h.rangee.offsetWidth;
   // Au-dessus du coin haut droit du champ, sans sortir de la fenêtre.
   const x = Math.max(window.scrollX + 2, window.scrollX + r.right - largeur);
-  const y = Math.max(window.scrollY + 2, window.scrollY + r.top - 20);
+  const y = Math.max(window.scrollY + 2, window.scrollY + r.top - h.rangee.offsetHeight);
   h.rangee.style.left = `${x}px`;
   h.rangee.style.top = `${y}px`;
 }

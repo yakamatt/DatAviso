@@ -784,6 +784,7 @@ const STATS_LIBELLES = {
   admin_statistiques_intervalle: 'Administration : statistiques entre deux dates',
   admin_clic_droit_perso: 'Administration : clic droit, snippet personnel',
   admin_clic_droit_commun: 'Administration : clic droit, proposition au Clausier Commun',
+  admin_clic_droit_champ: 'Administration : clic droit, clausier activé sur un champ',
   admin_champ_plus: 'Administration : champ retenu, « + » (création)',
   admin_champ_perso: 'Administration : champ retenu, icône jaune (Clausier Personnel)',
   admin_champ_commun: 'Administration : champ retenu, icône bleue (Clausier Commun)',
