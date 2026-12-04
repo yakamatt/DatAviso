@@ -1143,6 +1143,9 @@ const AVIS_STYLES = {
   'observation':  { couleur: '#e67e22', abrege: 'Obs.' },
   'conforme':     { couleur: '#2e7d32', abrege: 'Conf.' },
   'non conforme': { couleur: '#e67e22', abrege: 'Non conf.' },
+  // Attestations HAND (#158) : menu `[avis_id]` à « Réglementaire » / « Non Réglementaire ».
+  'reglementaire':     { couleur: '#2e7d32', abrege: 'Régl.' },
+  'non reglementaire': { couleur: '#e67e22', abrege: 'Non régl.' },
   'a preciser':   { couleur: '#1f6fb2', abrege: 'À préc.' },
   'sans objet':   { couleur: AVIS_GRIS,  abrege: 'S.O.' },
   'hors mission': { couleur: AVIS_GRIS,  abrege: 'H.M.' }
