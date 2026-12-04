@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.36.20 — 2026-12-04
+- **Réforme ERP du 1er juin 2027 prête.** L'arrêté du 19 février 2026 (ERP à éléments structuraux combustibles) modifie 41 articles du règlement de sécurité (GN 4, GE 2, 6 et 7, CO 6 à 14, CO 19 à 28, 30, 31, 33, 34, 52, 53 et 59, AM 1 à 5 et 8, EL 5, AS 1 et 4, MS 18) et en crée six (GN 16, AM 1-1 à 1-4, AM 4-1), sans renuméroter ni abroger. Dès le 1er juin 2027, l'icône Légifrance de ces lignes ouvre la nouvelle rédaction ; avant, rien ne change. Un dossier déposé avant cette date reste sous l'ancienne rédaction : Légifrance la donne par « Versions ». sitesecurite.com signale déjà la version future sur ses pages, ses liens restent valables. Rien à recopier dans `Code.gs`
+
 ## v2.36.19 — 2026-12-04
 - **Clausier sur un champ : éditeurs riches (TinyMCE d'Aviso…) et icônes hors du champ** (#165). Dans un éditeur riche, le clic droit ouvrait la fenêtre dans le cadre de l'éditeur, coupée et illisible, et les icônes s'y posaient aussi. La page principale prend maintenant le champ en charge : fenêtre pleine page, icônes à droite de l'éditeur, ajout du texte à la fin de son contenu. Partout, les icônes se placent à droite du champ, hors de lui, et au-dessus seulement faute de place. Avec la v2.36.18, activer un éditeur riche activait aussi tous les autres de la page (même adresse, même champ vu du cadre) : ces anciens réglages ne s'affichent plus, chaque éditeur est maintenant reconnu à son propre cadre, et il suffit de le réactiver. Rien à recopier dans `Code.gs`
 

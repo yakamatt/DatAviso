@@ -10,7 +10,7 @@ l'application **Aviso** (contrôle technique bâtiment). Deux sources de snippet
 
 JavaScript natif, aucune dépendance, **aucune étape de build**. Pas de `node` sur cette machine :
 la vérification est manuelle dans Chrome (`chrome://extensions` > « Charger l'extension non
-empaquetée », puis ⟳ après chaque modification). Seules les règles pures (`regles.js`,
+empaquetée », puis ⟳ après chaque modification). Seules les règles pures (`regles.js`, `legifrance-articles.js`,
 `imported-data.js`, fonctions de `Code.gs`) ont des tests : `tests/regles.test.js`, lancé par
 `node --test tests/*.test.js` dans GitHub Actions (`.github/workflows/tests.yml`) à chaque push.
 Le reste ne se vérifie qu'à la main : ne prétends jamais avoir « testé » ce que les tests ne

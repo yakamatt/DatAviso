@@ -9,7 +9,7 @@ const vm = require('node:vm');
 
 const racine = path.join(__dirname, '..');
 const contexte = vm.createContext({});
-for (const f of ['regles.js', 'imported-data.js', 'google-apps-script/Code.gs']) {
+for (const f of ['regles.js', 'imported-data.js', 'legifrance-articles.js', 'google-apps-script/Code.gs']) {
   vm.runInContext(fs.readFileSync(path.join(racine, f), 'utf8'), contexte, { filename: f });
 }
 const ex = (code) => vm.runInContext(code, contexte);
@@ -82,4 +82,16 @@ test('snippetsActifs : le personnel masque le commun, le plus long déclencheur 
 test('Code.gs : le Texte final cumule commun et variantes sans ligne vide', () => {
   assert.equal(ex('cumulTexteFinal_("A", ["B\\n", "C"])'), 'A\nB\nC');
   assert.equal(ex('cumulTexteFinal_("", ["B"])'), 'B');
+});
+
+// Réforme ERP du 1er juin 2027 (arrêté du 19 février 2026) : bascule des articles modifiés et créés.
+test('Légifrance ERP : bascule au 1er juin 2027', () => {
+  const url = (code, date) => ex(`legifranceUrlForCodeErp(${JSON.stringify(code)}, new Date(${JSON.stringify(date)}))`);
+  const base = 'https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI0000';
+  assert.equal(url('CO12', '2027-05-31T12:00'), base + '20304195');
+  assert.equal(url('CO12', '2027-06-01T00:00'), base + '53564589');
+  assert.equal(url('AM1-1', '2027-05-31T12:00'), null);
+  assert.equal(url('AM1-1', '2027-06-01T12:00'), base + '53559257');
+  assert.equal(url('CO15', '2027-06-01T12:00'), base + '20304193'); // non modifié : table d'origine
+  assert.equal(url('ZZ1', '2027-06-01T12:00'), null);
 });
