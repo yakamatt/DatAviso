@@ -218,6 +218,7 @@ h1 img { width: 20px; height: 20px; display: block; border-radius: 4px; }
 }
 .pied-libelle { color: var(--ink-muted); font-size: 12px; }
 .pied-actions { display: flex; align-items: center; gap: 2px; }
+.version { margin: 4px 0 0; color: var(--ink-muted); font-size: 11px; text-align: right; }
 .lien {
   display: inline-flex;
   align-items: center;

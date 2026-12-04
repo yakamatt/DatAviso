@@ -6,6 +6,9 @@ function compterUsage(cle) {
 }
 compterUsage('popup');
 
+// Version installée (#166) : la première question quand un collègue signale un problème.
+document.getElementById('version').textContent = `Version ${chrome.runtime.getManifest().version}`;
+
 // Clausier Commun : le tableau visé est configurable (Paramètres avancés), le lien suit ce réglage.
 chrome.storage.sync.get(['syncSettings'], (res) => {
   const s = res.syncSettings || {};
