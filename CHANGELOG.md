@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.36.19 — 2026-12-04
+- **Clausier sur un champ : éditeurs riches (TinyMCE d'Aviso…) et icônes hors du champ** (#165). Dans un éditeur riche, le clic droit ouvrait la fenêtre dans le cadre de l'éditeur, coupée et illisible, et les icônes s'y posaient aussi. La page principale prend maintenant le champ en charge : fenêtre pleine page, icônes à droite de l'éditeur, ajout du texte à la fin de son contenu. Partout, les icônes se placent à droite du champ, hors de lui, et au-dessus seulement faute de place. Avec la v2.36.18, activer un éditeur riche activait aussi tous les autres de la page (même adresse, même champ vu du cadre) : ces anciens réglages ne s'affichent plus, chaque éditeur est maintenant reconnu à son propre cadre, et il suffit de le réactiver. Rien à recopier dans `Code.gs`
+
 ## v2.36.18 — 2026-12-04
 - **Mode administrateur : clausier sur n'importe quel champ** (#165). Nouvelle entrée du clic droit, « DatAviso : activer le clausier sur ce champ » : le champ est retenu sans créer de snippet, et ses icônes apparaissent aussitôt. Un déclencheur est proposé d'office (site + nom du champ, « /exemple-commentaire »), modifiable à la création
 - **Phrases centralisées dans le tableau** : le « + » d'un champ retenu propose la phrase au Clausier Commun (revue, marquée « proposé par le garant ») et la garde dans le Clausier Personnel. Un déclencheur changé dans la fenêtre remplace celui du champ

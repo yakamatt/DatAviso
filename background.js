@@ -537,11 +537,14 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab || !mode) return;
   compterUsage('admin_clic_droit_' + mode);
   const jeton = mode === 'commun' ? await nouveauJeton() : null;
-  chrome.tabs.sendMessage(tab.id,
-    { type: 'DATAVISO_CLIC_DROIT', mode, selection: info.selectionText || '', jeton },
-    { frameId: info.frameId || 0 },
-    // Pas de script de contenu (page chrome://, onglet ouvert avant l'installation) : rien à faire.
-    () => void chrome.runtime.lastError);
+  const msg = { type: 'DATAVISO_CLIC_DROIT', mode, selection: info.selectionText || '', jeton };
+  // Pas de script de contenu (page chrome://, onglet ouvert avant l'installation) : rien à faire.
+  const envoyer = (frameId, m, suite) => chrome.tabs.sendMessage(tab.id, m, { frameId },
+    (r) => { void chrome.runtime.lastError; if (suite) suite(r); });
+  if (!info.frameId) return envoyer(0, msg);
+  // Champ dans un cadre (éditeur riche TinyMCE…) : la page principale le prend en charge, pour
+  // que fenêtre et icônes s'affichent hors du cadre ; sinon (cadre d'une autre origine), le cadre.
+  envoyer(0, { ...msg, cadre: true }, (r) => { if (!r || !r.ok) envoyer(info.frameId, msg); });
 });
 
 async function consommerJeton(jeton) {

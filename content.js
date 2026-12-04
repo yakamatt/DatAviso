@@ -1954,8 +1954,17 @@ document.addEventListener('contextmenu', (e) => {
   champClicDroit = cible && cible.closest('textarea, input, [contenteditable]:not([contenteditable="false"])');
 }, true);
 
+// Éditeur riche dans un cadre de même origine (TinyMCE d'Aviso…), vu de la page qui le contient.
+function corpsEditeurCadre(cadre) {
+  try {
+    const doc = cadre && cadre.tagName === 'IFRAME' && cadre.contentDocument;
+    return doc && doc.body && (doc.body.isContentEditable || doc.designMode === 'on') ? doc.body : null;
+  } catch { return null; } // cadre d'une autre origine
+}
+
 function texteDuChamp(champ) {
   if (!champ) return '';
+  if (champ.tagName === 'IFRAME') return (corpsEditeurCadre(champ) || {}).innerText || '';
   if (champ.matches('textarea, input')) return champ.value || '';
   return champ.innerText || '';
 }
@@ -2073,6 +2082,11 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || msg.type !== 'DATAVISO_CLIC_DROIT' || sender.id !== chrome.runtime.id) return;
+  if (msg.cadre) {
+    // Le clic droit a eu lieu dans un cadre : c'est lui qui a le focus dans cette page.
+    if (!corpsEditeurCadre(document.activeElement)) { sendResponse({ ok: false }); return; }
+    champClicDroit = document.activeElement;
+  }
   if (msg.mode === 'champ') activerClausierChamp();
   else ouvrirCreationClicDroit(msg.mode, msg.selection, msg.jeton);
   sendResponse({ ok: true });
@@ -2097,6 +2111,9 @@ const CHAMP_HOTE_ATTR = 'data-dataviso-champ-retenu';
 let CHAMPS_RETENUS = [];
 let MODE_ADMIN = false;
 const hotesChamps = new Map(); // champ -> { hote, triggers }
+// Cadre de même origine (éditeur riche) : son adresse est celle de la page et son champ « body »,
+// donc tous ses frères s'y reconnaîtraient. Ses champs se retiennent depuis la page (le cadre).
+const CADRE_MEME_ORIGINE = (() => { try { return window !== window.top && !!window.frameElement; } catch { return false; } })();
 
 function cleDePage() {
   return location.origin + location.pathname;
@@ -2133,6 +2150,7 @@ function selecteurDuChamp(champ) {
 async function retenirChamp(champ, trigger, ancien = '', siNouveau = false) {
   // Une cellule « Dispositions réalisées » d'Aviso a déjà ses icônes.
   if (isAvisoSite() && champ.matches('textarea.verification')) return 'aviso';
+  if (CADRE_MEME_ORIGINE) return 'introuvable';
   const selecteur = selecteurDuChamp(champ);
   if (!selecteur) return 'introuvable';
   const page = cleDePage();
@@ -2196,19 +2214,23 @@ function ajouterAuChamp(champ, texte) {
     const fin = champ.value.length;
     try { champ.setSelectionRange(fin, fin); } catch { /* type sans sélection */ }
   } else {
-    champ.focus();
-    const sel = window.getSelection();
-    const plage = document.createRange();
-    plage.selectNodeContents(champ);
+    // Un cadre (éditeur riche) : on écrit dans son corps, avec son document.
+    const cible = champ.tagName === 'IFRAME' ? corpsEditeurCadre(champ) : champ;
+    if (!cible) return;
+    const doc = cible.ownerDocument;
+    cible.focus();
+    const sel = doc.defaultView.getSelection();
+    const plage = doc.createRange();
+    plage.selectNodeContents(cible);
     plage.collapse(false);
     sel.removeAllRanges();
     sel.addRange(plage);
-    const avant = champ.innerText || '';
+    const avant = cible.innerText || '';
     const texteFinal = (avant.trim() && !avant.endsWith('\n') ? '\n' : '') + texte;
     // insertText garde l'historique d'annulation et prévient les éditeurs riches ; repli DOM sinon.
-    if (!document.execCommand('insertText', false, texteFinal)) {
-      champ.appendChild(document.createTextNode(texteFinal));
-      champ.dispatchEvent(new Event('input', { bubbles: true }));
+    if (!doc.execCommand('insertText', false, texteFinal)) {
+      cible.appendChild(doc.createTextNode(texteFinal));
+      cible.dispatchEvent(new Event('input', { bubbles: true }));
     }
   }
 }
@@ -2346,9 +2368,10 @@ function placerRangee(champ) {
   h.rangee.style.display = visible ? 'flex' : 'none';
   if (!visible) return;
   const largeur = h.rangee.offsetWidth;
-  // Au-dessus du coin haut droit du champ, sans sortir de la fenêtre.
-  const x = Math.max(window.scrollX + 2, window.scrollX + r.right - largeur);
-  const y = Math.max(window.scrollY + 2, window.scrollY + r.top - h.rangee.offsetHeight);
+  // À droite du champ, hors de lui ; faute de place, au-dessus de son coin haut droit.
+  const dehors = r.right + 6 + largeur <= document.documentElement.clientWidth;
+  const x = dehors ? window.scrollX + r.right + 6 : Math.max(window.scrollX + 2, window.scrollX + r.right - largeur);
+  const y = dehors ? window.scrollY + r.top : Math.max(window.scrollY + 2, window.scrollY + r.top - h.rangee.offsetHeight);
   h.rangee.style.left = `${x}px`;
   h.rangee.style.top = `${y}px`;
 }
@@ -2362,7 +2385,7 @@ function placerRangees() {
 
 function scanChampsRetenus() {
   const page = cleDePage();
-  const entrees = MODE_ADMIN ? CHAMPS_RETENUS.filter(c => c.page === page) : [];
+  const entrees = MODE_ADMIN && !CADRE_MEME_ORIGINE ? CHAMPS_RETENUS.filter(c => c.page === page) : [];
   const vus = new Set();
   entrees.forEach(entree => {
     let champ = null;
