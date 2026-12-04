@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.36.14 — 2026-12-04
+- **Page « Prépare les PDF avant import Aviso » : le pourquoi en tête** (#161). Deux lignes disent ce qu'elle fait : regrouper tous les PDF dans un même répertoire temporaire, renommer les fichiers pour éviter les noms tronqués à l'import. Rien à recopier dans `Code.gs`
+
 ## v2.36.13 — 2026-12-04
 - **Champ « Etendue mission » élargi partout dans Aviso, même non modifiable.** Il ne l'était que sur la fiche Plan d'affaire et dans l'acte d'informations émis, et seulement quand c'était une zone de saisie. Il est maintenant reconnu sur toute page d'Aviso, à son nom ou à son libellé « Etendue mission: » : un champ en lecture seule est élargi de la même façon (trois fois au plus, dans la limite de la fenêtre) et agrandi pour montrer tout son texte. Rien à recopier dans `Code.gs`
 
