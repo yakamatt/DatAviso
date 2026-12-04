@@ -12,6 +12,7 @@ h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; font-family:
   display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
   background: var(--accent-wash); color: var(--accent-hover); font-size: 12px;
 }
+.intro { margin: 0; padding-left: 20px; line-height: 1.55; }
 .hint { margin: 0; color: var(--ink-muted); font-size: 12.5px; line-height: 1.55; }
 .carte { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 16px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .carte[hidden], [hidden] { display: none !important; }
