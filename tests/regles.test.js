@@ -84,6 +84,20 @@ test('Code.gs : le Texte final cumule commun et variantes sans ligne vide', () =
   assert.equal(ex('cumulTexteFinal_("", ["B"])'), 'B');
 });
 
+test('etatsRelecture : sans avis, à compléter, titres et chapitres sans objet', () => {
+  const l = (id, ancetres, valeur, libelle, disposition = '') => ({ id, ancetres, valeur, libelle, disposition });
+  const etats = ex(`etatsRelecture(${JSON.stringify([
+    l('1', [], '', '[Aucun]'),                         // titre : ses lignes portent l'avis
+    l('2', ['1'], '', '[Aucun]'),                      // sans avis
+    l('3', ['1'], '1', 'Conforme', ' \n'),             // à compléter
+    l('4', ['1'], '2', 'Non conforme', 'Voir plan'),   // relue
+    l('5', ['1'], '29', 'Sans Objet'),                 // relue sans disposition
+    l('6', [], '5', 'Hors mission'),                   // chapitre hors mission…
+    l('7', ['6'], '', '[Aucun]'),                      // …qui couvre sa ligne
+  ])})`);
+  assert.deepEqual([...etats], [null, 'sansAvis', 'aCompleter', null, null, null, null]);
+});
+
 // Réforme ERP du 1er juin 2027 (arrêté du 19 février 2026) : bascule des articles modifiés et créés.
 test('Légifrance ERP : bascule au 1er juin 2027', () => {
   const url = (code, date) => ex(`legifranceUrlForCodeErp(${JSON.stringify(code)}, new Date(${JSON.stringify(date)}))`);
