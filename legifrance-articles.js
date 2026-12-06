@@ -112,6 +112,22 @@ const LEGIFRANCE_ARTICLES_ERP = {
   GA: '1:26016412 2:26016413 3:49576739 4:26016415 5:26016416 6:26016427 7:26016428 8:26016429 9:26016430 10:26016431 11:26016491 12:26016492 13:26016493 14:26016524 15:26016539 16:26016555 17:26016556 18:26016557 19:26016558 20:26016559 21:26016560 22:26016562 23:26016697 24:26016701 25:26016702 26:26016703 27:26016781 28:26016808 29:26016809 30:26016840 31:26016843 32:26016854 33:49576736 34:49576733 35:26016878 36:26016881 37:26016886 38:26016893 39:26016894 40:26016895 41:26016896 42:26019244 43:26016898 44:26016899 45:26016967 46:34328454 47:26016978 48:26016987 49:45143490',
 };
 
+// Arrêté du 19 février 2026 (ERP à éléments structuraux combustibles, NOR INTE2602293A) : en
+// vigueur le 1er juin 2027. À cette date, ces articles remplacent ceux de la table ci-dessus
+// (GN 16, AM 1-1 à 1-4 et AM 4-1 sont créés ; rien n'est renuméroté ni abrogé). Identifiants
+// relevés le 2026-12-04 sur la version consolidée au 2027-06-01. Un dossier déposé avant cette
+// date reste sous l'ancienne rédaction (art. 48) : Légifrance la donne par « Versions ».
+const LEGIFRANCE_ERP_BASCULE = new Date(2027, 5, 1);
+const LEGIFRANCE_ARTICLES_ERP_2027 = {
+  GN: '4:53564560 16:53557869',
+  GE: '2:53564565 6:53564568 7:53564573',
+  CO: '6:53564577 7:53564579 8:53564581 9:53564583 10:53564585 11:53564587 12:53564589 13:53564591 14:53564593 19:53564595 20:53564599 21:53564601 22:53564603 23:53564605 24:53564607 25:53564609 26:53564611 27:53564613 28:53564615 30:53564617 31:53564619 33:53564621 34:53564623 52:53564625 53:53564627 59:53564629',
+  AM: '1:53564633 1-1:53559257 1-2:53559264 1-3:53559272 1-4:53559287 2:53564641 3:53564643 4:53564645 4-1:53559485 5:53564648 8:53564650',
+  EL: '5:53564653',
+  AS: '1:53564655 4:53564657',
+  MS: '18:53564659',
+};
+
 // Arrêté du 31 janvier 1986 (protection contre l'incendie des bâtiments d'habitation). « 29b »
 // est l'article 29 bis, « 78-1 » l'article 78-1. Les articles 73 à 76 sont abrogés.
 const LEGIFRANCE_ARTICLES_HAB = parseTableLegifrance(
@@ -159,7 +175,8 @@ let legifranceErp = null;
 let legifranceCdt = null;
 
 // "GN4" -> article GN 4 ; "CH12-1" -> article CH 12-1. null si l'article n'est pas dans la table.
-function legifranceUrlForCodeErp(refCode) {
+// date : celle du jour, sauf dans les tests.
+function legifranceUrlForCodeErp(refCode, date = new Date()) {
   const m = /^([A-Z]+)(\d+(?:-\d+)?)$/.exec(String(refCode || '').trim().toUpperCase());
   if (!m) return null;
   if (!legifranceErp) {
@@ -168,8 +185,9 @@ function legifranceUrlForCodeErp(refCode) {
       legifranceErp[famille] = parseTableLegifrance(texte);
     }
   }
-  const famille = legifranceErp[m[1]];
-  return famille ? adresseLegifrance(LEGIFRANCE_BASE_LODA, famille[m[2]]) : null;
+  const table = date >= LEGIFRANCE_ERP_BASCULE ? LEGIFRANCE_ARTICLES_ERP_2027[m[1]] : null;
+  const id = (table && parseTableLegifrance(table)[m[2]]) || (legifranceErp[m[1]] || {})[m[2]];
+  return adresseLegifrance(LEGIFRANCE_BASE_LODA, id);
 }
 
 // numero : "27", "29b", "78-1".

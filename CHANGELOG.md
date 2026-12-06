@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.37.1 — 2026-12-06
+- **Réforme ERP du 1er juin 2027 prête.** L'arrêté du 19 février 2026 (ERP à éléments structuraux combustibles) modifie 41 articles du règlement de sécurité (GN 4, GE 2, 6 et 7, CO 6 à 14, CO 19 à 28, 30, 31, 33, 34, 52, 53 et 59, AM 1 à 5 et 8, EL 5, AS 1 et 4, MS 18) et en crée six (GN 16, AM 1-1 à 1-4, AM 4-1), sans renuméroter ni abroger. Dès le 1er juin 2027, l'icône Légifrance de ces lignes ouvre la nouvelle rédaction ; avant, rien ne change. Un dossier déposé avant cette date reste sous l'ancienne rédaction : Légifrance la donne par « Versions ». sitesecurite.com signale déjà la version future sur ses pages, ses liens restent valables. Rien à recopier dans `Code.gs`
+
 ## v2.37.0 — 2026-12-04
 - **Compteur de relecture dans un rapport Aviso** (#171). En bas à gauche d'un rapport, une pastille compte les lignes **sans avis** et celles **à compléter** (avis donné, « Dispositions réalisées » vide) ; un clic fait défiler jusqu'à la ligne suivante concernée, surlignée un instant, en boucle. Un titre de chapitre dont les lignes portent l'avis n'est pas compté, ni une ligne d'un chapitre en « Sans objet » ou « Hors mission », qui se passent aussi de dispositions. Une ligne d'un chapitre replié mène au titre visible qui la précède. Lecture seule : rien n'est écrit dans Aviso. Le compteur se met à jour à chaque avis choisi et à la sortie d'un champ. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
 
