@@ -106,3 +106,28 @@ function snippetsActifs(locaux, communs) {
 function trouverSnippet(actifs, avant) {
   return actifs.find(s => avant.endsWith(s.trigger));
 }
+
+// ---------- Compteur de relecture d'un rapport Aviso (#171) ----------
+
+// « Sans objet » et « Hors mission » se passent de dispositions, et couvrent les lignes filles.
+function avisSansSuite(libelle) {
+  return /^(sans objet|hors mission)$/i.test(String(libelle || '').trim());
+}
+
+// États des lignes d'un rapport, dans l'ordre reçu : 'sansAvis', 'aCompleter' ou null.
+// ligne : { id, ancetres: [id…], valeur ('' pour [Aucun]), libelle, disposition }.
+// - sansAvis : menu sur [Aucun], ligne sans fille (un titre de chapitre se passe d'avis quand
+//   ses lignes en ont un), et aucun ancêtre en Sans objet / Hors mission ;
+// - aCompleter : avis donné, autre que Sans objet / Hors mission, dispositions vides.
+function etatsRelecture(lignes) {
+  const parId = new Map(lignes.map(l => [l.id, l]));
+  const parents = new Set(lignes.flatMap(l => l.ancetres));
+  return lignes.map(l => {
+    if (!l.valeur) {
+      const couverte = l.ancetres.some(a => parId.has(a) && parId.get(a).valeur && avisSansSuite(parId.get(a).libelle));
+      return parents.has(l.id) || couverte ? null : 'sansAvis';
+    }
+    if (avisSansSuite(l.libelle)) return null;
+    return String(l.disposition || '').trim() ? null : 'aCompleter';
+  });
+}
