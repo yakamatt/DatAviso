@@ -1566,12 +1566,12 @@ function scanFiltreAvis() {
 
   const actif = avisAffiches.size > 0;
   const parLigne = new Map(relectureLignes.avis.map(a => [a.tr, a]));
-  // Un bouton par option des menus d'avis, même à zéro ligne : un rapport neuf, tout en « [Aucun] »,
-  // n'en montrerait sinon qu'un seul.
+  // Les options des menus d'avis donnent l'ordre des boutons, celui des boutons de chaque ligne ;
+  // un avis à zéro ligne n'a pas de bouton.
   const comptes = new Map();
   relectureLignes.avis.forEach(({ menu }) => [...menu.options].forEach(o => {
     const libelle = libelleAvis(o.textContent);
-    if (o.value && /\p{L}/u.test(libelle) && !o.disabled && !comptes.has(cleAvis(libelle))) comptes.set(cleAvis(libelle), { libelle, n: 0 });
+    if (/\p{L}/u.test(libelle) && !o.disabled && !comptes.has(cleAvis(libelle))) comptes.set(cleAvis(libelle), { libelle, n: 0 });
   }));
   // Un titre n'est écarté que sans avis : sur une attestation HAND, l'avis se donne souvent sur
   // l'article (« Art. 2 §I »), titre de ses points élémentaires.
@@ -1586,13 +1586,10 @@ function scanFiltreAvis() {
     if (!actif) tr.removeAttribute(FILTRE_AVIS_ATTR);
     else tr.setAttribute(FILTRE_AVIS_ATTR, a && compte(a) && avisAffiches.has(a.cle) ? 'affiche' : 'masque');
   });
-  // Ordre d'AVIS_STYLES, puis les avis inconnus de la table ; un avis retenu garde son bouton même
-  // disparu des menus, sinon on ne pourrait plus le relâcher.
+  // Un avis retenu garde son bouton même disparu des menus, sinon on ne pourrait plus le relâcher.
   avisAffiches.forEach(cle => { if (!comptes.has(cle)) comptes.set(cle, { libelle: cle, n: 0 }); });
-  const ordre = Object.keys(AVIS_STYLES);
-  const rang = cle => (ordre.indexOf(cle) + 1) || ordre.length + 1;
   const groupe = hote.shadowRoot.querySelector('div');
-  groupe.replaceChildren(...[...comptes].sort((a, b) => rang(a[0]) - rang(b[0])).map(([cle, { libelle, n }]) => {
+  groupe.replaceChildren(...[...comptes].filter(([cle, { n }]) => n || avisAffiches.has(cle)).map(([cle, { libelle, n }]) => {
     const style = AVIS_STYLES[cle] || {};
     const couleur = style.couleur || AVIS_GRIS;
     const enfonce = avisAffiches.has(cle);
