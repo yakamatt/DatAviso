@@ -1497,15 +1497,32 @@ function scanRelecture() {
 
 // ---------- Filtre des lignes par avis (#176) ----------
 // Dans la barre fixe du rapport, après « Tous / Avec Avis / mode synthèse » : un bouton par avis
-// présent (« Fav. 12 »), aux couleurs d'AVIS_STYLES. Un clic masque ou réaffiche les lignes de cet
-// avis. Un titre qui a des lignes filles reste visible, pour garder la structure. Rien n'est écrit
-// dans Aviso : la ligne ne reçoit qu'un attribut, que la feuille injectée masque ; le retirer rend
-// la ligne à l'affichage d'Aviso (chapitre replié, « Avec Avis »), qu'un display réécrit écraserait.
+// présent (« Fav. 12 »), aux couleurs d'AVIS_STYLES. Un clic n'affiche que les lignes de cet avis ;
+// plusieurs boutons s'additionnent, et sans bouton enfoncé tout s'affiche. Pendant le filtre, les
+// titres de chapitre et les lignes sans menu d'avis sont masqués aussi, et une ligne retenue
+// s'affiche même dans un chapitre replié, dont le titre masqué ne permettrait plus de la déplier.
+// Rien n'est écrit dans Aviso : la ligne ne reçoit qu'un attribut, que la feuille injectée traduit ;
+// le retirer rend la ligne à l'affichage d'Aviso (chapitre replié, « Avec Avis »), qu'un display
+// réécrit écraserait.
 // Barre en Shadow DOM : la mettre à jour ne mute pas la page, sinon chaque scan en relancerait un.
 // Le filtre ne survit pas au rechargement de la page.
 const FILTRE_AVIS_HOTE_ID = 'dataviso-filtre-avis';
-const FILTRE_AVIS_ATTR = 'data-dataviso-filtre-masque';
-const avisMasques = new Set();
+const FILTRE_AVIS_ATTR = 'data-dataviso-filtre';
+const avisAffiches = new Set();
+
+// Aligne la barre sur les boutons d'avis des lignes quand la largeur le permet : si le décalage la
+// fait passer à la ligne de la barre d'Aviso, elle reste à sa place, juste après les boutons radio.
+function alignerFiltreAvis(hote) {
+  hote.style.marginLeft = '8px';
+  const repere = [...document.querySelectorAll('.' + AVISO_AVIS_CLASS)].find(r => r.getClientRects().length)
+    || document.querySelector('th.remarques');
+  if (!repere) return;
+  const avant = hote.getBoundingClientRect();
+  const decalage = repere.getBoundingClientRect().left - avant.left;
+  if (decalage <= 0) return;
+  hote.style.marginLeft = `${8 + decalage}px`;
+  if (hote.getBoundingClientRect().top !== avant.top) hote.style.marginLeft = '8px';
+}
 
 function scanFiltreAvis() {
   let hote = document.getElementById(FILTRE_AVIS_HOTE_ID);
@@ -1519,7 +1536,8 @@ function scanFiltreAvis() {
   if (!document.getElementById(FILTRE_AVIS_HOTE_ID + '-style')) {
     const feuille = document.createElement('style');
     feuille.id = FILTRE_AVIS_HOTE_ID + '-style';
-    feuille.textContent = `tr[${FILTRE_AVIS_ATTR}] { display: none !important; }`;
+    feuille.textContent = `tr[${FILTRE_AVIS_ATTR}="masque"] { display: none !important; }`
+      + ` tr[${FILTRE_AVIS_ATTR}="affiche"] { display: table-row !important; }`;
     document.head.appendChild(feuille);
   }
   if (!hote) {
@@ -1530,44 +1548,54 @@ function scanFiltreAvis() {
     ombre.innerHTML = `<style>
       div { display:inline-flex; flex-wrap:wrap; gap:3px; align-items:center; }
       button { all:unset; cursor:pointer; box-sizing:border-box; padding:1px 6px; border-radius:10px;
-        font:600 11px/16px Arial,sans-serif; white-space:nowrap; color:#ffffff; }
-      button[aria-pressed="false"] { background:#ffffff !important; color:#6b6b6b !important; text-decoration:line-through; }
+        font:600 11px/16px Arial,sans-serif; white-space:nowrap; background:#ffffff; }
+      button[aria-pressed="true"] { color:#ffffff !important; }
       button:focus-visible { outline:2px solid #1f3d8f; outline-offset:1px; }
-    </style><div role="group" aria-label="Filtrer les lignes par avis"></div>`;
+    </style><div role="group" aria-label="N'afficher que les lignes de ces avis"></div>`;
     ombre.querySelector('div').addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn) return;
       e.stopPropagation();
       compterUsage('aviso_filtre_avis');
-      if (!avisMasques.delete(btn.dataset.cle)) avisMasques.add(btn.dataset.cle);
+      if (!avisAffiches.delete(btn.dataset.cle)) avisAffiches.add(btn.dataset.cle);
       scanFiltreAvis();
     });
     ancreLabel.after(hote);
   }
 
+  const actif = avisAffiches.size > 0;
+  const parLigne = new Map(relectureLignes.avis.map(a => [a.tr, a]));
   const comptes = new Map();
-  relectureLignes.avis.forEach(({ tr, cle, libelle, parent }) => {
+  relectureLignes.avis.forEach(({ cle, libelle, parent }) => {
     if (!parent) comptes.set(cle, { libelle, n: ((comptes.get(cle) || {}).n || 0) + 1 });
-    tr.toggleAttribute(FILTRE_AVIS_ATTR, !parent && avisMasques.has(cle));
   });
-  // Ordre d'AVIS_STYLES, puis les avis inconnus de la table ; un avis masqué garde son bouton même
-  // à zéro ligne, sinon on ne pourrait plus le réafficher.
-  avisMasques.forEach(cle => { if (!comptes.has(cle)) comptes.set(cle, { libelle: cle, n: 0 }); });
+  document.querySelectorAll('td.referentiel.content').forEach(td => {
+    const tr = td.closest('tr');
+    const a = parLigne.get(tr);
+    if (!tr) return;
+    if (!actif) tr.removeAttribute(FILTRE_AVIS_ATTR);
+    else tr.setAttribute(FILTRE_AVIS_ATTR, a && !a.parent && avisAffiches.has(a.cle) ? 'affiche' : 'masque');
+  });
+  // Ordre d'AVIS_STYLES, puis les avis inconnus de la table ; un avis retenu garde son bouton même
+  // à zéro ligne, sinon on ne pourrait plus le relâcher.
+  avisAffiches.forEach(cle => { if (!comptes.has(cle)) comptes.set(cle, { libelle: cle, n: 0 }); });
   const ordre = Object.keys(AVIS_STYLES);
   const rang = cle => (ordre.indexOf(cle) + 1) || ordre.length + 1;
   const groupe = hote.shadowRoot.querySelector('div');
   groupe.replaceChildren(...[...comptes].sort((a, b) => rang(a[0]) - rang(b[0])).map(([cle, { libelle, n }]) => {
     const style = AVIS_STYLES[cle] || {};
     const couleur = style.couleur || AVIS_GRIS;
+    const enfonce = avisAffiches.has(cle);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.cle = cle;
     btn.textContent = `${style.abrege || libelle} ${n}`;
-    btn.setAttribute('aria-pressed', String(!avisMasques.has(cle)));
-    btn.title = `${avisMasques.has(cle) ? 'Réafficher' : 'Masquer'} les lignes « ${libelle} »`;
-    btn.style.cssText = `background:${couleur};border:1px solid ${couleur};`;
+    btn.setAttribute('aria-pressed', String(enfonce));
+    btn.title = enfonce ? `Ne plus filtrer sur « ${libelle} »` : `N'afficher que les lignes « ${libelle} »`;
+    btn.style.cssText = `color:${couleur};border:1px solid ${couleur};${enfonce ? `background:${couleur};` : ''}`;
     return btn;
   }));
+  alignerFiltreAvis(hote);
 }
 
 // ---------- Liens d'affaire : SGO, SharePoint, Explorateur Windows ----------

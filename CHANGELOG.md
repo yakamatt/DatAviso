@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.38.1 — 2026-12-07
+- **Filtre par avis : un clic n'affiche que les lignes de cet avis** (#176). Le principe est inversé : un bouton enfoncé ne montre que ses lignes, plusieurs boutons s'additionnent, un second clic relâche le bouton. Pendant le filtre, les titres de chapitre sont masqués aussi. La barre s'aligne sur les boutons d'avis des lignes quand la largeur de l'écran le permet. Rien à recopier dans `Code.gs`
+
 ## v2.38.0 — 2026-12-07
 - **Filtre des lignes par avis dans un rapport Aviso** (#176). Dans la barre du haut, après « Tous / Avec Avis / mode synthèse », un bouton par avis présent compte ses lignes (« Aucun 42 », « Fav. 118 », « Obs. 9 »…), aux couleurs des boutons d'avis. Un clic masque les lignes de cet avis, un second les réaffiche ; on peut en masquer plusieurs. Les titres de chapitre restent visibles. Rien n'est écrit dans Aviso et le filtre disparaît au rechargement de la page. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
 
