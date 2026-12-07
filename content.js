@@ -1397,11 +1397,11 @@ function scanSelecteursAvis() {
 // d'un menu ou d'un champ (écouteur posé avec le MutationObserver), qu'aucune mutation ne signale.
 const RELECTURE_HOTE_ID = 'dataviso-relecture';
 const RELECTURE_LIBELLES = { sansAvis: 'sans avis', aCompleter: 'à compléter' };
-let relectureLignes = { sansAvis: [], aCompleter: [], vues: 0 };
+let relectureLignes = { sansAvis: [], aCompleter: [], vues: 0, avis: [] };
 let relectureDerniere = null;
 
 function lignesARelire() {
-  const lignes = { sansAvis: [], aCompleter: [], vues: 0 };
+  const lignes = { sansAvis: [], aCompleter: [], vues: 0, avis: [] };
   if (window.top !== window || pageSansBoutonsAvis()) return lignes;
   const trs = [];
   const donnees = [];
@@ -1424,6 +1424,14 @@ function lignesARelire() {
   });
   lignes.vues = trs.length;
   etatsRelecture(donnees).forEach((etat, i) => { if (etat) lignes[etat].push(trs[i]); });
+  // Pour le filtre par avis : un menu sur « [Aucun] » a une valeur vide.
+  const parents = new Set(donnees.flatMap(d => d.ancetres));
+  lignes.avis = trs.map((tr, i) => ({
+    tr,
+    cle: donnees[i].valeur ? cleAvis(donnees[i].libelle) : 'aucun',
+    libelle: donnees[i].valeur ? libelleAvis(donnees[i].libelle) : 'Aucun',
+    parent: parents.has(donnees[i].id)
+  }));
   return lignes;
 }
 
@@ -1485,6 +1493,81 @@ function scanRelecture() {
     b.title = `Aller à la ligne suivante ${RELECTURE_LIBELLES[b.dataset.etat]}`;
   });
   hote.shadowRoot.querySelector('span').hidden = total > 0;
+}
+
+// ---------- Filtre des lignes par avis (#176) ----------
+// Dans la barre fixe du rapport, après « Tous / Avec Avis / mode synthèse » : un bouton par avis
+// présent (« Fav. 12 »), aux couleurs d'AVIS_STYLES. Un clic masque ou réaffiche les lignes de cet
+// avis. Un titre qui a des lignes filles reste visible, pour garder la structure. Rien n'est écrit
+// dans Aviso : la ligne ne reçoit qu'un attribut, que la feuille injectée masque ; le retirer rend
+// la ligne à l'affichage d'Aviso (chapitre replié, « Avec Avis »), qu'un display réécrit écraserait.
+// Barre en Shadow DOM : la mettre à jour ne mute pas la page, sinon chaque scan en relancerait un.
+// Le filtre ne survit pas au rechargement de la page.
+const FILTRE_AVIS_HOTE_ID = 'dataviso-filtre-avis';
+const FILTRE_AVIS_ATTR = 'data-dataviso-filtre-masque';
+const avisMasques = new Set();
+
+function scanFiltreAvis() {
+  let hote = document.getElementById(FILTRE_AVIS_HOTE_ID);
+  const ancre = document.getElementById('radio3');
+  const ancreLabel = ancre && ancre.closest('label');
+  if (!relectureLignes.vues || !ancreLabel) {
+    if (hote) hote.remove();
+    document.querySelectorAll(`[${FILTRE_AVIS_ATTR}]`).forEach(tr => tr.removeAttribute(FILTRE_AVIS_ATTR));
+    return;
+  }
+  if (!document.getElementById(FILTRE_AVIS_HOTE_ID + '-style')) {
+    const feuille = document.createElement('style');
+    feuille.id = FILTRE_AVIS_HOTE_ID + '-style';
+    feuille.textContent = `tr[${FILTRE_AVIS_ATTR}] { display: none !important; }`;
+    document.head.appendChild(feuille);
+  }
+  if (!hote) {
+    hote = document.createElement('span');
+    hote.id = FILTRE_AVIS_HOTE_ID;
+    hote.style.cssText = 'display:inline-block;vertical-align:middle;margin-left:8px;';
+    const ombre = hote.attachShadow({ mode: 'open' });
+    ombre.innerHTML = `<style>
+      div { display:inline-flex; flex-wrap:wrap; gap:3px; align-items:center; }
+      button { all:unset; cursor:pointer; box-sizing:border-box; padding:1px 6px; border-radius:10px;
+        font:600 11px/16px Arial,sans-serif; white-space:nowrap; color:#ffffff; }
+      button[aria-pressed="false"] { background:#ffffff !important; color:#6b6b6b !important; text-decoration:line-through; }
+      button:focus-visible { outline:2px solid #1f3d8f; outline-offset:1px; }
+    </style><div role="group" aria-label="Filtrer les lignes par avis"></div>`;
+    ombre.querySelector('div').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      e.stopPropagation();
+      compterUsage('aviso_filtre_avis');
+      if (!avisMasques.delete(btn.dataset.cle)) avisMasques.add(btn.dataset.cle);
+      scanFiltreAvis();
+    });
+    ancreLabel.after(hote);
+  }
+
+  const comptes = new Map();
+  relectureLignes.avis.forEach(({ tr, cle, libelle, parent }) => {
+    if (!parent) comptes.set(cle, { libelle, n: ((comptes.get(cle) || {}).n || 0) + 1 });
+    tr.toggleAttribute(FILTRE_AVIS_ATTR, !parent && avisMasques.has(cle));
+  });
+  // Ordre d'AVIS_STYLES, puis les avis inconnus de la table ; un avis masqué garde son bouton même
+  // à zéro ligne, sinon on ne pourrait plus le réafficher.
+  avisMasques.forEach(cle => { if (!comptes.has(cle)) comptes.set(cle, { libelle: cle, n: 0 }); });
+  const ordre = Object.keys(AVIS_STYLES);
+  const rang = cle => (ordre.indexOf(cle) + 1) || ordre.length + 1;
+  const groupe = hote.shadowRoot.querySelector('div');
+  groupe.replaceChildren(...[...comptes].sort((a, b) => rang(a[0]) - rang(b[0])).map(([cle, { libelle, n }]) => {
+    const style = AVIS_STYLES[cle] || {};
+    const couleur = style.couleur || AVIS_GRIS;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.cle = cle;
+    btn.textContent = `${style.abrege || libelle} ${n}`;
+    btn.setAttribute('aria-pressed', String(!avisMasques.has(cle)));
+    btn.title = `${avisMasques.has(cle) ? 'Réafficher' : 'Masquer'} les lignes « ${libelle} »`;
+    btn.style.cssText = `background:${couleur};border:1px solid ${couleur};`;
+    return btn;
+  }));
 }
 
 // ---------- Liens d'affaire : SGO, SharePoint, Explorateur Windows ----------
@@ -2017,6 +2100,7 @@ function scanAvisoTable() {
   scanLiensAffaire();
   elargirEtendueMission();
   scanRelecture();
+  scanFiltreAvis();
 }
 
 let avisoScanTimeoutId = null;
