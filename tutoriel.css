@@ -314,8 +314,8 @@ h2 {
 .relecture img { width: 16px; height: 16px; margin: 0 2px 0 4px; }
 .relecture span { padding: 5px 10px; border-radius: 999px; background: #2d51b2; color: #ffffff; }
 .filtre-avis { display: flex; flex-wrap: wrap; gap: 3px; }
-.filtre-avis span { padding: 1px 6px; border-radius: 10px; font: 600 11px/16px Arial, sans-serif; color: #ffffff; }
-.filtre-avis .masque { background: #ffffff; color: #6b6b6b; border: 1px solid #e67e22; text-decoration: line-through; }
+.filtre-avis span { padding: 1px 6px; border-radius: 10px; border: 1px solid; background: #ffffff; font: 600 11px/16px Arial, sans-serif; }
+.filtre-avis .actif { background: #e67e22; border-color: #e67e22; color: #ffffff; }
 .noms-fichiers { display: flex; flex-direction: column; width: 100%; max-width: 440px; padding: 4px 0; font-size: 12.5px; }
 .nf-ligne { display: flex; flex-direction: column; gap: 2px; padding: 8px 14px; border-bottom: 1px solid var(--border); }
 .nf-ligne:last-child { border-bottom: none; }
