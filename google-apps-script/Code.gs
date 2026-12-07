@@ -719,6 +719,7 @@ const STATS_LIBELLES = {
   aviso_avis: 'Aviso : bouton d\'avis (Favorable, Observation…)',
   aviso_conformite: 'Aviso : bouton de conformité (Conforme, Non conforme…)',
   aviso_relecture: 'Aviso : compteur de relecture, aller à la ligne suivante',
+  aviso_filtre_avis: 'Aviso : filtre des lignes par avis',
   reglage_boutons_avis_off: 'Paramètres : boutons d\'avis désactivés',
   reglage_boutons_avis_on: 'Paramètres : boutons d\'avis réactivés',
   reglage_sauvegarde_off: 'Paramètres : sauvegarde anonyme désactivée',
