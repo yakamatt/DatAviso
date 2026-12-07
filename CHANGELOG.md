@@ -1,7 +1,7 @@
 # Changelog — DatAviso
 
 ## v2.38.4 — 2026-12-07
-- **Filtre par avis : même ordre que les boutons d'avis des lignes** (#176). Les boutons de filtre suivent l'ordre du menu d'avis d'Aviso au lieu d'un ordre propre à l'extension. Rien à recopier dans `Code.gs`
+- **Filtre par avis : même ordre que les boutons d'avis des lignes** (#176). Les boutons de filtre suivent l'ordre du menu d'avis d'Aviso au lieu d'un ordre propre à l'extension. Un avis qu'aucune ligne ne porte n'a plus de bouton (la v2.38.2 les affichait à « 0 »). Rien à recopier dans `Code.gs`
 
 ## v2.38.3 — 2026-12-07
 - **Filtre par avis : les avis donnés sur un titre comptent** (#176). Sur une attestation HAND, l'avis se donne souvent sur l'article (« Art. 2 §I »), qui est aussi le titre de ses points élémentaires : ces lignes étaient écartées comme des titres, et les boutons restaient à zéro sans rien filtrer. Seul un titre **sans avis** est écarté maintenant, compté nulle part et masqué pendant le filtre. Rien à recopier dans `Code.gs`

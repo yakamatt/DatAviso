@@ -1566,8 +1566,8 @@ function scanFiltreAvis() {
 
   const actif = avisAffiches.size > 0;
   const parLigne = new Map(relectureLignes.avis.map(a => [a.tr, a]));
-  // Un bouton par option des menus d'avis, dans l'ordre du menu (celui des boutons de chaque ligne),
-  // même à zéro ligne : un rapport neuf, tout en « [Aucun] », n'en montrerait sinon qu'un seul.
+  // Les options des menus d'avis donnent l'ordre des boutons, celui des boutons de chaque ligne ;
+  // un avis à zéro ligne n'a pas de bouton.
   const comptes = new Map();
   relectureLignes.avis.forEach(({ menu }) => [...menu.options].forEach(o => {
     const libelle = libelleAvis(o.textContent);
@@ -1589,7 +1589,7 @@ function scanFiltreAvis() {
   // Un avis retenu garde son bouton même disparu des menus, sinon on ne pourrait plus le relâcher.
   avisAffiches.forEach(cle => { if (!comptes.has(cle)) comptes.set(cle, { libelle: cle, n: 0 }); });
   const groupe = hote.shadowRoot.querySelector('div');
-  groupe.replaceChildren(...[...comptes].map(([cle, { libelle, n }]) => {
+  groupe.replaceChildren(...[...comptes].filter(([cle, { n }]) => n || avisAffiches.has(cle)).map(([cle, { libelle, n }]) => {
     const style = AVIS_STYLES[cle] || {};
     const couleur = style.couleur || AVIS_GRIS;
     const enfonce = avisAffiches.has(cle);
