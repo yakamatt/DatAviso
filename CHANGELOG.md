@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.38.3 — 2026-12-07
+- **Filtre par avis : les avis donnés sur un titre comptent** (#176). Sur une attestation HAND, l'avis se donne souvent sur l'article (« Art. 2 §I »), qui est aussi le titre de ses points élémentaires : ces lignes étaient écartées comme des titres, et les boutons restaient à zéro sans rien filtrer. Seul un titre **sans avis** est écarté maintenant, compté nulle part et masqué pendant le filtre. Rien à recopier dans `Code.gs`
+
 ## v2.38.2 — 2026-12-07
 - **Filtre par avis : tous les avis du menu ont leur bouton** (#176). Seuls les avis déjà donnés avaient un bouton : un rapport neuf, comme une attestation HAND encore vierge, n'affichait que « Aucun ». Chaque option des menus d'avis a maintenant son bouton, à « 0 » tant qu'aucune ligne ne la porte. Rien à recopier dans `Code.gs`
 

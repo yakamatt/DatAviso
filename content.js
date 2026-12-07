@@ -1500,7 +1500,7 @@ function scanRelecture() {
 // Dans la barre fixe du rapport, après « Tous / Avec Avis / mode synthèse » : un bouton par avis
 // présent (« Fav. 12 »), aux couleurs d'AVIS_STYLES. Un clic n'affiche que les lignes de cet avis ;
 // plusieurs boutons s'additionnent, et sans bouton enfoncé tout s'affiche. Pendant le filtre, les
-// titres de chapitre et les lignes sans menu d'avis sont masqués aussi, et une ligne retenue
+// titres de chapitre sans avis et les lignes sans menu d'avis sont masqués aussi, et une ligne retenue
 // s'affiche même dans un chapitre replié, dont le titre masqué ne permettrait plus de la déplier.
 // Rien n'est écrit dans Aviso : la ligne ne reçoit qu'un attribut, que la feuille injectée traduit ;
 // le retirer rend la ligne à l'affichage d'Aviso (chapitre replié, « Avec Avis »), qu'un display
@@ -1573,15 +1573,18 @@ function scanFiltreAvis() {
     const libelle = libelleAvis(o.textContent);
     if (o.value && /\p{L}/u.test(libelle) && !o.disabled && !comptes.has(cleAvis(libelle))) comptes.set(cleAvis(libelle), { libelle, n: 0 });
   }));
-  relectureLignes.avis.forEach(({ cle, libelle, parent }) => {
-    if (!parent) comptes.set(cle, { libelle, n: ((comptes.get(cle) || {}).n || 0) + 1 });
+  // Un titre n'est écarté que sans avis : sur une attestation HAND, l'avis se donne souvent sur
+  // l'article (« Art. 2 §I »), titre de ses points élémentaires.
+  const compte = a => !(a.parent && a.cle === 'aucun');
+  relectureLignes.avis.forEach(a => {
+    if (compte(a)) comptes.set(a.cle, { libelle: a.libelle, n: ((comptes.get(a.cle) || {}).n || 0) + 1 });
   });
   document.querySelectorAll('td.referentiel.content').forEach(td => {
     const tr = td.closest('tr');
     const a = parLigne.get(tr);
     if (!tr) return;
     if (!actif) tr.removeAttribute(FILTRE_AVIS_ATTR);
-    else tr.setAttribute(FILTRE_AVIS_ATTR, a && !a.parent && avisAffiches.has(a.cle) ? 'affiche' : 'masque');
+    else tr.setAttribute(FILTRE_AVIS_ATTR, a && compte(a) && avisAffiches.has(a.cle) ? 'affiche' : 'masque');
   });
   // Ordre d'AVIS_STYLES, puis les avis inconnus de la table ; un avis retenu garde son bouton même
   // disparu des menus, sinon on ne pourrait plus le relâcher.
