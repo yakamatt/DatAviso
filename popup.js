@@ -79,15 +79,40 @@ function renderAdmin(etat) {
   document.getElementById('admin-revue-tableau').hidden = !e.revue;
 }
 
+function demanderEtatAdmin(apres) {
+  const statut = document.getElementById('admin-status');
+  chrome.runtime.sendMessage({ type: 'ADMIN', demande: 'etat' }, (rep) => {
+    if (chrome.runtime.lastError) { apres && apres(); return; }
+    if (rep && rep.ok) { renderAdmin(rep.etat); statut.textContent = ''; }
+    else statut.textContent = `${(rep && rep.error) || 'Tableau injoignable'} : chiffres du dernier relevé.`;
+    if (apres) apres(rep && rep.ok);
+  });
+}
+
 chrome.storage.local.get(['adminCode', 'adminEtat'], (res) => {
   if (!res.adminCode) return;
   document.getElementById('admin').hidden = false;
   renderAdmin(res.adminEtat);
+  demanderEtatAdmin();
+});
+
+// « Actualiser » : même synchro que « Forcer l'actualisation » des Paramètres (Clausier Commun,
+// sauvegarde, statistiques), puis les compteurs, sans attendre la prochaine alarme.
+document.getElementById('admin-actualiser').addEventListener('click', (ev) => {
+  const bouton = ev.currentTarget;
   const statut = document.getElementById('admin-status');
-  chrome.runtime.sendMessage({ type: 'ADMIN', demande: 'etat' }, (rep) => {
-    if (chrome.runtime.lastError) return;
-    if (rep && rep.ok) { renderAdmin(rep.etat); statut.textContent = ''; }
-    else statut.textContent = `${(rep && rep.error) || 'Tableau injoignable'} : chiffres du dernier relevé.`;
+  bouton.disabled = true;
+  statut.textContent = 'Actualisation…';
+  compterUsage('admin_actualiser');
+  chrome.runtime.sendMessage({ type: 'PULL_FROM_SHEET' }, (resp) => {
+    const erreurSynchro = chrome.runtime.lastError ? chrome.runtime.lastError.message
+      : (resp && !resp.ok) ? (resp.error || 'synchro impossible') : '';
+    renderEtat();
+    demanderEtatAdmin((ok) => {
+      bouton.disabled = false;
+      if (erreurSynchro) statut.textContent = `Clausier Commun : ${erreurSynchro}`;
+      else if (ok) statut.textContent = 'Données actualisées.';
+    });
   });
 });
 
