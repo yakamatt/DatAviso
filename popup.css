@@ -5,6 +5,11 @@
 
 * { box-sizing: border-box; }
 
+/* Jamais de barre de défilement (Chrome plafonne le popup à 600 px) : la mise en page tient dans
+   cette hauteur, admin, alerte et import compris. Le cas extrême (plusieurs messages d'état à la
+   fois) défile encore à la molette, sans barre. */
+html { scrollbar-width: none; }
+
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -18,12 +23,13 @@ body {
 .popup {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px 12px;
+  gap: 8px;
+  padding: 12px 16px 10px;
 }
 
 /* ---------- En-tête ---------- */
 .entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.entete-liens { display: flex; gap: 4px; }
 h1 {
   margin: 0;
   display: flex;
@@ -106,6 +112,10 @@ h1 img { width: 20px; height: 20px; display: block; border-radius: 4px; }
 }
 .tuile img { width: 16px; height: 16px; display: block; }
 
+/* « Remplacer » et « Effacer » côte à côte : le popup ne doit jamais défiler (600 px au plus). */
+.import-actions { display: flex; gap: 6px; }
+.import-actions .btn-dossier { flex: 1; }
+.import-actions .btn-danger { width: auto; min-height: 36px; }
 .clausiers { display: flex; flex-direction: column; gap: 6px; }
 .clausiers .btn { justify-content: flex-start; min-height: 40px; padding: 8px 12px 8px 10px; font-size: 13.5px; }
 
@@ -145,8 +155,7 @@ h1 img { width: 20px; height: 20px; display: block; border-radius: 4px; }
   flex-direction: column;
   gap: 7px;
   border-top: 1px solid var(--border);
-  padding-top: 12px;
-  margin-top: 2px;
+  padding-top: 10px;
 }
 .bloc h2 {
   margin: 0;
@@ -168,6 +177,7 @@ h1 img { width: 20px; height: 20px; display: block; border-radius: 4px; }
 .admin[hidden], .admin [hidden] { display: none; }
 /* Bouton « Actualiser » au bout du titre. */
 #admin-actualiser { margin-left: auto; }
+#admin-stats { margin-left: -3px; }
 .admin-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; min-height: 26px; }
 /* Pastilles : mêmes couleurs que le badge de l'icône, dont elles détaillent le compte. */
 .pastille {
