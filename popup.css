@@ -166,6 +166,8 @@ h1 img { width: 20px; height: 20px; display: block; border-radius: 4px; }
 
 /* ---------- Administration (#119) ---------- */
 .admin[hidden], .admin [hidden] { display: none; }
+/* Bouton « Actualiser » au bout du titre. */
+#admin-actualiser { margin-left: auto; }
 .admin-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; min-height: 26px; }
 /* Pastilles : mêmes couleurs que le badge de l'icône, dont elles détaillent le compte. */
 .pastille {
@@ -197,6 +199,7 @@ h1 img { width: 20px; height: 20px; display: block; border-radius: 4px; }
   cursor: pointer;
 }
 .mini-btn:hover { filter: brightness(0.95); }
+.mini-btn:disabled { opacity: 0.6; cursor: default; }
 
 /* ---------- Pied : actions rares ---------- */
 .pied {

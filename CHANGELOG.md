@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.39.0 — 2026-12-08
+- **Mode administrateur : bouton « Actualiser » dans le popup.** Au bout du titre « Administration », il relance aussitôt la synchro du Clausier Commun (comme « Forcer l'actualisation » des Paramètres, sauvegarde et statistiques comprises) puis recharge les compteurs d'installations et de propositions à revoir, sans attendre la prochaine synchro. Le résultat s'affiche sous la section. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
+
 ## v2.38.4 — 2026-12-07
 - **Filtre par avis : même ordre que les boutons d'avis des lignes** (#176). Les boutons de filtre suivent l'ordre du menu d'avis d'Aviso au lieu d'un ordre propre à l'extension. Un avis qu'aucune ligne ne porte n'a plus de bouton (la v2.38.2 les affichait à « 0 »). Rien à recopier dans `Code.gs`
 
