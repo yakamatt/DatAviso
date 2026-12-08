@@ -150,10 +150,18 @@ const LEGIFRANCE_ARTICLES_HAB = parseTableLegifrance(
 // Code du travail, par chapitre. R4214-26 et R4214-27 sont abrogés depuis le 1er octobre 2026
 // (décret n° 2026-531 du 23 juin 2026) : Légifrance les affiche comme tels, avec leur dernier
 // texte, ce qui reste utile tant que les trames Aviso les citent. Les articles R4216 sont
-// abrogés par le décret n° 2025-1100 du 19 novembre 2025, mais toujours en vigueur au relevé.
+// abrogés au 1er janvier 2027 par le décret n° 2025-1100 du 19 novembre 2025 : leurs liens
+// restent, car un dossier déposé avant cette date leur reste soumis.
 const LEGIFRANCE_ARTICLES_CDT = {
   R4214: '26:21188877 27:24247614 28:54303161',
   R4216: '1:43841207 2:24769367 2-1:24768818 2-2:24768820 2-3:24768822 3:18532436 4:18532434 5:18532430 6:18532428 7:18532426 8:18532424 9:18532422 10:18532420 11:18532418 12:18532416 13:18532412 14:18532410 15:18532408 16:18532406 17:18532402 18:18532400 19:18532398 20:18532396 21:22765005 22:18532390 23:18532388 24:18532384 25:18532382 26:18532380 27:18532378 28:54103294 29:18532374 30:18532370 31:18532366 32:22356330 33:43128583 34:18532358',
+  // Code de la construction et de l'habitation, chapitre « Bâtiments à usage professionnel »
+  // (décret n° 2025-1100, art. 1er, 9°) : R. 144-1 à R. 144-20 reprennent les R4216 abrogés, sans
+  // correspondance article par article. Ils s'appliquent aux demandes d'autorisation d'urbanisme
+  // déposées à compter du 1er janvier 2027 (avant, les R4216 restent la règle du dossier, d'où
+  // aucune bascule par date). Identifiants de la version à venir, relevés le 2026-12-08 sur la
+  // page du décret (JORFTEXT000052611335).
+  R144: '1:52645045 2:52645035 3:52645033 4:52645031 5:52645029 6:52645027 7:52645025 8:52645023 9:52645021 10:52645016 11:52645014 12:52645012 13:52645010 14:52645007 15:52645005 16:52645003 17:52645001 18:52644998 19:52644996 20:52644994',
   R4227: '1:43841198 2:18532143 3:18532141 4:18532137 5:18532135 6:18532133 7:18532131 8:18532129 9:18532127 10:18532125 11:18532123 12:18532121 13:24769377 14:22764985 15:18532113 16:18532111 17:18532109 18:18532107 19:18532105 20:18532103 21:18532099 22:18532097 23:18532095 24:18532093 25:18532091 26:18532089 27:18532087 28:18532081 29:18532079 30:18532077 31:18532075 32:18532073 33:18532071 34:18532067 35:18532065 36:18532063 37:24769379 38:24769384 39:24769386 40:18532053 41:18532051 42:18532047 43:18532045 44:18532043 45:18532041 46:18532039 47:18532037 48:18532035 49:18532033 50:18532030 51:18532028 52:18532026 53:18532024 54:18532022 55:22356331 56:36483594 57:22356332',
 };
 
@@ -195,7 +203,7 @@ function legifranceUrlForArticleHab(numero) {
   return adresseLegifrance(LEGIFRANCE_BASE_LODA, LEGIFRANCE_ARTICLES_HAB[String(numero || '')]);
 }
 
-// chapitre : "4216" ; numero : "2-1".
+// chapitre : "4216" (ou "144", CCH) ; numero : "2-1".
 function legifranceUrlForArticleCdt(chapitre, numero) {
   if (!legifranceCdt) {
     legifranceCdt = {};

@@ -109,3 +109,12 @@ test('Légifrance ERP : bascule au 1er juin 2027', () => {
   assert.equal(url('CO15', '2027-06-01T12:00'), base + '20304193'); // non modifié : table d'origine
   assert.equal(url('ZZ1', '2027-06-01T12:00'), null);
 });
+
+// Décret 2025-1100 : les BUP passent au CCH (R. 144-1 à 20) ; les R4216 gardent leurs liens.
+test('Légifrance BUP : R. 144 du CCH et R4216 conservés', () => {
+  const url = (chap, num) => ex(`legifranceUrlForArticleCdt(${JSON.stringify(chap)}, ${JSON.stringify(num)})`);
+  const base = 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI0000';
+  assert.equal(url('144', '14'), base + '52645007');
+  assert.equal(url('144', '21'), null);
+  assert.equal(url('4216', '10'), base + '18532420');
+});
