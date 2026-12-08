@@ -280,7 +280,7 @@ const STATS_CLES = [
   'nettoyage_aviso', 'nettoyage_source', 'nettoyage_copie',
   'nettoyage_opt_recu', 'nettoyage_opt_longueur', 'nettoyage_opt_regrouper',
   'nettoyage_ouvrir_dossier', 'nettoyage_copier_nom', 'provisoires_tout_supprimer',
-  'admin_activation', 'admin_desactivation', 'admin_installations_vues', 'admin_revue_tableau', 'admin_actualiser', 'admin_statistiques',
+  'admin_activation', 'admin_desactivation', 'admin_installations_vues', 'admin_revue_tableau', 'admin_reforme_verifier', 'admin_reforme_vue', 'admin_actualiser', 'admin_statistiques',
   'admin_statistiques_jour', 'admin_statistiques_intervalle',
   'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_clic_droit_champ', 'admin_champ_plus', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
 ];
@@ -451,6 +451,18 @@ async function demandeAdmin(demande, { code, params } = {}) {
 // de ce geste ; adminInstallationsVues : celles du jour même, que la date seule ne distingue pas).
 // Les propositions ne se marquent pas : leur nombre retombe quand la revue est préparée.
 const BADGE_ROUGE = '#d93025';
+
+// Changements de réglementation à vérifier le jour venu (liens réglementaires, tables, trames
+// Aviso) : alerte rouge du mode administrateur dès la date d'effet, jusqu'au clic sur « Vu ».
+const REFORMES = [
+  { id: 'bup-2027', date: '2027-01-01', titre: 'Réforme BUP en vigueur (R. 144 du CCH)',
+    url: 'https://www.legifrance.gouv.fr/codes/id/LEGISCTA000052644991/' }
+];
+
+async function reformesAVerifier() {
+  const { adminReformesVues } = await chrome.storage.local.get(['adminReformesVues']);
+  return REFORMES.filter(r => r.date <= jourLocal() && !(adminReformesVues || []).includes(r.id));
+}
 const BADGE_JAUNE = '#f9ab00';
 
 async function actualiserBadgeAdmin() {
@@ -468,6 +480,7 @@ async function actualiserBadgeAdmin() {
     installations: nouvelles.length,
     refsInstallations: (data.installations || []).map(i => i.ref),
     revue: Number(data.revue) || 0,
+    reformes: await reformesAVerifier(),
     at: new Date().toISOString()
   };
   await chrome.storage.local.set({ adminEtat: etat });
@@ -478,16 +491,19 @@ async function actualiserBadgeAdmin() {
 async function afficherBadgeAdmin(etat) {
   const inst = etat ? etat.installations : 0;
   const revue = etat ? etat.revue : 0;
-  const total = inst + revue;
+  const reformes = (etat && etat.reformes) || [];
+  const total = inst + revue + reformes.length;
   await chrome.action.setBadgeText({ text: total ? (total > 99 ? '99+' : String(total)) : '' });
   if (total) {
-    await chrome.action.setBadgeBackgroundColor({ color: inst ? BADGE_ROUGE : BADGE_JAUNE });
+    const rouge = inst || reformes.length;
+    await chrome.action.setBadgeBackgroundColor({ color: rouge ? BADGE_ROUGE : BADGE_JAUNE });
     // Chiffres noirs sur le jaune, blancs sur le rouge (setBadgeTextColor : Chrome 110 et plus).
-    if (chrome.action.setBadgeTextColor) await chrome.action.setBadgeTextColor({ color: inst ? '#ffffff' : '#000000' });
+    if (chrome.action.setBadgeTextColor) await chrome.action.setBadgeTextColor({ color: rouge ? '#ffffff' : '#000000' });
   }
   const details = [];
   if (inst) details.push(`${inst} nouvelle${inst > 1 ? 's' : ''} installation${inst > 1 ? 's' : ''}`);
   if (revue) details.push(`${revue} proposition${revue > 1 ? 's' : ''} à revoir`);
+  for (const r of reformes) details.push(`${r.titre}, à vérifier`);
   await chrome.action.setTitle({ title: details.length ? `DatAviso — ${details.join(', ')}` : 'DatAviso' });
 }
 
@@ -500,6 +516,14 @@ async function marquerInstallationsVues() {
     adminInstallationsVues: (adminEtat && adminEtat.refsInstallations) || [],
     adminEtat: etat
   });
+  await afficherBadgeAdmin(etat);
+}
+
+// Marque une réforme comme vérifiée (bouton « Vu » du popup).
+async function marquerReformeVue(id) {
+  const { adminReformesVues, adminEtat } = await chrome.storage.local.get(['adminReformesVues', 'adminEtat']);
+  const etat = { ...(adminEtat || {}), reformes: ((adminEtat && adminEtat.reformes) || []).filter(r => r.id !== id) };
+  await chrome.storage.local.set({ adminReformesVues: [...(adminReformesVues || []), id], adminEtat: etat });
   await afficherBadgeAdmin(etat);
 }
 
@@ -616,6 +640,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
     const action = msg.demande === 'etat' ? actualiserBadgeAdmin().then(etat => ({ ok: true, etat }))
       : msg.demande === 'installations-vues' ? marquerInstallationsVues().then(() => ({ ok: true }))
+      : msg.demande === 'reforme-vue' ? marquerReformeVue(String(msg.id)).then(() => ({ ok: true }))
       : msg.demande === 'statistiques' ? demandeAdmin('statistiques', { params: bornesStatistiques(msg.params) })
       : demandeAdmin(msg.demande, msg.code !== undefined ? { code: msg.code } : {});
     action.then(data => sendResponse(data))

@@ -77,6 +77,33 @@ function renderAdmin(etat) {
     `proposition${e.revue > 1 ? 's' : ''} à revoir`;
   document.getElementById('admin-inst-vu').hidden = !e.installations;
   document.getElementById('admin-revue-tableau').hidden = !e.revue;
+  // Réformes réglementaires entrées en vigueur, à vérifier (REFORMES, background.js).
+  const reformes = document.getElementById('admin-reformes');
+  reformes.replaceChildren(...(e.reformes || []).map((r) => {
+    const ligne = document.createElement('div');
+    ligne.className = 'admin-ligne';
+    const texte = document.createElement('span');
+    const pastille = document.createElement('span');
+    pastille.className = 'pastille rouge';
+    pastille.textContent = '!';
+    texte.append(pastille, ' ' + r.titre);
+    const lien = document.createElement('a');
+    Object.assign(lien, { href: r.url, target: '_blank', rel: 'noopener noreferrer', className: 'mini-btn', textContent: 'Vérifier' });
+    lien.addEventListener('click', () => compterUsage('admin_reforme_verifier'));
+    const vu = document.createElement('button');
+    Object.assign(vu, { type: 'button', className: 'mini-btn', textContent: 'Vu' });
+    vu.addEventListener('click', () => {
+      chrome.runtime.sendMessage({ type: 'ADMIN', demande: 'reforme-vue', id: r.id }, () => {
+        void chrome.runtime.lastError;
+        chrome.storage.local.get(['adminEtat'], (res) => renderAdmin(res.adminEtat));
+      });
+      compterUsage('admin_reforme_vue');
+    });
+    const boutons = document.createElement('span');
+    boutons.append(lien, vu);
+    ligne.append(texte, boutons);
+    return ligne;
+  }));
 }
 
 function demanderEtatAdmin(apres) {
