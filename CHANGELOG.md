@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.40.3 — 2026-12-08
+- **Nouveau texte du mail de partage** (#187). « Envoyer par mail » du popup propose maintenant : « Je te recommande DatAviso, un petit outil qui s'installe/se désinstalle en un clic et qui apporte plein d'améliorations à Aviso ! », suivi du lien d'installation. Rien à recopier dans `Code.gs`
+
 ## v2.40.2 — 2026-12-08
 - **Réforme BUP du 1er janvier 2027 prête** (#175). Le décret n° 2025-1100 du 19 novembre 2025 abroge les articles R. 4216-1 à R. 4216-34 du code du travail et transfère la sécurité incendie des bâtiments à usage professionnel dans le code de la construction et de l'habitation, articles **R. 144-1 à R. 144-20**, pour les demandes d'autorisation d'urbanisme déposées à compter du 1er janvier 2027. Une ligne Aviso qui commence par « R.144-n » reçoit ses liens sitesecurite.com et Légifrance (réglages « BUP incendie »), dès qu'une trame les citera. Les liens R. 4216 restent : un dossier déposé avant 2027 y reste soumis, et Légifrance comme sitesecurite gardent ces articles consultables. Pas de renvoi automatique R. 4216 → R. 144 : le décret ne donne pas de correspondance article par article
 - **Mode administrateur : alerte le jour de la réforme.** Le 1er janvier 2027, l'icône compte une alerte rouge et le popup affiche « Réforme BUP en vigueur (R. 144 du CCH) », avec **Vérifier** (le chapitre sur Légifrance) et **Vu**, pour contrôler ce jour-là les liens et les trames Aviso. **Recopier `Code.gs` et enregistrer** (libellés des deux nouveaux compteurs)
