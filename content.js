@@ -2001,6 +2001,72 @@ function scanBoutonNettoyage() {
   document.body.appendChild(hote);
 }
 
+// ---------- Bouton « Supprimer tous les documents » des documents provisoires (#183) ----------
+// Aviso ne supprime qu'un document à la fois (bouton rouge de chaque ligne, confirmation à chaque
+// fois). Relevé sur la page enregistrée du 8 décembre 2026 : chaque ligne porte
+// `a[data-action="destroy"][data-method="delete"]` vers `/documents_provisoires/destroy/<id>`,
+// lien rails-ujs qui envoie un POST `_method=delete` avec le jeton `meta[name="csrf-token"]`.
+// Le bouton refait exactement cette requête, ligne après ligne, après une seule confirmation, et
+// seulement pour les liens affichés dans le tableau (une autre page de la liste n'est pas touchée).
+// Aucune annulation possible (invariant 5) : d'où la confirmation qui donne le nombre, l'arrêt à
+// la première erreur et le rechargement, qui montre à l'utilisateur ce qui reste.
+const SUPPRESSION_PROVISOIRES_CLASS = 'dataviso-suppression-provisoires';
+
+function liensSuppressionProvisoires() {
+  return [...document.querySelectorAll('#documents_provisoires_table a[data-action="destroy"][data-method="delete"]')]
+    .filter(a => a.origin === location.origin && a.pathname.startsWith('/documents_provisoires/destroy/'));
+}
+
+async function supprimerDocumentsProvisoires(e) {
+  if (!e.isTrusted) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const liens = liensSuppressionProvisoires();
+  const jeton = document.querySelector('meta[name="csrf-token"]')?.content;
+  if (!liens.length || !jeton) return;
+  const n = liens.length;
+  if (!confirm(`Supprimer définitivement ${n === 1 ? 'le document provisoire affiché' : `les ${n} documents provisoires affichés`} ?\n\nAviso ne permet pas de les récupérer.`)) return;
+  compterUsage('provisoires_tout_supprimer');
+  document.querySelectorAll('.' + SUPPRESSION_PROVISOIRES_CLASS).forEach(b => { b.disabled = true; });
+  let faits = 0;
+  for (const lien of liens) {
+    document.querySelectorAll('.' + SUPPRESSION_PROVISOIRES_CLASS).forEach(b => { b.textContent = `Suppression ${faits + 1} / ${n}…`; });
+    try {
+      const reponse = await fetch(lien.href, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'X-CSRF-Token': jeton },
+        body: new URLSearchParams({ _method: 'delete', authenticity_token: jeton })
+      });
+      if (!reponse.ok) throw new Error('HTTP ' + reponse.status);
+      faits++;
+    } catch (err) {
+      alert(`Suppression interrompue : ${faits} sur ${n} supprimé(s) (${err.message}). La liste va être rechargée.`);
+      break;
+    }
+  }
+  location.reload();
+}
+
+function scanBoutonSuppressionProvisoires() {
+  if (window.top !== window || !location.pathname.startsWith('/documents_provisoires')) return;
+  const avecDocuments = liensSuppressionProvisoires().length > 0;
+  document.querySelectorAll('button#import_to_aviso_btn_prov').forEach(ancre => {
+    const barre = ancre.parentElement;
+    const present = barre.querySelector(':scope > .' + SUPPRESSION_PROVISOIRES_CLASS);
+    if (!avecDocuments) { if (present && !present.disabled) present.remove(); return; }
+    if (present) return;
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'btn btn-danger ' + SUPPRESSION_PROVISOIRES_CLASS;
+    bouton.style.marginLeft = '4px';
+    bouton.textContent = 'Supprimer tous les documents';
+    bouton.title = 'Supprime en une fois tous les documents provisoires affichés, après confirmation';
+    bouton.addEventListener('click', supprimerDocumentsProvisoires);
+    barre.appendChild(bouton); // après « Inclure… » et « Prépare les PDF… »
+  });
+}
+
 // Champ « Etendue mission » de la fiche Plan d'affaire (/plans_affaires/edit/…) : Aviso fige son
 // bloc à 22em (`.plan_affaire_container_1 .input-group`), soit ~300 px pour un texte de plusieurs
 // lignes, illisible. Sa largeur est triplée : il déborde dans la moitié droite du panneau, vide
@@ -2094,6 +2160,7 @@ function elargirEtendueMission() {
 function scanAvisoTable() {
   lierEditeursRiches();
   scanBoutonNettoyage();
+  scanBoutonSuppressionProvisoires();
   scanSelecteursAvis();
   const articlesHand = articlesHandParLigne();
   const articlesHab = articlesHabParLigne();

@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.40.0 — 2026-12-08
+- **Documents provisoires : tout supprimer en une fois** (#183). Sur la page des documents provisoires d'un plan d'affaire, un bouton rouge « Supprimer tous les documents » suit « Inclure les documents dans @VISO » (en haut et en bas de la liste), dès qu'il y a au moins un document. Une seule confirmation, qui donne le nombre, puis chaque document affiché est supprimé comme par son propre bouton rouge, et la liste est rechargée. Seuls les documents de la page affichée sont concernés. La suppression est définitive ; elle s'arrête à la première erreur et dit combien de documents ont été supprimés. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
+
 ## v2.39.0 — 2026-12-08
 - **Mode administrateur : bouton « Actualiser » dans le popup.** Au bout du titre « Administration », il relance aussitôt la synchro du Clausier Commun (comme « Forcer l'actualisation » des Paramètres, sauvegarde et statistiques comprises) puis recharge les compteurs d'installations et de propositions à revoir, sans attendre la prochaine synchro. Le résultat s'affiche sous la section. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
 

@@ -777,6 +777,8 @@ const STATS_LIBELLES = {
   nettoyage_opt_regrouper: 'Nettoyage CCTP : … avec regroupement des sous-dossiers',
   nettoyage_ouvrir_dossier: 'Nettoyage CCTP : dossier créé ouvert dans l\'Explorateur',
   nettoyage_copier_nom: 'Nettoyage CCTP : nom du dossier créé copié',
+  // Documents provisoires d'Aviso (v2.40.0, #183).
+  provisoires_tout_supprimer: 'Documents provisoires : tous supprimés en une fois',
   admin_activation: 'Mode administrateur activé',
   admin_desactivation: 'Mode administrateur désactivé',
   admin_installations_vues: 'Administration : nouvelles installations marquées vues',
