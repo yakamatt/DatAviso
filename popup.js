@@ -164,7 +164,7 @@ function renderImportCount() {
       `${articles.length} article${articles.length > 1 ? 's' : ''} importé${articles.length > 1 ? 's' : ''}` +
       (quand ? ` le ${quand}${source}` : '') + '.';
     // Un import remplace tout : le libellé le dit avant le clic, plutôt qu'après.
-    bouton.textContent = 'Remplacer par un autre fichier .txt';
+    bouton.textContent = 'Remplacer le fichier .txt';
   });
 }
 
