@@ -650,7 +650,8 @@ function liensReglementairesLigne(refText, refCode, articleHab) {
 
   // « R.4727-33 », « R.4727-37 » : coquilles du référentiel Aviso pour R4227 (le code du travail
   // n'a pas d'article R4727-3x), corrigées ici plutôt que de laisser ces lignes sans lien.
-  const cdt = /^\s*R\s*\.?\s*(4214|4216|4227|4727)\s*-\s*(\d+(?:-\d+)?)/.exec(refText);
+  // « R.144-n » : code de la construction, BUP à compter du 1er janvier 2027 (décret 2025-1100).
+  const cdt = /^\s*R\s*\.?\s*(4214|4216|4227|4727|144)\s*-\s*(\d+(?:-\d+)?)/.exec(refText);
   const erp = /^([A-Z]+)(\d+(?:-\d+)?)$/.exec(refCode);
   if (cdt) {
     const chapitre = cdt[1] === '4727' ? '4227' : cdt[1];
@@ -662,7 +663,7 @@ function liensReglementairesLigne(refText, refCode, articleHab) {
     } else {
       trame = 'BupIncendie';
     }
-    libelle = `l'article R. ${chapitre}-${numero} du code du travail`;
+    libelle = `l'article R. ${chapitre}-${numero} du code ${chapitre === '144' ? 'de la construction et de l\'habitation' : 'du travail'}`;
     urlSitesecurite = sitesecuriteUrlForArticleCdt(chapitre, numero);
     urlLegifrance = legifranceUrlForArticleCdt(chapitre, numero);
   } else if (articleHab) {

@@ -131,6 +131,11 @@ function sitesecuriteUrlForArticleHab(numero) {
 
 // chapitre : "4216" ; numero : "2-1".
 function sitesecuriteUrlForArticleCdt(chapitre, numero) {
+  // CCH R. 144-1 à 20 (BUP à compter du 1er janvier 2027) : une seule page, ancre R144T<numéro>.
+  if (chapitre === '144') {
+    const n = parseInt(numero, 10);
+    return n >= 1 && n <= 20 ? `https://sitesecurite.com/contenu/_codes/cch/cchr144_01a20.php?id=R144T${n}` : null;
+  }
   const bornes = SITESECURITE_CDT[chapitre];
   if (!bornes) return null;
   const page = sitesecuritePage(bornes, parseInt(numero, 10));

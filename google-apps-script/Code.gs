@@ -783,6 +783,8 @@ const STATS_LIBELLES = {
   admin_desactivation: 'Mode administrateur désactivé',
   admin_installations_vues: 'Administration : nouvelles installations marquées vues',
   admin_revue_tableau: 'Administration : tableau ouvert depuis le compteur de revue',
+  admin_reforme_verifier: 'Administration : réforme réglementaire ouverte pour vérification',
+  admin_reforme_vue: 'Administration : réforme réglementaire marquée vérifiée',
   admin_actualiser: 'Administration : données actualisées depuis le popup',
   admin_statistiques: 'Administration : ouvertures de la page de statistiques',
   admin_statistiques_jour: 'Administration : statistiques d\'un seul jour',
