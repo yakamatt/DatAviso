@@ -18,10 +18,10 @@
 //                               utilisateurs et usage par semaine ou par mois
 // Ce menu s'exécute avec le code enregistré dans l'éditeur, sans redéploiement.
 //
-// Aucun POST n'écrit dans "Snippets" : le script est ouvert à tous (« N'importe quel
+// Aucun POST public n'écrit dans "Snippets" : le script est ouvert à tous (« N'importe quel
 // utilisateur ») et son adresse est publique, une action d'ajout permettait à n'importe qui
-// d'injecter un snippet chez tous les utilisateurs (retirée en API v6). Seul le menu du garant,
-// lancé depuis le tableau, modifie cet onglet.
+// d'injecter un snippet chez tous les utilisateurs (retirée en API v6). Seuls le menu du garant
+// et la demande admin "modifier" (code administrateur, texte d'une ligne existante) y écrivent.
 //
 // ⚠️ Après toute modification de ce fichier : Déployer > Gérer les déploiements > (crayon) >
 // Version : "Nouvelle version" > Déployer. Sans nouvelle version, l'URL /exec continue de
@@ -293,7 +293,7 @@ function sauvegarderClausier_(body) {
 //
 // Seule exception à l'ajout seul de "Snippets" : « Appliquer les décisions » remplace le texte
 // d'un snippet commun, sur décision explicite du garant, après en avoir copié l'ancien texte dans
-// "Historique". L'extension, elle, n'y écrit toujours jamais (doPost reste en ajout seul).
+// "Historique". L'extension n'y écrit que par la demande admin "modifier" (même règle).
 
 const REVUE_SHEET_NAME = 'Revue';
 const HISTORIQUE_SHEET_NAME = 'Historique';
@@ -710,7 +710,7 @@ const STATS_LIBELLES = {
   aviso_commun: 'Aviso : icône bleue (Clausier Commun)',
   aviso_perso: 'Aviso : icône jaune (Clausier Personnel)',
   aviso_crayon: 'Aviso : crayon (modifier un snippet)',
-  aviso_crayon_commun: 'Aviso : crayon bleu (proposer une modification du Clausier Commun, garant)',
+  aviso_crayon_commun: 'Aviso : crayon bleu (modifier le Clausier Commun, garant)',
   aviso_plus: 'Aviso : « + » (créer un snippet)',
   aviso_dataviso: 'Aviso : icône verte (DatAviso AI)',
   aviso_sitesecurite: 'Aviso : lien sitesecurite',
@@ -1003,10 +1003,12 @@ function syntheseStatistiques_(periode) {
 // quart d'heure, tous appelants confondus). Au-delà, le mode administrateur est suspendu pour
 // tous pendant ce quart d'heure, y compris le garant : c'est le prix de l'absence de comptes.
 //
-// Le mode administrateur n'ouvre aucune écriture vers "Snippets" (voir l'en-tête) : un code qui
-// fuit ne permet d'injecter aucun snippet chez les utilisateurs. Sa seule écriture, "proposer",
-// ajoute une ligne dans "Local_Snippets_Backup", comme la sauvegarde de n'importe quel
-// utilisateur : elle n'atteint le Clausier Commun que par la revue et la décision du garant.
+// Le mode administrateur n'ajoute ni ne supprime jamais de ligne dans "Snippets" : un code qui
+// fuit ne permet d'injecter aucun déclencheur chez les utilisateurs. Ses écritures : "proposer"
+// ajoute une ligne dans "Local_Snippets_Backup" (elle n'atteint le Clausier Commun que par la
+// revue), "modifier" remplace le texte d'un snippet commun existant (voir
+// modifierClausierCommun_). Un code qui fuit permet donc de réécrire des textes communs : le
+// remplacer (Clausier > Définir le code administrateur) et reprendre "Historique".
 
 const ADMIN_PROPRIETE_EMPREINTE = 'adminEmpreinte';
 const ADMIN_PROPRIETE_SEL = 'adminSel';
@@ -1068,6 +1070,7 @@ function administrer_(body) {
   if (body.demande === 'etat') return { ok: true, api: 'admin', ...etatAdmin_(body) };
   if (body.demande === 'statistiques') return { ok: true, api: 'admin', ...statistiquesAdmin_(body) };
   if (body.demande === 'proposer') return proposerAuClausierCommun_(body);
+  if (body.demande === 'modifier') return modifierClausierCommun_(body);
   return { ok: false, api: 'admin', error: 'Demande inconnue : ' + body.demande };
 }
 
@@ -1080,6 +1083,34 @@ function proposerAuClausierCommun_(body) {
   if (trigger.length > 100 || content.length > 20000) return { ok: false, api: 'admin', error: 'Proposition trop longue' };
   const r = sauvegarderClausier_({ refUser: REF_GARANT, snippets: [{ trigger, content }] });
   return { ...r, api: 'admin' };
+}
+
+// Crayon bleu d'Aviso : le garant remplace le texte d'un snippet commun sans passer par la revue
+// (choix du garant, v2.41.1). Seule écriture de l'extension dans "Snippets", et seulement sous le
+// code administrateur : jamais de création ni de suppression de ligne (un code qui fuit ne peut
+// pas ajouter un déclencheur « e »), l'ancien texte copié dans "Historique", et rien si le texte
+// a changé depuis l'ouverture de la fenêtre (« ancien »), comme « Appliquer les décisions ».
+function modifierClausierCommun_(body) {
+  const content = String(body.content || '');
+  if (!content.trim()) return { ok: false, api: 'admin', error: 'Texte vide' };
+  if (content.length > 20000) return { ok: false, api: 'admin', error: 'Texte trop long' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const commun = lireSnippetsCommuns_()[cleDeclencheur_(body.trigger)];
+    if (!commun) return { ok: false, api: 'admin', error: 'Déclencheur absent du Clausier Commun' };
+    if (texteNormalise_(commun.content) !== texteNormalise_(body.ancien)) {
+      return { ok: false, api: 'admin', error: 'Texte commun modifié entre-temps : actualisez, puis recommencez' };
+    }
+    const date = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+    feuille_(HISTORIQUE_SHEET_NAME, ['Date', 'Déclencheur', 'Ancien texte', 'Nouveau texte'])
+      .appendRow([date, texteBrut_(commun.trigger), texteBrut_(commun.content), texteBrut_(content)]);
+    getSheet_().getRange(commun.ligne, 2).setValue(texteBrut_(content));
+    masquerOngletsGarant_();
+    return { ok: true, api: 'admin' };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // Premier jour où chaque installation a envoyé ses statistiques : c'est sa date d'arrivée. Une

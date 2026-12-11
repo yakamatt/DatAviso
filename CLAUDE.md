@@ -48,19 +48,22 @@ de « simplifier ».
    POST a été **retiré** (API v6, v2.23.1) : le script est ouvert à « N'importe quel utilisateur »
    et son adresse est publique (background.js, sur GitHub), un simple POST injectait un snippet
    chez tous les utilisateurs (un déclencheur `e` aurait remplacé chaque « e » tapé). Ne jamais
-   rouvrir d'écriture publique vers `Snippets`. L'unique écriture dans cet onglet est le menu
-   **Clausier > Appliquer les décisions**, lancé par le garant depuis le tableau : il remplace un
-   texte commun seulement sur sa décision, après l'avoir copié dans `Historique`, et jamais si ce
-   texte a changé depuis la préparation de la revue.
+   rouvrir d'écriture publique vers `Snippets`. Deux écritures seulement dans cet onglet : le menu
+   **Clausier > Appliquer les décisions**, lancé par le garant depuis le tableau, et le crayon
+   bleu d'Aviso (demande admin `modifier`, v2.41.1, choix du garant : sans revue). Toutes deux
+   remplacent un texte commun après l'avoir copié dans `Historique`, et jamais s'il a changé
+   depuis qu'il a été montré (revue préparée, fenêtre ouverte). `modifier` ne crée ni ne
+   supprime jamais de ligne : un code administrateur qui fuit peut réécrire des textes, pas
+   injecter un déclencheur.
 2. **`doPost` n'accepte que `backup`, `stats` et `admin`, chacun confiné à son onglet.** Une version
    ancienne faisait `clearContents()` puis réécrivait : un POST vers un script non redéployé a
    réellement vidé le tableau (v2.15.0). `sauvegarderClausier_` met à jour une ligne par couple
    `Ref_User` + déclencheur dans `Local_Snippets_Backup`, `enregistrerStatistiques_` une ligne par
    `Ref_User` + date dans `Statistiques`, jamais ailleurs. `admin` (mode administrateur, v2.35.0)
    exige le code administrateur, dont le script ne garde qu'une empreinte (jamais dans
-   l'extension, dont le code est public). Il lit, et sa seule écriture, la proposition du garant,
-   passe par `sauvegarderClausier_` sous le `Ref_User` réservé `GARANT-ADMIN` (refusé à la
-   sauvegarde publique) : elle n'atteint `Snippets` que par la revue. **Tout texte d'utilisateur écrit dans
+   l'extension, dont le code est public). Il lit, et écrit deux fois : la proposition du garant,
+   par `sauvegarderClausier_` sous le `Ref_User` réservé `GARANT-ADMIN` (refusé à la sauvegarde
+   publique), qui n'atteint `Snippets` que par la revue ; et `modifierClausierCommun_` (invariant 1). **Tout texte d'utilisateur écrit dans
    une cellule passe par `texteBrut_`** : sans l'apostrophe qu'elle ajoute, Sheets lit « => voir
    plan » comme une formule (#ERROR!, texte perdu, puis propagé au Clausier Commun par la revue).
 3. **Sonder avant d'écrire.** La sauvegarde fait un GET `?probe=backup`, les statistiques
@@ -110,7 +113,7 @@ Les icônes s'insèrent dans la cellule « Dispositions réalisées », dans l'o
 
 `AVISO_ADD_CLASS` (grise, « + ») **ou** `AVISO_LOCAL_CLASS` (jaune, Clausier Personnel) →
 `AVISO_EDIT_CLASS` (crayon jaune) → `AVISO_ICON_CLASS` (bleue, Clausier Commun) →
-`AVISO_EDIT_COMMUN_CLASS` (crayon bleu, mode administrateur seulement : proposition à la revue) →
+`AVISO_EDIT_COMMUN_CLASS` (crayon bleu, mode administrateur seulement : modification directe) →
 `AVISO_SITESECURITE_CLASS` → `AVISO_LEGIFRANCE_CLASS` → `AVISO_IMPORT_CLASS` (verte, DatAviso AI)
 
 - Le « + » et l'icône jaune occupent la même place et ne coexistent jamais : le « + » n'apparaît
@@ -203,7 +206,7 @@ saisi dans Paramètres avancés, retenu dans `storage.local` (`adminCode`, ce po
 présenté à chaque demande `admin` dans le corps du POST, après la sonde `?probe=admin`. Seul un
 code **refusé** est oublié (`refuse`), jamais un blocage temporaire (10 essais / 15 min, pour tous).
 - Les pages de l'extension seules envoient le message `ADMIN` ; le script de contenu n'a droit qu'à
-  `proposer`, avec le jeton à usage unique remis au clic droit (`storage.session`).
+  `proposer` et `modifier`, avec le jeton à usage unique remis à un vrai clic (`storage.session`).
 - Badge : un seul texte, une seule couleur dans Chrome. Total, rouge s'il y a une installation
   nouvelle, sinon jaune ; détail dans l'infobulle et le popup. Installation = premier jour de
   `Statistiques` d'un `Ref_User` ; « Vu » retient la date (`adminDepuis`) et les refs du jour.

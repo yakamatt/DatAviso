@@ -596,16 +596,15 @@ function insertAvisoEditIcon(container, snippet) {
   placerIcone(container, btn);
 }
 
-// Crayon bleu, à droite de l'icône bleue, en mode administrateur : ouvre la fenêtre « Proposer
-// au Clausier Commun » sur le texte actuel. Rien n'est écrit dans « Snippets » (invariant 1) :
-// la version modifiée arrive dans la revue, en tête, et ne remplace le texte commun qu'avec
-// « Appliquer les décisions ». Comme le « + » d'un champ retenu, un clic simulé par la page
-// (isTrusted faux) n'obtient pas de jeton.
+// Crayon bleu, à droite de l'icône bleue, en mode administrateur : modifie le texte commun
+// directement, sans revue (demande « modifier », voir modifierClausierCommun_ dans Code.gs).
+// Comme le « + » d'un champ retenu, un clic simulé par la page (isTrusted faux) n'obtient pas
+// de jeton.
 function insertAvisoEditCommunIcon(container, snippet) {
   if (container.querySelector('.' + AVISO_EDIT_COMMUN_CLASS)) return;
 
   const btn = creerBoutonAviso(AVISO_EDIT_COMMUN_CLASS, 'icons/edit-commun16.svg', `Modifier ${snippet.trigger}`);
-  btn.title = `Modifier le snippet "${snippet.trigger}" du Clausier Commun (proposition à la revue)`;
+  btn.title = `Modifier le snippet "${snippet.trigger}" du Clausier Commun`;
   btn.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -614,7 +613,7 @@ function insertAvisoEditCommunIcon(container, snippet) {
     chrome.runtime.sendMessage({ type: 'JETON_PROPOSITION' }, (r) => {
       if (chrome.runtime.lastError || !r || !r.ok) return;
       champClicDroit = null; // pas de champ à retenir : la ligne Aviso porte déjà ses icônes
-      ouvrirCreationClicDroit('commun', snippet.content, r.jeton, snippet.trigger);
+      ouvrirCreationClicDroit('modifier', snippet.content, r.jeton, snippet.trigger);
     });
   });
 
@@ -2286,7 +2285,9 @@ function texteDuChamp(champ) {
 
 function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
   if (document.getElementById(AVISO_EDITOR_ID)) return;
-  const commun = mode === 'commun';
+  // 'modifier' : crayon bleu, écriture directe dans le Clausier Commun (habillage bleu du commun).
+  const modifier = mode === 'modifier';
+  const commun = mode === 'commun' || modifier;
   const contenuInitial = (selection || '').trim() ? selection : texteDuChamp(champClicDroit);
 
   const host = document.createElement('div');
@@ -2305,21 +2306,23 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
     </style>
     <div class="fond">
       <div class="fenetre${commun ? ' commun' : ''}" role="dialog" aria-modal="true" aria-labelledby="titre">
-        <h2 id="titre">${commun ? 'Proposer au Clausier Commun' : 'Créer un snippet personnel'}</h2>
-        <p class="aide">${commun
+        <h2 id="titre">${modifier ? 'Modifier le Clausier Commun' : commun ? 'Proposer au Clausier Commun' : 'Créer un snippet personnel'}</h2>
+        <p class="aide">${modifier
+          ? 'Le texte commun est remplacé tout de suite dans le tableau, sans revue (l\'ancien est copié dans « Historique »), et chez chaque utilisateur à sa prochaine actualisation.'
+          : commun
           ? 'La proposition arrive dans la revue du tableau, en tête et marquée « proposé par le garant ». Elle n\'entre dans le Clausier Commun qu\'avec « Appliquer les décisions ».'
           : 'Clausier Personnel : ce snippet est enregistré dans ce navigateur uniquement, et se déclenche au clavier sur toute page.'}
           Ctrl+Entrée pour enregistrer, Échap pour annuler.</p>
         <label for="declencheur">Déclencheur</label>
-        <input type="text" id="declencheur" placeholder="/exemple" spellcheck="false" autocomplete="off" />
+        <input type="text" id="declencheur" placeholder="/exemple" spellcheck="false" autocomplete="off" ${modifier ? 'readonly' : ''} />
         <label for="contenu">Texte</label>
         <textarea id="contenu" spellcheck="true"></textarea>
-        <label class="case" ${commun ? '' : 'hidden'}><input type="checkbox" id="aussi-perso" checked /> L'ajouter aussi à mon Clausier Personnel, pour m'en servir dès maintenant</label>
+        <label class="case" ${commun && !modifier ? '' : 'hidden'}><input type="checkbox" id="aussi-perso" checked /> L'ajouter aussi à mon Clausier Personnel, pour m'en servir dès maintenant</label>
         <p class="erreur" hidden></p>
         <div class="actions">
           <span class="espace"></span>
           <button type="button" class="annuler">Annuler</button>
-          <button type="button" class="enregistrer">${commun ? 'Proposer' : 'Enregistrer'}</button>
+          <button type="button" class="enregistrer">${commun && !modifier ? 'Proposer' : 'Enregistrer'}</button>
         </div>
       </div>
     </div>`;
@@ -2329,7 +2332,7 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
   const aussiPerso = root.getElementById('aussi-perso');
   // Déjà dans le Clausier Commun : une copie personnelle masquerait ensuite au clavier la version
   // adoptée par la revue. Décochée d'office, elle reste possible.
-  aussiPerso.checked = !SNIPPETS_PAR_CODE.get(triggerToRefCode(triggerInitial));
+  aussiPerso.checked = !modifier && !SNIPPETS_PAR_CODE.get(triggerToRefCode(triggerInitial));
   const erreurEl = root.querySelector('.erreur');
   const btnEnregistrer = root.querySelector('.enregistrer');
   textarea.value = contenuInitial || '';
@@ -2366,7 +2369,8 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
       }
       if (commun) {
         const rep = await new Promise((resolve) => {
-          chrome.runtime.sendMessage({ type: 'ADMIN', demande: 'proposer', jeton, trigger, content: contenu },
+          chrome.runtime.sendMessage({ type: 'ADMIN', demande: modifier ? 'modifier' : 'proposer', jeton, trigger,
+            content: contenu, ancien: contenuInitial },
             (r) => resolve(chrome.runtime.lastError ? { ok: false, error: chrome.runtime.lastError.message } : r));
         });
         if (!rep || !rep.ok) throw new Error((rep && rep.error) || 'pas de réponse');
@@ -2382,7 +2386,7 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
       btnEnregistrer.disabled = false;
       afficherErreur(/context invalidated/i.test(err && err.message)
         ? "L'extension a été mise à jour : rechargez la page, puis recommencez."
-        : `${commun ? 'Proposition' : 'Enregistrement'} impossible : ${err && err.message}`);
+        : `${commun && !modifier ? 'Proposition' : 'Enregistrement'} impossible : ${err && err.message}`);
     }
   };
 
