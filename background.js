@@ -409,8 +409,8 @@ function bornesStatistiques(params) {
 // empreinte. Saisi dans les Paramètres, il est retenu dans storage.local (ce poste seulement,
 // jamais synchronisé) et présenté à chaque demande, dans le corps du POST.
 //
-// Le script sert le mode administrateur en lecture seule : aucune demande n'écrit dans le
-// tableau. Un script resté en API 6 ne connaît pas ?probe=admin et renvoie le Clausier Commun :
+// Le script sert le mode administrateur en lecture, sauf « proposer » (une ligne de
+// sauvegarde) et « modifier » (le texte d'un snippet commun existant, crayon bleu d'Aviso). Un script resté en API 6 ne connaît pas ?probe=admin et renvoie le Clausier Commun :
 // on ne lui envoie alors pas le code.
 async function demandeAdmin(demande, { code, params } = {}) {
   const { syncSettings } = await chrome.storage.sync.get(['syncSettings']);
@@ -623,13 +623,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // et n'a pas à déclencher de demande portant le code administrateur.
   if (msg.type === 'ADMIN') {
     const pageExtension = sender.id === chrome.runtime.id && !!sender.url && sender.url.startsWith(chrome.runtime.getURL(''));
-    if (msg.demande === 'proposer') {
-      // Seule demande ouverte au script de contenu, et seulement avec le jeton du clic droit.
+    if (msg.demande === 'proposer' || msg.demande === 'modifier') {
+      // Seules demandes ouvertes au script de contenu, et seulement avec le jeton d'un vrai clic
+      // (clic droit, « + » d'un champ retenu, crayon bleu d'Aviso).
       (sender.id === chrome.runtime.id ? consommerJeton(msg.jeton) : Promise.resolve(false))
         .then(valide => {
-          if (!valide) throw new Error('Proposition expirée : refaites le clic droit');
-          return demandeAdmin('proposer', { params: { trigger: String(msg.trigger || ''), content: String(msg.content || '') } });
+          if (!valide) throw new Error('Demande expirée : recommencez');
+          return demandeAdmin(msg.demande, { params: {
+            trigger: String(msg.trigger || ''), content: String(msg.content || ''), ancien: String(msg.ancien || '') } });
         })
+        // Modification directe : le Clausier Commun de ce poste suit tout de suite.
+        .then(data => msg.demande === 'modifier' ? pullFromSheet().catch(() => {}).then(() => data) : data)
         .then(data => sendResponse(data))
         .catch(e => sendResponse({ ok: false, error: e.message }));
       return true;
