@@ -53,7 +53,7 @@ de « simplifier ».
    et le « + » bleus d'Aviso (demandes admin `modifier`, v2.41.1, et `ajouter`, v2.42.0, choix du
    garant : sans revue). Tout remplacement copie l'ancien texte dans `Historique`, et jamais s'il
    a changé depuis qu'il a été montré (revue préparée, fenêtre ouverte). `ajouter` ne crée qu'un
-   déclencheur absent en forme de code de Référentiel (`/GN4`, même forme que `REF_CODE_RE`), et
+   déclencheur absent, « / » suivi d'au moins deux caractères sans espace (`/GN4`), et
    rien ne supprime de ligne : un code administrateur qui fuit peut écrire des textes, pas
    injecter un déclencheur « e ».
 2. **`doPost` n'accepte que `backup`, `stats` et `admin`, chacun confiné à son onglet.** Une version
@@ -114,8 +114,8 @@ Les icônes s'insèrent dans la cellule « Dispositions réalisées », dans l'o
 `AVISO_ORDER` :
 
 `AVISO_ADD_CLASS` (grise, « + ») **ou** `AVISO_LOCAL_CLASS` (jaune, Clausier Personnel) →
-`AVISO_EDIT_CLASS` (crayon jaune) → `AVISO_ADD_COMMUN_CLASS` (« + » bleu, mode administrateur, ligne sans
-snippet commun) **ou** `AVISO_ICON_CLASS` (bleue, Clausier Commun) →
+`AVISO_EDIT_CLASS` (crayon jaune) → `AVISO_ADD_COMMUN_CLASS` (« + » bleu, mode administrateur, toute ligne à code sans
+snippet commun, comme le « + » gris) **ou** `AVISO_ICON_CLASS` (bleue, Clausier Commun) →
 `AVISO_EDIT_COMMUN_CLASS` (crayon bleu, mode administrateur seulement : modification directe) →
 `AVISO_SITESECURITE_CLASS` → `AVISO_LEGIFRANCE_CLASS` → `AVISO_IMPORT_CLASS` (verte, DatAviso AI)
 
