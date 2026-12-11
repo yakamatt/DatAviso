@@ -21,7 +21,7 @@
 // Aucun POST public n'écrit dans "Snippets" : le script est ouvert à tous (« N'importe quel
 // utilisateur ») et son adresse est publique, une action d'ajout permettait à n'importe qui
 // d'injecter un snippet chez tous les utilisateurs (retirée en API v6). Seuls le menu du garant
-// et la demande admin "modifier" (code administrateur, texte d'une ligne existante) y écrivent.
+// et les demandes admin "modifier" et "ajouter" (code administrateur) y écrivent.
 //
 // ⚠️ Après toute modification de ce fichier : Déployer > Gérer les déploiements > (crayon) >
 // Version : "Nouvelle version" > Déployer. Sans nouvelle version, l'URL /exec continue de
@@ -293,7 +293,7 @@ function sauvegarderClausier_(body) {
 //
 // Seule exception à l'ajout seul de "Snippets" : « Appliquer les décisions » remplace le texte
 // d'un snippet commun, sur décision explicite du garant, après en avoir copié l'ancien texte dans
-// "Historique". L'extension n'y écrit que par la demande admin "modifier" (même règle).
+// "Historique". L'extension n'y écrit que par les demandes admin "modifier" et "ajouter".
 
 const REVUE_SHEET_NAME = 'Revue';
 const HISTORIQUE_SHEET_NAME = 'Historique';
@@ -711,6 +711,7 @@ const STATS_LIBELLES = {
   aviso_perso: 'Aviso : icône jaune (Clausier Personnel)',
   aviso_crayon: 'Aviso : crayon (modifier un snippet)',
   aviso_crayon_commun: 'Aviso : crayon bleu (modifier le Clausier Commun, garant)',
+  aviso_plus_commun: 'Aviso : « + » bleu (ajouter au Clausier Commun, garant)',
   aviso_plus: 'Aviso : « + » (créer un snippet)',
   aviso_dataviso: 'Aviso : icône verte (DatAviso AI)',
   aviso_sitesecurite: 'Aviso : lien sitesecurite',
@@ -1003,11 +1004,12 @@ function syntheseStatistiques_(periode) {
 // quart d'heure, tous appelants confondus). Au-delà, le mode administrateur est suspendu pour
 // tous pendant ce quart d'heure, y compris le garant : c'est le prix de l'absence de comptes.
 //
-// Le mode administrateur n'ajoute ni ne supprime jamais de ligne dans "Snippets" : un code qui
-// fuit ne permet d'injecter aucun déclencheur chez les utilisateurs. Ses écritures : "proposer"
-// ajoute une ligne dans "Local_Snippets_Backup" (elle n'atteint le Clausier Commun que par la
-// revue), "modifier" remplace le texte d'un snippet commun existant (voir
-// modifierClausierCommun_). Un code qui fuit permet donc de réécrire des textes communs : le
+// Le mode administrateur ne supprime jamais de ligne dans "Snippets" et n'y crée que des
+// déclencheurs en forme de code de Référentiel : un code qui fuit ne permet pas d'injecter un
+// déclencheur « e ». Ses écritures : "proposer" ajoute une ligne dans "Local_Snippets_Backup"
+// (elle n'atteint le Clausier Commun que par la revue), "modifier" remplace le texte d'un snippet
+// commun existant, "ajouter" crée un snippet commun absent (voir modifierClausierCommun_ et
+// ajouterClausierCommun_). Un code qui fuit permet donc d'écrire des textes communs : le
 // remplacer (Clausier > Définir le code administrateur) et reprendre "Historique".
 
 const ADMIN_PROPRIETE_EMPREINTE = 'adminEmpreinte';
@@ -1071,6 +1073,7 @@ function administrer_(body) {
   if (body.demande === 'statistiques') return { ok: true, api: 'admin', ...statistiquesAdmin_(body) };
   if (body.demande === 'proposer') return proposerAuClausierCommun_(body);
   if (body.demande === 'modifier') return modifierClausierCommun_(body);
+  if (body.demande === 'ajouter') return ajouterClausierCommun_(body);
   return { ok: false, api: 'admin', error: 'Demande inconnue : ' + body.demande };
 }
 
@@ -1106,6 +1109,32 @@ function modifierClausierCommun_(body) {
     feuille_(HISTORIQUE_SHEET_NAME, ['Date', 'Déclencheur', 'Ancien texte', 'Nouveau texte'])
       .appendRow([date, texteBrut_(commun.trigger), texteBrut_(commun.content), texteBrut_(content)]);
     getSheet_().getRange(commun.ligne, 2).setValue(texteBrut_(content));
+    masquerOngletsGarant_();
+    return { ok: true, api: 'admin' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// « + » bleu d'Aviso : le garant ajoute un snippet commun sans revue (v2.42.0). Seule création
+// de ligne hors du menu du garant : le déclencheur doit être un code de Référentiel (« /GN4 »,
+// « /CO24-1 », même forme que REF_CODE_RE de regles.js), si bien qu'un code administrateur qui
+// fuirait ne peut pas créer un déclencheur « e » qui remplacerait chaque « e » tapé. Jamais par
+// dessus un snippet existant ; la création est tracée dans "Historique" (ancien texte vide).
+function ajouterClausierCommun_(body) {
+  const trigger = String(body.trigger || '').trim();
+  const content = String(body.content || '');
+  if (!/^\/[A-Za-z]{1,4}\d+(?:-\d+)?$/.test(trigger)) return { ok: false, api: 'admin', error: 'Déclencheur invalide : un code de Référentiel, par exemple /GN4' };
+  if (!content.trim()) return { ok: false, api: 'admin', error: 'Texte vide' };
+  if (content.length > 20000) return { ok: false, api: 'admin', error: 'Texte trop long' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (lireSnippetsCommuns_()[cleDeclencheur_(trigger)]) return { ok: false, api: 'admin', error: 'Ce déclencheur existe déjà dans le Clausier Commun : actualisez' };
+    const date = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+    feuille_(HISTORIQUE_SHEET_NAME, ['Date', 'Déclencheur', 'Ancien texte', 'Nouveau texte'])
+      .appendRow([date, texteBrut_(trigger), '', texteBrut_(content)]);
+    getSheet_().appendRow([texteBrut_(trigger), texteBrut_(content)]);
     masquerOngletsGarant_();
     return { ok: true, api: 'admin' };
   } finally {

@@ -41,6 +41,8 @@ const AVISO_LOCAL_CLASS = 'snippet-expander-aviso-local';
 const AVISO_EDIT_CLASS = 'snippet-expander-aviso-edit';
 // Crayon bleu, mode administrateur seulement : propose une nouvelle version du snippet commun.
 const AVISO_EDIT_COMMUN_CLASS = 'snippet-expander-aviso-edit-commun';
+// « + » bleu, mode administrateur seulement, à la place de l'icône bleue : ajoute le snippet commun.
+const AVISO_ADD_COMMUN_CLASS = 'snippet-expander-aviso-add-commun';
 // Hors de AVISO_ORDER : la corbeille flotte au bord droit de la cellule, à l'écart de la rangée.
 const AVISO_CLEAR_CLASS = 'snippet-expander-aviso-clear';
 // Groupe de liens SGO / SharePoint / Explorateur d'une affaire (liste Plans Affaires, barre bleue).
@@ -52,7 +54,7 @@ const AVISO_AVIS_CLASS = 'snippet-expander-aviso-avis';
 // place et ne coexistent jamais : le "+" n'apparaît que sur une ligne sans snippet local.
 const AVISO_ORDER = [
   AVISO_ADD_CLASS, AVISO_LOCAL_CLASS, AVISO_EDIT_CLASS,
-  AVISO_ICON_CLASS, AVISO_EDIT_COMMUN_CLASS, AVISO_SITESECURITE_CLASS, AVISO_LEGIFRANCE_CLASS, AVISO_IMPORT_CLASS
+  AVISO_ADD_COMMUN_CLASS, AVISO_ICON_CLASS, AVISO_EDIT_COMMUN_CLASS, AVISO_SITESECURITE_CLASS, AVISO_LEGIFRANCE_CLASS, AVISO_IMPORT_CLASS
 ];
 
 function isAvisoSite() {
@@ -139,7 +141,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.snippets) {
     SNIPPETS = changes.snippets.newValue || [];
     rebuildActiveSnippets();
-    if (isAvisoSite()) retirerIconesAviso([AVISO_ICON_CLASS, AVISO_EDIT_COMMUN_CLASS]);
+    if (isAvisoSite()) retirerIconesAviso([AVISO_ICON_CLASS, AVISO_EDIT_COMMUN_CLASS, AVISO_ADD_COMMUN_CLASS]);
   }
   // Un snippet local créé, modifié ou supprimé (fenêtre d'édition, page Paramètres) : le "+",
   // l'icône jaune et le crayon dépendent tous trois de son existence.
@@ -609,15 +611,39 @@ function insertAvisoEditCommunIcon(container, snippet) {
     e.preventDefault();
     e.stopPropagation();
     compterUsage('aviso_crayon_commun');
-    if (!e.isTrusted) return;
-    chrome.runtime.sendMessage({ type: 'JETON_PROPOSITION' }, (r) => {
-      if (chrome.runtime.lastError || !r || !r.ok) return;
-      champClicDroit = null; // pas de champ à retenir : la ligne Aviso porte déjà ses icônes
-      ouvrirCreationClicDroit('modifier', snippet.content, r.jeton, snippet.trigger);
-    });
+    if (e.isTrusted) ouvrirEcritureCommun('modifier', snippet.content, snippet.trigger);
   });
 
   placerIcone(container, btn);
+}
+
+// « + » bleu, à la place de l'icône bleue sur une ligne sans snippet commun, en mode
+// administrateur : ajoute "/<code>" au Clausier Commun (demande « ajouter »), prérempli comme
+// le « + » gris avec le texte de la cellule.
+function insertAvisoAddCommunIcon(container, dispoCell, refCode) {
+  if (container.querySelector('.' + AVISO_ADD_COMMUN_CLASS)) return;
+
+  const trigger = '/' + refCode;
+  const btn = creerBoutonAviso(AVISO_ADD_COMMUN_CLASS, 'icons/add-commun16.svg', `Ajouter ${trigger}`);
+  btn.title = `Ajouter le snippet "${trigger}" au Clausier Commun`;
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    compterUsage('aviso_plus_commun');
+    const textarea = dispoCell.querySelector('textarea.verification');
+    if (e.isTrusted) ouvrirEcritureCommun('ajouter', textarea ? textarea.value.trim() : '', trigger);
+  });
+
+  placerIcone(container, btn);
+}
+
+// Fenêtre d'écriture directe dans le Clausier Commun, avec un jeton à usage unique.
+function ouvrirEcritureCommun(mode, contenu, trigger) {
+  chrome.runtime.sendMessage({ type: 'JETON_PROPOSITION' }, (r) => {
+    if (chrome.runtime.lastError || !r || !r.ok) return;
+    champClicDroit = null; // pas de champ à retenir : la ligne Aviso porte déjà ses icônes
+    ouvrirCreationClicDroit(mode, contenu, r.jeton, trigger);
+  });
 }
 
 // Lien vers un texte réglementaire, ouvert dans un nouvel onglet : sitesecurite.com ou
@@ -2216,6 +2242,7 @@ function scanAvisoTable() {
     const match = SNIPPETS_PAR_CODE.get(refCode);
     if (match) insertAvisoIcon(container, dispoCell, match);
     if (match && MODE_ADMIN) insertAvisoEditCommunIcon(container, match);
+    if (!match && MODE_ADMIN && REF_CODE_RE.test(refCode)) insertAvisoAddCommunIcon(container, dispoCell, refCode);
 
     liensReglementairesLigne(refCell.textContent, refCode, articlesHab.get(tr))
       .forEach(lien => insertAvisoLawLink(container, lien));
@@ -2285,9 +2312,10 @@ function texteDuChamp(champ) {
 
 function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
   if (document.getElementById(AVISO_EDITOR_ID)) return;
-  // 'modifier' : crayon bleu, écriture directe dans le Clausier Commun (habillage bleu du commun).
-  const modifier = mode === 'modifier';
-  const commun = mode === 'commun' || modifier;
+  // 'modifier' (crayon bleu) et 'ajouter' (« + » bleu) : écriture directe dans le Clausier
+  // Commun, sans revue, habillage bleu du commun.
+  const direct = mode === 'modifier' || mode === 'ajouter';
+  const commun = mode === 'commun' || direct;
   const contenuInitial = (selection || '').trim() ? selection : texteDuChamp(champClicDroit);
 
   const host = document.createElement('div');
@@ -2306,23 +2334,23 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
     </style>
     <div class="fond">
       <div class="fenetre${commun ? ' commun' : ''}" role="dialog" aria-modal="true" aria-labelledby="titre">
-        <h2 id="titre">${modifier ? 'Modifier le Clausier Commun' : commun ? 'Proposer au Clausier Commun' : 'Créer un snippet personnel'}</h2>
-        <p class="aide">${modifier
-          ? 'Le texte commun est remplacé tout de suite dans le tableau, sans revue (l\'ancien est copié dans « Historique »), et chez chaque utilisateur à sa prochaine actualisation.'
+        <h2 id="titre">${mode === 'modifier' ? 'Modifier le Clausier Commun' : mode === 'ajouter' ? 'Ajouter au Clausier Commun' : commun ? 'Proposer au Clausier Commun' : 'Créer un snippet personnel'}</h2>
+        <p class="aide">${direct
+          ? `Le snippet est ${mode === 'ajouter' ? 'ajouté' : 'remplacé'} tout de suite dans le tableau, sans revue (trace dans « Historique »), et chez chaque utilisateur à sa prochaine actualisation.`
           : commun
           ? 'La proposition arrive dans la revue du tableau, en tête et marquée « proposé par le garant ». Elle n\'entre dans le Clausier Commun qu\'avec « Appliquer les décisions ».'
           : 'Clausier Personnel : ce snippet est enregistré dans ce navigateur uniquement, et se déclenche au clavier sur toute page.'}
           Ctrl+Entrée pour enregistrer, Échap pour annuler.</p>
         <label for="declencheur">Déclencheur</label>
-        <input type="text" id="declencheur" placeholder="/exemple" spellcheck="false" autocomplete="off" ${modifier ? 'readonly' : ''} />
+        <input type="text" id="declencheur" placeholder="/exemple" spellcheck="false" autocomplete="off" ${direct ? 'readonly' : ''} />
         <label for="contenu">Texte</label>
         <textarea id="contenu" spellcheck="true"></textarea>
-        <label class="case" ${commun && !modifier ? '' : 'hidden'}><input type="checkbox" id="aussi-perso" checked /> L'ajouter aussi à mon Clausier Personnel, pour m'en servir dès maintenant</label>
+        <label class="case" ${commun && !direct ? '' : 'hidden'}><input type="checkbox" id="aussi-perso" checked /> L'ajouter aussi à mon Clausier Personnel, pour m'en servir dès maintenant</label>
         <p class="erreur" hidden></p>
         <div class="actions">
           <span class="espace"></span>
           <button type="button" class="annuler">Annuler</button>
-          <button type="button" class="enregistrer">${commun && !modifier ? 'Proposer' : 'Enregistrer'}</button>
+          <button type="button" class="enregistrer">${commun && !direct ? 'Proposer' : 'Enregistrer'}</button>
         </div>
       </div>
     </div>`;
@@ -2332,7 +2360,7 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
   const aussiPerso = root.getElementById('aussi-perso');
   // Déjà dans le Clausier Commun : une copie personnelle masquerait ensuite au clavier la version
   // adoptée par la revue. Décochée d'office, elle reste possible.
-  aussiPerso.checked = !modifier && !SNIPPETS_PAR_CODE.get(triggerToRefCode(triggerInitial));
+  aussiPerso.checked = !direct && !SNIPPETS_PAR_CODE.get(triggerToRefCode(triggerInitial));
   const erreurEl = root.querySelector('.erreur');
   const btnEnregistrer = root.querySelector('.enregistrer');
   textarea.value = contenuInitial || '';
@@ -2369,7 +2397,7 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
       }
       if (commun) {
         const rep = await new Promise((resolve) => {
-          chrome.runtime.sendMessage({ type: 'ADMIN', demande: modifier ? 'modifier' : 'proposer', jeton, trigger,
+          chrome.runtime.sendMessage({ type: 'ADMIN', demande: direct ? mode : 'proposer', jeton, trigger,
             content: contenu, ancien: contenuInitial },
             (r) => resolve(chrome.runtime.lastError ? { ok: false, error: chrome.runtime.lastError.message } : r));
         });
@@ -2386,7 +2414,7 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
       btnEnregistrer.disabled = false;
       afficherErreur(/context invalidated/i.test(err && err.message)
         ? "L'extension a été mise à jour : rechargez la page, puis recommencez."
-        : `${commun && !modifier ? 'Proposition' : 'Enregistrement'} impossible : ${err && err.message}`);
+        : `${commun && !direct ? 'Proposition' : 'Enregistrement'} impossible : ${err && err.message}`);
     }
   };
 
@@ -2759,7 +2787,7 @@ function chargerChampsRetenus() {
     CHAMPS_RETENUS = r.champsRetenus || [];
     MODE_ADMIN = !!r.adminCode;
     majSuiviChamps();
-    if (isAvisoSite()) retirerIconesAviso([AVISO_EDIT_COMMUN_CLASS]);
+    if (isAvisoSite()) retirerIconesAviso([AVISO_EDIT_COMMUN_CLASS, AVISO_ADD_COMMUN_CLASS]);
   });
 }
 chrome.storage.onChanged.addListener((changes, area) => {

@@ -259,7 +259,7 @@ async function sauvegarderClausierPersonnel() {
 // oubliés : rien ne s'accumule dans le navigateur.
 const STATS_CLES = [
   'clavier_commun', 'clavier_perso', 'clavier_hors_aviso',
-  'aviso_commun', 'aviso_perso', 'aviso_crayon', 'aviso_crayon_commun', 'aviso_plus', 'aviso_dataviso',
+  'aviso_commun', 'aviso_perso', 'aviso_crayon', 'aviso_crayon_commun', 'aviso_plus', 'aviso_plus_commun', 'aviso_dataviso',
   'aviso_sitesecurite', 'aviso_legifrance', 'aviso_corbeille', 'aviso_annuler', 'aviso_avis', 'aviso_conformite', 'aviso_relecture', 'aviso_filtre_avis',
   'reglage_sauvegarde_off', 'reglage_sauvegarde_on',
   'reglage_lien_sgo_off', 'reglage_lien_sgo_on',
@@ -410,7 +410,8 @@ function bornesStatistiques(params) {
 // jamais synchronisé) et présenté à chaque demande, dans le corps du POST.
 //
 // Le script sert le mode administrateur en lecture, sauf « proposer » (une ligne de
-// sauvegarde) et « modifier » (le texte d'un snippet commun existant, crayon bleu d'Aviso). Un script resté en API 6 ne connaît pas ?probe=admin et renvoie le Clausier Commun :
+// sauvegarde), « modifier » et « ajouter » (Clausier Commun, crayon et « + » bleus d'Aviso).
+// Un script resté en API 6 ne connaît pas ?probe=admin et renvoie le Clausier Commun :
 // on ne lui envoie alors pas le code.
 async function demandeAdmin(demande, { code, params } = {}) {
   const { syncSettings } = await chrome.storage.sync.get(['syncSettings']);
@@ -623,7 +624,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // et n'a pas à déclencher de demande portant le code administrateur.
   if (msg.type === 'ADMIN') {
     const pageExtension = sender.id === chrome.runtime.id && !!sender.url && sender.url.startsWith(chrome.runtime.getURL(''));
-    if (msg.demande === 'proposer' || msg.demande === 'modifier') {
+    if (['proposer', 'modifier', 'ajouter'].includes(msg.demande)) {
       // Seules demandes ouvertes au script de contenu, et seulement avec le jeton d'un vrai clic
       // (clic droit, « + » d'un champ retenu, crayon bleu d'Aviso).
       (sender.id === chrome.runtime.id ? consommerJeton(msg.jeton) : Promise.resolve(false))
@@ -632,8 +633,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           return demandeAdmin(msg.demande, { params: {
             trigger: String(msg.trigger || ''), content: String(msg.content || ''), ancien: String(msg.ancien || '') } });
         })
-        // Modification directe : le Clausier Commun de ce poste suit tout de suite.
-        .then(data => msg.demande === 'modifier' ? pullFromSheet().catch(() => {}).then(() => data) : data)
+        // Écriture directe : le Clausier Commun de ce poste suit tout de suite.
+        .then(data => msg.demande !== 'proposer' ? pullFromSheet().catch(() => {}).then(() => data) : data)
         .then(data => sendResponse(data))
         .catch(e => sendResponse({ ok: false, error: e.message }));
       return true;
