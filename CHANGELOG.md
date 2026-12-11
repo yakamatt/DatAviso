@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.42.1 — 2026-12-11
+- **Le « + » bleu s'affiche sur toutes les lignes sans snippet commun.** La v2.42.0 le réservait aux codes ERP (« GN 4 », « CO 24 ») : il manquait sur les rubriques de solidité, les articles BUP « R.4216-n », les « Art. N » d'habitation ou de HAND et les titres, là où le « + » gris apparaît. Il suit maintenant le « + » gris. Le script accepte tout déclencheur « / » suivi d'au moins deux caractères sans espace, toujours jamais par-dessus un snippet existant. **Recopier `Code.gs` et redéployer en « Nouvelle version »**
+
 ## v2.42.0 — 2026-12-11
 - **Mode administrateur : « + » bleu pour ajouter un snippet au Clausier Commun depuis Aviso.** Sur une ligne qui n'a pas encore de snippet commun, un carré bleu avec un « + » blanc prend la place de l'icône bleue. Il ouvre « Ajouter au Clausier Commun » sur le déclencheur de la ligne (« /CO24 », non modifiable), prérempli avec le texte de la cellule, et **Enregistrer** ajoute aussitôt la ligne à `Snippets`, sans revue (création tracée dans `Historique`). L'icône bleue et le crayon bleu remplacent alors le « + » bleu. Le script n'accepte qu'un déclencheur en forme de code de Référentiel, et jamais par-dessus un snippet existant : un code administrateur qui fuirait ne pourrait pas créer un déclencheur comme « e ». Au survol, le crayon bleu affiche le texte commun actuel. Le « + » gris (Clausier Personnel) ne change pas. **Recopier `Code.gs` et redéployer en « Nouvelle version »**
 

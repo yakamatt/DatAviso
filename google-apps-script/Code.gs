@@ -1117,14 +1117,15 @@ function modifierClausierCommun_(body) {
 }
 
 // « + » bleu d'Aviso : le garant ajoute un snippet commun sans revue (v2.42.0). Seule création
-// de ligne hors du menu du garant : le déclencheur doit être un code de Référentiel (« /GN4 »,
-// « /CO24-1 », même forme que REF_CODE_RE de regles.js), si bien qu'un code administrateur qui
-// fuirait ne peut pas créer un déclencheur « e » qui remplacerait chaque « e » tapé. Jamais par
-// dessus un snippet existant ; la création est tracée dans "Historique" (ancien texte vide).
+// de ligne hors du menu du garant : le déclencheur est « / » suivi du code de la ligne (« /GN4 »,
+// « /R.4216-24 », libellé entier d'une rubrique de solidité), au moins deux caractères et sans
+// espace, si bien qu'un code administrateur qui fuirait ne peut pas créer un déclencheur « e »
+// qui remplacerait chaque « e » tapé. Jamais par-dessus un snippet existant ; la création est
+// tracée dans "Historique" (ancien texte vide).
 function ajouterClausierCommun_(body) {
   const trigger = String(body.trigger || '').trim();
   const content = String(body.content || '');
-  if (!/^\/[A-Za-z]{1,4}\d+(?:-\d+)?$/.test(trigger)) return { ok: false, api: 'admin', error: 'Déclencheur invalide : un code de Référentiel, par exemple /GN4' };
+  if (!/^\/\S{2,99}$/.test(trigger)) return { ok: false, api: 'admin', error: 'Déclencheur invalide : « / » suivi du code de la ligne, par exemple /GN4' };
   if (!content.trim()) return { ok: false, api: 'admin', error: 'Texte vide' };
   if (content.length > 20000) return { ok: false, api: 'admin', error: 'Texte trop long' };
   const lock = LockService.getScriptLock();

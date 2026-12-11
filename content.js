@@ -2243,7 +2243,7 @@ function scanAvisoTable() {
     const match = SNIPPETS_PAR_CODE.get(refCode);
     if (match) insertAvisoIcon(container, dispoCell, match);
     if (match && MODE_ADMIN) insertAvisoEditCommunIcon(container, match);
-    if (!match && MODE_ADMIN && REF_CODE_RE.test(refCode)) insertAvisoAddCommunIcon(container, dispoCell, refCode);
+    if (!match && MODE_ADMIN) insertAvisoAddCommunIcon(container, dispoCell, refCode);
 
     liensReglementairesLigne(refCell.textContent, refCode, articlesHab.get(tr))
       .forEach(lien => insertAvisoLawLink(container, lien));
