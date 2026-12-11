@@ -710,6 +710,7 @@ const STATS_LIBELLES = {
   aviso_commun: 'Aviso : icône bleue (Clausier Commun)',
   aviso_perso: 'Aviso : icône jaune (Clausier Personnel)',
   aviso_crayon: 'Aviso : crayon (modifier un snippet)',
+  aviso_crayon_commun: 'Aviso : crayon bleu (proposer une modification du Clausier Commun, garant)',
   aviso_plus: 'Aviso : « + » (créer un snippet)',
   aviso_dataviso: 'Aviso : icône verte (DatAviso AI)',
   aviso_sitesecurite: 'Aviso : lien sitesecurite',

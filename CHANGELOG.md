@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.41.0 — 2026-12-11
+- **Mode administrateur : crayon bleu pour modifier le Clausier Commun depuis Aviso.** Sur chaque ligne qui a un snippet commun, un crayon bleu suit l'icône bleue. Il ouvre la fenêtre « Proposer au Clausier Commun » avec le déclencheur et le texte actuels : la version retouchée arrive dans la prochaine revue, en tête, marquée 🛡️ *proposé par le garant* (type « ✏️ Variante »), et ne remplace le texte commun qu'avec **Clausier > Appliquer les décisions**, qui garde l'ancien dans `Historique`. Rien n'est écrit dans `Snippets` depuis l'extension. Quand le déclencheur existe déjà dans le Clausier Commun, « L'ajouter aussi à mon Clausier Personnel » est décochée d'office (une copie personnelle masquerait ensuite la version adoptée). Le crayon n'apparaît qu'avec un code administrateur actif. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
+
 ## v2.40.3 — 2026-12-08
 - **Nouveau texte du mail de partage** (#187). « Envoyer par mail » du popup propose maintenant : « Je te recommande DatAviso, un petit outil qui s'installe/se désinstalle en un clic et qui apporte plein d'améliorations à Aviso ! », suivi du lien d'installation. Rien à recopier dans `Code.gs`
 
