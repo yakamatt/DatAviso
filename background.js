@@ -259,7 +259,7 @@ async function sauvegarderClausierPersonnel() {
 // oubliés : rien ne s'accumule dans le navigateur.
 const STATS_CLES = [
   'clavier_commun', 'clavier_perso', 'clavier_hors_aviso',
-  'aviso_commun', 'aviso_perso', 'aviso_crayon', 'aviso_plus', 'aviso_dataviso',
+  'aviso_commun', 'aviso_perso', 'aviso_crayon', 'aviso_crayon_commun', 'aviso_plus', 'aviso_dataviso',
   'aviso_sitesecurite', 'aviso_legifrance', 'aviso_corbeille', 'aviso_annuler', 'aviso_avis', 'aviso_conformite', 'aviso_relecture', 'aviso_filtre_avis',
   'reglage_sauvegarde_off', 'reglage_sauvegarde_on',
   'reglage_lien_sgo_off', 'reglage_lien_sgo_on',

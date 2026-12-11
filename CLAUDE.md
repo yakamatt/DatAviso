@@ -110,6 +110,7 @@ Les icônes s'insèrent dans la cellule « Dispositions réalisées », dans l'o
 
 `AVISO_ADD_CLASS` (grise, « + ») **ou** `AVISO_LOCAL_CLASS` (jaune, Clausier Personnel) →
 `AVISO_EDIT_CLASS` (crayon jaune) → `AVISO_ICON_CLASS` (bleue, Clausier Commun) →
+`AVISO_EDIT_COMMUN_CLASS` (crayon bleu, mode administrateur seulement : proposition à la revue) →
 `AVISO_SITESECURITE_CLASS` → `AVISO_LEGIFRANCE_CLASS` → `AVISO_IMPORT_CLASS` (verte, DatAviso AI)
 
 - Le « + » et l'icône jaune occupent la même place et ne coexistent jamais : le « + » n'apparaît
@@ -275,7 +276,7 @@ et **Version cible**, qui groupe ce qui part dans un même envoi.
     changé, rappeler le redéploiement « Nouvelle version » (section Apps Script).
   - **« push store »** : d'abord « push gh » si le travail n'est pas sur `main`, puis, depuis
     `main`, le zip du paquet seul (`zip -r … manifest.json *.js *.html *.css icons -x '*.DS_Store'`,
-    soit 36 entrées depuis la v2.36.9 (`regles.js`), dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
+    soit 37 entrées depuis la v2.41.0 (`icons/edit-commun16.svg`), dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
     `snippet-expander-vX.Y.Z.zip`. Puis, par **Claude in Chrome** dans le Chrome de l'utilisateur
     (déjà connecté au Developer Dashboard) : fiche de l'extension > Package > envoi du zip,
     contrôle que la version affichée est la nouvelle, **Submit for review**. Avant : vérifier que

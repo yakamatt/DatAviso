@@ -39,6 +39,8 @@ const AVISO_IMPORT_CLASS = 'snippet-expander-aviso-import';
 const AVISO_ADD_CLASS = 'snippet-expander-aviso-add';
 const AVISO_LOCAL_CLASS = 'snippet-expander-aviso-local';
 const AVISO_EDIT_CLASS = 'snippet-expander-aviso-edit';
+// Crayon bleu, mode administrateur seulement : propose une nouvelle version du snippet commun.
+const AVISO_EDIT_COMMUN_CLASS = 'snippet-expander-aviso-edit-commun';
 // Hors de AVISO_ORDER : la corbeille flotte au bord droit de la cellule, à l'écart de la rangée.
 const AVISO_CLEAR_CLASS = 'snippet-expander-aviso-clear';
 // Groupe de liens SGO / SharePoint / Explorateur d'une affaire (liste Plans Affaires, barre bleue).
@@ -50,7 +52,7 @@ const AVISO_AVIS_CLASS = 'snippet-expander-aviso-avis';
 // place et ne coexistent jamais : le "+" n'apparaît que sur une ligne sans snippet local.
 const AVISO_ORDER = [
   AVISO_ADD_CLASS, AVISO_LOCAL_CLASS, AVISO_EDIT_CLASS,
-  AVISO_ICON_CLASS, AVISO_SITESECURITE_CLASS, AVISO_LEGIFRANCE_CLASS, AVISO_IMPORT_CLASS
+  AVISO_ICON_CLASS, AVISO_EDIT_COMMUN_CLASS, AVISO_SITESECURITE_CLASS, AVISO_LEGIFRANCE_CLASS, AVISO_IMPORT_CLASS
 ];
 
 function isAvisoSite() {
@@ -137,7 +139,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.snippets) {
     SNIPPETS = changes.snippets.newValue || [];
     rebuildActiveSnippets();
-    if (isAvisoSite()) retirerIconesAviso([AVISO_ICON_CLASS]);
+    if (isAvisoSite()) retirerIconesAviso([AVISO_ICON_CLASS, AVISO_EDIT_COMMUN_CLASS]);
   }
   // Un snippet local créé, modifié ou supprimé (fenêtre d'édition, page Paramètres) : le "+",
   // l'icône jaune et le crayon dépendent tous trois de son existence.
@@ -589,6 +591,31 @@ function insertAvisoEditIcon(container, snippet) {
     e.stopPropagation();
     ouvrirEditeurLocal(snippet.trigger, snippet.content, true);
     compterUsage('aviso_crayon');
+  });
+
+  placerIcone(container, btn);
+}
+
+// Crayon bleu, à droite de l'icône bleue, en mode administrateur : ouvre la fenêtre « Proposer
+// au Clausier Commun » sur le texte actuel. Rien n'est écrit dans « Snippets » (invariant 1) :
+// la version modifiée arrive dans la revue, en tête, et ne remplace le texte commun qu'avec
+// « Appliquer les décisions ». Comme le « + » d'un champ retenu, un clic simulé par la page
+// (isTrusted faux) n'obtient pas de jeton.
+function insertAvisoEditCommunIcon(container, snippet) {
+  if (container.querySelector('.' + AVISO_EDIT_COMMUN_CLASS)) return;
+
+  const btn = creerBoutonAviso(AVISO_EDIT_COMMUN_CLASS, 'icons/edit-commun16.svg', `Modifier ${snippet.trigger}`);
+  btn.title = `Modifier le snippet "${snippet.trigger}" du Clausier Commun (proposition à la revue)`;
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    compterUsage('aviso_crayon_commun');
+    if (!e.isTrusted) return;
+    chrome.runtime.sendMessage({ type: 'JETON_PROPOSITION' }, (r) => {
+      if (chrome.runtime.lastError || !r || !r.ok) return;
+      champClicDroit = null; // pas de champ à retenir : la ligne Aviso porte déjà ses icônes
+      ouvrirCreationClicDroit('commun', snippet.content, r.jeton, snippet.trigger);
+    });
   });
 
   placerIcone(container, btn);
@@ -2189,6 +2216,7 @@ function scanAvisoTable() {
 
     const match = SNIPPETS_PAR_CODE.get(refCode);
     if (match) insertAvisoIcon(container, dispoCell, match);
+    if (match && MODE_ADMIN) insertAvisoEditCommunIcon(container, match);
 
     liensReglementairesLigne(refCell.textContent, refCode, articlesHab.get(tr))
       .forEach(lien => insertAvisoLawLink(container, lien));
@@ -2299,6 +2327,9 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
   const champTrigger = root.getElementById('declencheur');
   const textarea = root.getElementById('contenu');
   const aussiPerso = root.getElementById('aussi-perso');
+  // Déjà dans le Clausier Commun : une copie personnelle masquerait ensuite au clavier la version
+  // adoptée par la revue. Décochée d'office, elle reste possible.
+  aussiPerso.checked = !SNIPPETS_PAR_CODE.get(triggerToRefCode(triggerInitial));
   const erreurEl = root.querySelector('.erreur');
   const btnEnregistrer = root.querySelector('.enregistrer');
   textarea.value = contenuInitial || '';
@@ -2724,6 +2755,7 @@ function chargerChampsRetenus() {
     CHAMPS_RETENUS = r.champsRetenus || [];
     MODE_ADMIN = !!r.adminCode;
     majSuiviChamps();
+    if (isAvisoSite()) retirerIconesAviso([AVISO_EDIT_COMMUN_CLASS]);
   });
 }
 chrome.storage.onChanged.addListener((changes, area) => {
