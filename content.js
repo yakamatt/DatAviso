@@ -606,7 +606,8 @@ function insertAvisoEditCommunIcon(container, snippet) {
   if (container.querySelector('.' + AVISO_EDIT_COMMUN_CLASS)) return;
 
   const btn = creerBoutonAviso(AVISO_EDIT_COMMUN_CLASS, 'icons/edit-commun16.svg', `Modifier ${snippet.trigger}`);
-  btn.title = `Modifier le snippet "${snippet.trigger}" du Clausier Commun`;
+  // Texte brut, tel qu'il s'ouvrira dans la fenêtre ({date}… non résolus).
+  btn.title = `Modifier le snippet "${snippet.trigger}" du Clausier Commun :\n${tronquerPourInfobulle(snippet.content)}`;
   btn.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
