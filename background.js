@@ -293,7 +293,7 @@ const STATS_CLES = [
   'nettoyage_ouvrir_dossier', 'nettoyage_copier_nom', 'provisoires_tout_supprimer',
   'admin_activation', 'admin_desactivation', 'admin_installations_vues', 'admin_revue_tableau', 'admin_reforme_verifier', 'admin_reforme_vue', 'admin_actualiser', 'admin_statistiques',
   'admin_statistiques_jour', 'admin_statistiques_intervalle',
-  'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_clic_droit_champ', 'admin_champ_plus', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
+  'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_clic_droit_champ', 'admin_champ_plus', 'admin_champ_plus_commun', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
 ];
 let fileStats = Promise.resolve();
 

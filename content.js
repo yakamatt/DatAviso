@@ -2610,6 +2610,9 @@ const iconeChampLogo = (fond, trait) => '<svg viewBox="0 0 16 16" width="16" hei
   `<path d="M9.25 8h4.5M11.75 5.75 13.9 8l-2.15 2.25" fill="none" stroke="${trait}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICONE_CHAMP_PERSO = iconeChampLogo('#f2b705', '#3d2e00');
 const ICONE_CHAMP_COMMUN = iconeChampLogo('#2d51b2', '#ffffff');
+const ICONE_CHAMP_PLUS_COMMUN = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">' +
+  '<rect x="0.5" y="0.5" width="15" height="15" rx="2.5" fill="#2d51b2"/>' +
+  '<path d="M8 4.25v7.5M4.25 8h7.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
 const CHAMP_CSS = `
   :host { all: initial; }
@@ -2628,7 +2631,8 @@ const CHAMP_CSS = `
 
 function construireRangee(champ, entree) {
   // Pour chaque déclencheur, comme dans Aviso : le « + » gris OU l'icône jaune (jamais les deux),
-  // puis l'icône bleue s'il existe un snippet commun de même déclencheur.
+  // puis l'icône bleue s'il existe un snippet commun de même déclencheur, sinon, pour le garant,
+  // le « + » bleu qui l'ajoute au Clausier Commun.
   const groupes = entree.triggers.map(trigger => ({
     trigger,
     perso: LOCAL_SNIPPETS.find(x => x.trigger === trigger),
@@ -2678,26 +2682,27 @@ function construireRangee(champ, entree) {
         apercu('Ajouter le contenu du snippet du Clausier Personnel', trouverPerso, g.trigger),
         inserer(trouverPerso, 'admin_champ_perso')));
     } else {
-      // La phrase créée est proposée au Clausier Commun (revue du tableau) et gardée dans le
-      // Clausier Personnel : centralisée dans le Sheets sans attendre la sauvegarde. Un clic
-      // simulé par la page (isTrusted faux) n'obtient pas de jeton de proposition.
+      // Le « + » gris crée la phrase dans le Clausier Personnel, chez tous, garant compris (#193).
       groupe.appendChild(bouton(ICONE_CHAMP_PLUS,
-        () => MODE_ADMIN ? `Créer la phrase "${g.trigger}" de ce champ et la proposer au Clausier Commun`
-          : `Créer la phrase "${g.trigger}" de ce champ dans votre Clausier Personnel`,
+        () => `Créer la phrase "${g.trigger}" de ce champ dans votre Clausier Personnel`,
         (e) => {
           champClicDroit = champ;
           compterUsage('admin_champ_plus');
-          if (!e.isTrusted) return;
-          chrome.runtime.sendMessage({ type: 'JETON_PROPOSITION' }, (r) => {
-            const jeton = !chrome.runtime.lastError && r && r.ok ? r.jeton : null;
-            ouvrirCreationClicDroit(jeton ? 'commun' : 'perso', '', jeton, g.trigger);
-          });
+          if (e.isTrusted) ouvrirCreationClicDroit('perso', '', null, g.trigger);
         }));
     }
     if (g.commun) {
       groupe.appendChild(bouton(ICONE_CHAMP_COMMUN,
         apercu('Ajouter le contenu du snippet du Clausier Commun', trouverCommun, g.trigger),
         inserer(trouverCommun, 'admin_champ_commun')));
+    } else if (MODE_ADMIN) {
+      // « + » bleu, comme dans Aviso : ajout direct dans Snippets (demande « ajouter », jeton).
+      groupe.appendChild(bouton(ICONE_CHAMP_PLUS_COMMUN,
+        () => `Ajouter le snippet "${g.trigger}" au Clausier Commun`,
+        (e) => {
+          compterUsage('admin_champ_plus_commun');
+          if (e.isTrusted) ouvrirEcritureCommun('ajouter', texteDuChamp(champ), g.trigger);
+        }));
     }
     rangee.appendChild(groupe);
   });
