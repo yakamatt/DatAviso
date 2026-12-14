@@ -802,6 +802,8 @@ const STATS_LIBELLES = {
   admin_clic_droit_champ: 'Administration : clic droit, clausier activé sur un champ',
   admin_champ_plus: 'Champ désigné : « + » gris (création personnelle)',
   admin_champ_plus_commun: 'Champ désigné : « + » bleu (ajout au Clausier Commun, garant)',
+  admin_champ_crayon: 'Champ désigné : crayon jaune (modifier le Clausier Personnel)',
+  admin_champ_crayon_commun: 'Champ désigné : crayon bleu (modifier le Clausier Commun, garant)',
   admin_champ_perso: 'Champ désigné : icône jaune (Clausier Personnel)',
   admin_champ_commun: 'Champ désigné : icône bleue (Clausier Commun)',
   admin_champ_oubli: 'Administration : champ désigné retiré'

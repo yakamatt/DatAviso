@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.43.2 — 2026-12-14
+- **Champs désignés : crayons jaune et bleu, comme dans Aviso** (#193). Sur un champ désigné, le crayon jaune suit l'icône jaune et modifie le snippet du Clausier Personnel, chez tous. Pour le garant, le crayon bleu suit l'icône bleue et modifie directement le texte du Clausier Commun (ancien texte copié dans `Historique`). **Recopier `Code.gs` et enregistrer** (libellés des deux nouveaux compteurs)
+
 ## v2.43.1 — 2026-12-14
 - **Champs désignés : « + » gris et « + » bleu, comme dans Aviso** (#193). Le « + » gris d'un champ désigné crée maintenant la phrase dans le Clausier Personnel chez tout le monde, garant compris (il ouvrait chez le garant une proposition au Clausier Commun). Pour le garant, un « + » bleu le suit tant que le déclencheur n'existe pas dans le Clausier Commun : il ouvre « Ajouter au Clausier Commun », prérempli avec le texte du champ, et ajoute aussitôt le snippet à `Snippets`, sans revue. L'icône bleue le remplace ensuite, chez tous à leur prochaine synchro. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
 

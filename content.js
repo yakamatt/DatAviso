@@ -2610,6 +2610,12 @@ const iconeChampLogo = (fond, trait) => '<svg viewBox="0 0 16 16" width="16" hei
   `<path d="M9.25 8h4.5M11.75 5.75 13.9 8l-2.15 2.25" fill="none" stroke="${trait}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICONE_CHAMP_PERSO = iconeChampLogo('#f2b705', '#3d2e00');
 const ICONE_CHAMP_COMMUN = iconeChampLogo('#2d51b2', '#ffffff');
+const iconeChampCrayon = (fond, trait) => '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">' +
+  `<rect x="0.5" y="0.5" width="15" height="15" rx="2.5" fill="${fond}"/>` +
+  `<path d="M4 12l.6-2.6 5.9-5.9a1.2 1.2 0 0 1 1.7 0l.3.3a1.2 1.2 0 0 1 0 1.7l-5.9 5.9z" fill="none" stroke="${trait}" stroke-width="1.4" stroke-linejoin="round"/>` +
+  `<path d="M9.6 4.4l2 2" stroke="${trait}" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+const ICONE_CHAMP_CRAYON = iconeChampCrayon('#f2b705', '#3d2e00');
+const ICONE_CHAMP_CRAYON_COMMUN = iconeChampCrayon('#2d51b2', '#ffffff');
 const ICONE_CHAMP_PLUS_COMMUN = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">' +
   '<rect x="0.5" y="0.5" width="15" height="15" rx="2.5" fill="#2d51b2"/>' +
   '<path d="M8 4.25v7.5M4.25 8h7.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -2681,6 +2687,15 @@ function construireRangee(champ, entree) {
       groupe.appendChild(bouton(ICONE_CHAMP_PERSO,
         apercu('Ajouter le contenu du snippet du Clausier Personnel', trouverPerso, g.trigger),
         inserer(trouverPerso, 'admin_champ_perso')));
+      // Crayon jaune, comme dans Aviso : modifier le snippet personnel.
+      groupe.appendChild(bouton(ICONE_CHAMP_CRAYON,
+        () => `Modifier le snippet "${g.trigger}" du Clausier Personnel`,
+        () => {
+          const snippet = trouverPerso();
+          if (!snippet) return;
+          compterUsage('admin_champ_crayon');
+          ouvrirEditeurLocal(snippet.trigger, snippet.content, true);
+        }));
     } else {
       // Le « + » gris crée la phrase dans le Clausier Personnel, chez tous, garant compris (#193).
       groupe.appendChild(bouton(ICONE_CHAMP_PLUS,
@@ -2695,6 +2710,16 @@ function construireRangee(champ, entree) {
       groupe.appendChild(bouton(ICONE_CHAMP_COMMUN,
         apercu('Ajouter le contenu du snippet du Clausier Commun', trouverCommun, g.trigger),
         inserer(trouverCommun, 'admin_champ_commun')));
+      // Crayon bleu du garant, comme dans Aviso : modification directe (demande « modifier », jeton).
+      if (MODE_ADMIN) {
+        groupe.appendChild(bouton(ICONE_CHAMP_CRAYON_COMMUN,
+          () => `Modifier le snippet "${g.trigger}" du Clausier Commun`,
+          (e) => {
+            const snippet = trouverCommun();
+            compterUsage('admin_champ_crayon_commun');
+            if (snippet && e.isTrusted) ouvrirEcritureCommun('modifier', snippet.content, snippet.trigger);
+          }));
+      }
     } else if (MODE_ADMIN) {
       // « + » bleu, comme dans Aviso : ajout direct dans Snippets (demande « ajouter », jeton).
       groupe.appendChild(bouton(ICONE_CHAMP_PLUS_COMMUN,
