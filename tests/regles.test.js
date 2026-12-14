@@ -148,3 +148,29 @@ test('Champs désignés : retenirChamp_ / oublierChamp_ / lireChamps_', () => {
   appel('oublierChamp_', champ);
   assert.deepEqual(JSON.parse(JSON.stringify(ex('lireChamps_()'))), []);
 });
+
+// Crayon bleu > Supprimer (#193) : la ligne quitte Snippets, son texte passe dans Historique.
+test('supprimerClausierCommun_ : trace dans Historique, refus si le texte a changé', () => {
+  ex(`(() => {
+    const onglets = {};
+    const onglet = (lignes) => ({
+      getDataRange: () => ({ getValues: () => lignes.map(l => l.map(v => String(v).replace(/^'/, ''))) }),
+      appendRow: (r) => lignes.push(r.slice()), setFrozenRows() {}, deleteRow: (n) => lignes.splice(n - 1, 1),
+      isSheetHidden: () => true, hideSheet() {}, lignes
+    });
+    onglets.Snippets = onglet([['trigger', 'content'], ['/GN4', 'Texte A'], ['/CO24', 'Texte B']]);
+    globalThis.ONGLETS_TEST = onglets;
+    globalThis.SpreadsheetApp = { getActiveSpreadsheet: () => ({
+      getSheetByName: (n) => onglets[n] || null,
+      insertSheet: (n) => (onglets[n] = onglet([])) }) };
+    globalThis.LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) };
+    globalThis.Utilities = { formatDate: () => '2026-12-14 09:00' };
+    globalThis.Session = { getScriptTimeZone: () => 'Europe/Paris' };
+  })()`);
+  const appel = (b) => ex(`supprimerClausierCommun_(${JSON.stringify(b)})`);
+  assert.equal(appel({ trigger: '/GN4', ancien: 'Autre texte' }).ok, false);
+  assert.equal(appel({ trigger: '/GN4', ancien: 'Texte A' }).ok, true);
+  assert.deepEqual(JSON.parse(ex('JSON.stringify(ONGLETS_TEST.Snippets.lignes.map(l => l[0]))')), ['trigger', '/CO24']);
+  assert.deepEqual(JSON.parse(ex('JSON.stringify(ONGLETS_TEST.Historique.lignes.at(-1).slice(1))')), ["'/GN4", "'Texte A", '']);
+  assert.equal(appel({ trigger: '/GN4', ancien: 'Texte A' }).ok, false);
+});

@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.44.0 — 2026-12-14
+- **Mode administrateur : supprimer un snippet du Clausier Commun depuis le crayon bleu** (choix du garant, #193). La fenêtre « Modifier le Clausier Commun », dans Aviso comme sur un champ désigné, a maintenant un bouton **🗑️ Supprimer**, comme celle du Clausier Personnel. Après confirmation, la ligne quitte aussitôt `Snippets` (chez chaque utilisateur à sa prochaine synchro), et son texte est copié dans `Historique` pour pouvoir la recréer. Rien n'est supprimé si le texte commun a changé depuis l'ouverture de la fenêtre. Revers : un code administrateur qui fuirait permettrait aussi de supprimer des snippets communs (chacun reste dans `Historique`). **Recopier `Code.gs` et redéployer en « Nouvelle version »** : sans cela, Supprimer répond « Demande inconnue : supprimer » et rien ne change
+
 ## v2.43.2 — 2026-12-14
 - **Champs désignés : crayons jaune et bleu, comme dans Aviso** (#193). Sur un champ désigné, le crayon jaune suit l'icône jaune et modifie le snippet du Clausier Personnel, chez tous. Pour le garant, le crayon bleu suit l'icône bleue et modifie directement le texte du Clausier Commun (ancien texte copié dans `Historique`). **Recopier `Code.gs` et enregistrer** (libellés des deux nouveaux compteurs)
 
