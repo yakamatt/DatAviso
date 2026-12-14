@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.43.0 — 2026-12-14
+- **Les champs désignés par le garant s'affichent chez tous les utilisateurs** (#193). Jusqu'ici, un champ retenu au clic droit (« Activer le clausier sur ce champ », ou création d'un snippet) n'était connu que du poste du garant, en mode administrateur : les autres utilisateurs ne voyaient rien. Il est maintenant enregistré dans un nouvel onglet `Champs` du Google Sheets (adresse de la page sans paramètres, emplacement du champ, déclencheurs), relu par chaque extension à la synchro. Sur ce champ, chacun voit le « + » gris (créer sa phrase dans son Clausier Personnel) ou l'icône jaune, puis l'icône bleue si le snippet existe dans le Clausier Commun. Aucun snippet n'est nécessaire dans `Snippets` pour désigner un champ. Le ✕ (garant seulement) retire la ligne de `Champs` ; le garant peut aussi corriger l'onglet à la main (déclencheurs séparés par des espaces). Les champs déjà retenus sur le poste du garant restent affichés chez lui seul : les réactiver au clic droit pour les partager. **Recopier `Code.gs` et redéployer en « Nouvelle version »** (API v8) : sans cela, aucun champ ne s'affiche et la désignation répond « Demande inconnue : champ »
+
 ## v2.42.1 — 2026-12-11
 - **Le « + » bleu s'affiche sur toutes les lignes sans snippet commun.** La v2.42.0 le réservait aux codes ERP (« GN 4 », « CO 24 ») : il manquait sur les rubriques de solidité, les articles BUP « R.4216-n », les « Art. N » d'habitation ou de HAND et les titres, là où le « + » gris apparaît. Il suit maintenant le « + » gris. Le script accepte tout déclencheur « / » suivi d'au moins deux caractères sans espace, toujours jamais par-dessus un snippet existant. **Recopier `Code.gs` et redéployer en « Nouvelle version »**
 

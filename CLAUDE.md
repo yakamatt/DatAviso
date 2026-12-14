@@ -56,7 +56,7 @@ de « simplifier ».
    déclencheur absent, « / » suivi d'au moins deux caractères sans espace (`/GN4`), et
    rien ne supprime de ligne : un code administrateur qui fuit peut écrire des textes, pas
    injecter un déclencheur « e ».
-2. **`doPost` n'accepte que `backup`, `stats` et `admin`, chacun confiné à son onglet.** Une version
+2. **`doPost` n'accepte que `backup`, `stats` et `admin`, chacun confiné à ses onglets.** Une version
    ancienne faisait `clearContents()` puis réécrivait : un POST vers un script non redéployé a
    réellement vidé le tableau (v2.15.0). `sauvegarderClausier_` met à jour une ligne par couple
    `Ref_User` + déclencheur dans `Local_Snippets_Backup`, `enregistrerStatistiques_` une ligne par
@@ -65,7 +65,8 @@ de « simplifier ».
    l'extension, dont le code est public). Il lit, et écrit deux fois : la proposition du garant,
    par `sauvegarderClausier_` sous le `Ref_User` réservé `GARANT-ADMIN` (refusé à la sauvegarde
    publique), qui n'atteint `Snippets` que par la revue ; et `modifierClausierCommun_` /
-   `ajouterClausierCommun_` (invariant 1). **Tout texte d'utilisateur écrit dans
+   `ajouterClausierCommun_` (invariant 1) ; enfin `retenirChamp_` / `oublierChamp_`, dans l'onglet
+   `Champs` seul (#193). **Tout texte d'utilisateur écrit dans
    une cellule passe par `texteBrut_`** : sans l'apostrophe qu'elle ajoute, Sheets lit « => voir
    plan » comme une formule (#ERROR!, texte perdu, puis propagé au Clausier Commun par la revue).
 3. **Sonder avant d'écrire.** La sauvegarde fait un GET `?probe=backup`, les statistiques
@@ -209,11 +210,14 @@ saisi dans Paramètres avancés, retenu dans `storage.local` (`adminCode`, ce po
 présenté à chaque demande `admin` dans le corps du POST, après la sonde `?probe=admin`. Seul un
 code **refusé** est oublié (`refuse`), jamais un blocage temporaire (10 essais / 15 min, pour tous).
 - Les pages de l'extension seules envoient le message `ADMIN` ; le script de contenu n'a droit qu'à
-  `proposer`, `modifier` et `ajouter`, avec le jeton à usage unique remis à un vrai clic (`storage.session`).
+  `proposer`, `modifier`, `ajouter`, `champ` et `oublier-champ`, avec le jeton à usage unique remis à un vrai clic (`storage.session`).
 - Badge : un seul texte, une seule couleur dans Chrome. Total, rouge s'il y a une installation
   nouvelle, sinon jaune ; détail dans l'infobulle et le popup. Installation = premier jour de
   `Statistiques` d'un `Ref_User` ; « Vu » retient la date (`adminDepuis`) et les refs du jour.
-- Champs retenus (`champsRetenus`, storage.local, jamais envoyés) : page = origine + chemin,
+- Champs désignés (#193) : onglet `Champs` du Sheets (page, sélecteur, déclencheurs), écrit par les
+  demandes `champ` / `oublier-champ`, lu par tous (`?champs=1`, à chaque `pullFromSheet`, clé
+  `champsCommuns`) ; la rangée s'affiche chez tous, le ✕ chez le garant seul. Les anciens
+  `champsRetenus` (storage.local, avant v2.43.0) ne s'affichent plus qu'au garant. Page = origine + chemin,
   sélecteur unique (`selecteurDuChamp`). Icônes d'Aviso par déclencheur (« + » gris ou jaune, puis
   bleue), en SVG écrit dans content.js (`ICONE_CHAMP_*`) : rendre les fichiers d'icônes « web
   accessible » à tous les sites laisserait toute page détecter l'extension. Shadow DOM sur `<body>`, position absolue,
@@ -224,7 +228,7 @@ code **refusé** est oublié (`refuse`), jamais un blocage temporaire (10 essais
 
 ## Apps Script
 
-`API_VERSION` dans `Code.gs` (v7 aujourd'hui) est la poignée de main avec l'extension. Après
+`API_VERSION` dans `Code.gs` (v8 aujourd'hui) est la poignée de main avec l'extension. Après
 **toute** modification : Déployer > Gérer les déploiements > crayon > **« Nouvelle version »**.
 Choisir « Version la plus récente » laisse l'ancien code en service — c'est l'erreur classique, le
 guide complet est en commentaire en tête de `Code.gs`.

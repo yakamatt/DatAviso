@@ -161,7 +161,10 @@ function json_(obj) {
 // s'en servait plus depuis la v2.18.0.
 // Version 7 : POST {action:"admin"} pour le mode administrateur, sondé par ?probe=admin. Lecture
 // seule ; un script resté en version 6 répond « Action inconnue » et le mode reste inactif.
-const API_VERSION = 7;
+// Version 8 : onglet "Champs" (#193), champs de saisie désignés par le garant, lus par tous avec
+// ?champs=1 et écrits par les demandes admin "champ" et "oublier-champ". Un script resté en
+// version 7 renvoie le tableau des snippets à cette lecture : l'extension n'affiche alors aucun champ.
+const API_VERSION = 8;
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.probe === 'backup') {
@@ -172,6 +175,9 @@ function doGet(e) {
   }
   if (e && e.parameter && e.parameter.probe === 'admin') {
     return json_({ ok: true, api: 'admin', version: API_VERSION });
+  }
+  if (e && e.parameter && e.parameter.champs) {
+    return json_({ ok: true, api: 'champs', champs: lireChamps_() });
   }
 
   const sheet = getSheet_();
@@ -794,10 +800,10 @@ const STATS_LIBELLES = {
   admin_clic_droit_perso: 'Administration : clic droit, snippet personnel',
   admin_clic_droit_commun: 'Administration : clic droit, proposition au Clausier Commun',
   admin_clic_droit_champ: 'Administration : clic droit, clausier activé sur un champ',
-  admin_champ_plus: 'Administration : champ retenu, « + » (création)',
-  admin_champ_perso: 'Administration : champ retenu, icône jaune (Clausier Personnel)',
-  admin_champ_commun: 'Administration : champ retenu, icône bleue (Clausier Commun)',
-  admin_champ_oubli: 'Administration : champ retenu oublié'
+  admin_champ_plus: 'Champ désigné : « + » (création)',
+  admin_champ_perso: 'Champ désigné : icône jaune (Clausier Personnel)',
+  admin_champ_commun: 'Champ désigné : icône bleue (Clausier Commun)',
+  admin_champ_oubli: 'Administration : champ désigné retiré'
 };
 
 function getStatsSheet_() {
@@ -1074,7 +1080,91 @@ function administrer_(body) {
   if (body.demande === 'proposer') return proposerAuClausierCommun_(body);
   if (body.demande === 'modifier') return modifierClausierCommun_(body);
   if (body.demande === 'ajouter') return ajouterClausierCommun_(body);
+  if (body.demande === 'champ') return retenirChamp_(body);
+  if (body.demande === 'oublier-champ') return oublierChamp_(body);
   return { ok: false, api: 'admin', error: 'Demande inconnue : ' + body.demande };
+}
+
+// ---------- Champs désignés par le garant (#193) ----------
+// Onglet "Champs" : une ligne par champ de saisie d'une page web (adresse sans paramètres +
+// sélecteur CSS), avec ses déclencheurs séparés par des espaces. Tous les utilisateurs le lisent
+// (?champs=1) et voient sur ce champ les icônes « + », jaune et bleue. Seul le garant écrit,
+// sous le code administrateur, et seulement dans cet onglet : un code qui fuirait ne pourrait
+// qu'afficher des icônes, jamais créer un snippet. Le garant peut aussi corriger l'onglet à la main.
+const CHAMPS_SHEET_NAME = 'Champs';
+const CHAMPS_HEADER = ['page', 'selecteur', 'triggers', 'Date'];
+const CHAMPS_MAX = 500;
+
+function lireChamps_() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CHAMPS_SHEET_NAME);
+  if (!sheet) return [];
+  return sheet.getDataRange().getValues().slice(1)
+    .map(r => ({ page: String(r[0]).trim(), selecteur: String(r[1]).trim(),
+      triggers: String(r[2]).split(/\s+/).filter(Boolean) }))
+    .filter(c => c.page && c.selecteur && c.triggers.length);
+}
+
+// Page : http(s), sans paramètres ni ancre (l'extension compare origine + chemin). Déclencheur :
+// sans espace, comme partout.
+function champValide_(body) {
+  const page = String(body.page || '').trim();
+  const selecteur = String(body.selecteur || '').trim();
+  if (!/^https?:\/\/[^\s?#]+$/.test(page) || page.length > 500) return null;
+  if (!selecteur || selecteur.length > 500) return null;
+  return { page, selecteur };
+}
+
+function ligneDuChamp_(sheet, champ) {
+  const lignes = sheet.getDataRange().getValues();
+  for (let i = 1; i < lignes.length; i++) {
+    if (String(lignes[i][0]).trim() === champ.page && String(lignes[i][1]).trim() === champ.selecteur) {
+      return { numero: i + 1, triggers: String(lignes[i][2]).split(/\s+/).filter(Boolean), total: lignes.length - 1 };
+    }
+  }
+  return { numero: 0, triggers: [], total: lignes.length - 1 };
+}
+
+// Ajoute un déclencheur au champ (crée la ligne au besoin). « ancien » : déclencheur remplacé
+// quand le garant l'a renommé dans la fenêtre du « + ». « siNouveau » : rien si le champ en a déjà.
+function retenirChamp_(body) {
+  const champ = champValide_(body);
+  const trigger = String(body.trigger || '').trim();
+  const ancien = String(body.ancien || '').trim();
+  if (!champ) return { ok: false, api: 'admin', error: 'Page ou champ invalide' };
+  if (!trigger || /\s/.test(trigger) || trigger.length > 100) return { ok: false, api: 'admin', error: 'Déclencheur invalide' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = feuille_(CHAMPS_SHEET_NAME, CHAMPS_HEADER);
+    const ligne = ligneDuChamp_(sheet, champ);
+    if (body.siNouveau && ligne.triggers.length) return { ok: true, api: 'admin', etat: 'deja' };
+    if (!ligne.numero && ligne.total >= CHAMPS_MAX) return { ok: false, api: 'admin', error: 'Trop de champs désignés' };
+    const triggers = ligne.triggers.filter(t => t !== ancien);
+    if (!triggers.includes(trigger)) triggers.push(trigger);
+    const date = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+    const valeurs = [[texteBrut_(champ.page), texteBrut_(champ.selecteur), texteBrut_(triggers.join(' ')), date]];
+    if (ligne.numero) sheet.getRange(ligne.numero, 1, 1, 4).setValues(valeurs);
+    else sheet.appendRow(valeurs[0]);
+    return { ok: true, api: 'admin', etat: 'ok' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Le ✕ du garant : la ligne du champ disparaît. Les snippets restent dans les clausiers.
+function oublierChamp_(body) {
+  const champ = champValide_(body);
+  if (!champ) return { ok: false, api: 'admin', error: 'Page ou champ invalide' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CHAMPS_SHEET_NAME);
+    const ligne = sheet ? ligneDuChamp_(sheet, champ) : { numero: 0 };
+    if (ligne.numero) sheet.deleteRow(ligne.numero);
+    return { ok: true, api: 'admin' };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // Clic droit « Proposer au Clausier Commun » : une ligne de sauvegarde au nom du garant, que la

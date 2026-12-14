@@ -118,3 +118,33 @@ test('Légifrance BUP : R. 144 du CCH et R4216 conservés', () => {
   assert.equal(url('144', '21'), null);
   assert.equal(url('4216', '10'), base + '18532420');
 });
+
+// Onglet "Champs" (#193) : désigner, renommer un déclencheur, ne pas doubler, retirer.
+test('Champs désignés : retenirChamp_ / oublierChamp_ / lireChamps_', () => {
+  ex(`(() => {
+    const lignes = [];
+    const feuille = {
+      getDataRange: () => ({ getValues: () => lignes.map(l => l.map(v => String(v).replace(/^'/, ''))) }),
+      appendRow: (r) => lignes.push(r.slice()), setFrozenRows() {},
+      getRange: (n) => ({ setValues: (v) => { lignes[n - 1] = v[0].slice(); } }),
+      deleteRow: (n) => lignes.splice(n - 1, 1)
+    };
+    let existe = false;
+    globalThis.SpreadsheetApp = { getActiveSpreadsheet: () => ({
+      getSheetByName: () => existe ? feuille : null,
+      insertSheet: () => { existe = true; return feuille; } }) };
+    globalThis.LockService = { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) };
+    globalThis.Utilities = { formatDate: () => '2026-12-14 08:00' };
+    globalThis.Session = { getScriptTimeZone: () => 'Europe/Paris' };
+  })()`);
+  const champ = { page: 'https://exemple.fr/form', selecteur: '#remarque' };
+  const appel = (f, b) => ex(`${f}(${JSON.stringify(b)})`);
+  assert.equal(appel('retenirChamp_', { ...champ, trigger: '/a', siNouveau: true }).etat, 'ok');
+  assert.equal(appel('retenirChamp_', { ...champ, trigger: '/b', siNouveau: true }).etat, 'deja');
+  appel('retenirChamp_', { ...champ, trigger: '/c' });
+  appel('retenirChamp_', { ...champ, trigger: '/d', ancien: '/a' });
+  assert.deepEqual(JSON.parse(JSON.stringify(ex('lireChamps_()'))), [{ ...champ, triggers: ['/c', '/d'] }]);
+  assert.equal(appel('retenirChamp_', { page: 'javascript:alert(1)', selecteur: 'x', trigger: '/a' }).ok, false);
+  appel('oublierChamp_', champ);
+  assert.deepEqual(JSON.parse(JSON.stringify(ex('lireChamps_()'))), []);
+});
