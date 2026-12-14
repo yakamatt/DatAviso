@@ -107,6 +107,17 @@ function trouverSnippet(actifs, avant) {
   return actifs.find(s => avant.endsWith(s.trigger));
 }
 
+// ---------- Page d'un champ désigné (#199) ----------
+
+// motif : la page de l'onglet "Champs" (origine + chemin, sans paramètres). Une « * » y vaut
+// n'importe quelle suite de caractères, « / » compris : ".../diffusions/*new*" couvre
+// ".../diffusions/4293306/new". Sans étoile, comparaison exacte, comme avant.
+function pageCorrespond(motif, page) {
+  if (!String(motif).includes('*')) return motif === page;
+  const corps = String(motif).split('*').map(m => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*');
+  return new RegExp('^' + corps + '$').test(page);
+}
+
 // ---------- Compteur de relecture d'un rapport Aviso (#171) ----------
 
 // « Sans objet » et « Hors mission » se passent de dispositions, et couvrent les lignes filles.
