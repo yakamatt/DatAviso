@@ -804,6 +804,7 @@ const STATS_LIBELLES = {
   admin_champ_plus_commun: 'Champ désigné : « + » bleu (ajout au Clausier Commun, garant)',
   admin_champ_crayon: 'Champ désigné : crayon jaune (modifier le Clausier Personnel)',
   admin_champ_crayon_commun: 'Champ désigné : crayon bleu (modifier le Clausier Commun, garant)',
+  admin_supprimer_commun: 'Administration : snippet supprimé du Clausier Commun',
   admin_champ_perso: 'Champ désigné : icône jaune (Clausier Personnel)',
   admin_champ_commun: 'Champ désigné : icône bleue (Clausier Commun)',
   admin_champ_oubli: 'Administration : champ désigné retiré'
@@ -1013,9 +1014,9 @@ function syntheseStatistiques_(periode) {
 // quart d'heure, tous appelants confondus). Au-delà, le mode administrateur est suspendu pour
 // tous pendant ce quart d'heure, y compris le garant : c'est le prix de l'absence de comptes.
 //
-// Le mode administrateur ne supprime jamais de ligne dans "Snippets" et n'y crée que des
-// déclencheurs en forme de code de Référentiel : un code qui fuit ne permet pas d'injecter un
-// déclencheur « e ». Ses écritures : "proposer" ajoute une ligne dans "Local_Snippets_Backup"
+// Le mode administrateur ne crée dans "Snippets" que des déclencheurs en forme de code de
+// Référentiel : un code qui fuit ne permet pas d'injecter un déclencheur « e ». Il peut en revanche
+// réécrire ou supprimer une ligne ("modifier", "supprimer"), toujours copiée dans "Historique". Ses écritures : "proposer" ajoute une ligne dans "Local_Snippets_Backup"
 // (elle n'atteint le Clausier Commun que par la revue), "modifier" remplace le texte d'un snippet
 // commun existant, "ajouter" crée un snippet commun absent (voir modifierClausierCommun_ et
 // ajouterClausierCommun_). Un code qui fuit permet donc d'écrire des textes communs : le
@@ -1083,6 +1084,7 @@ function administrer_(body) {
   if (body.demande === 'proposer') return proposerAuClausierCommun_(body);
   if (body.demande === 'modifier') return modifierClausierCommun_(body);
   if (body.demande === 'ajouter') return ajouterClausierCommun_(body);
+  if (body.demande === 'supprimer') return supprimerClausierCommun_(body);
   if (body.demande === 'champ') return retenirChamp_(body);
   if (body.demande === 'oublier-champ') return oublierChamp_(body);
   return { ok: false, api: 'admin', error: 'Demande inconnue : ' + body.demande };
@@ -1183,8 +1185,8 @@ function proposerAuClausierCommun_(body) {
 
 // Crayon bleu d'Aviso : le garant remplace le texte d'un snippet commun sans passer par la revue
 // (choix du garant, v2.41.1). Seule écriture de l'extension dans "Snippets", et seulement sous le
-// code administrateur : jamais de création ni de suppression de ligne (un code qui fuit ne peut
-// pas ajouter un déclencheur « e »), l'ancien texte copié dans "Historique", et rien si le texte
+// code administrateur : jamais de création de ligne ici (un code qui fuit ne peut pas ajouter
+// un déclencheur « e »), l'ancien texte copié dans "Historique", et rien si le texte
 // a changé depuis l'ouverture de la fenêtre (« ancien »), comme « Appliquer les décisions ».
 function modifierClausierCommun_(body) {
   const content = String(body.content || '');
@@ -1229,6 +1231,29 @@ function ajouterClausierCommun_(body) {
     feuille_(HISTORIQUE_SHEET_NAME, ['Date', 'Déclencheur', 'Ancien texte', 'Nouveau texte'])
       .appendRow([date, texteBrut_(trigger), '', texteBrut_(content)]);
     getSheet_().appendRow([texteBrut_(trigger), texteBrut_(content)]);
+    masquerOngletsGarant_();
+    return { ok: true, api: 'admin' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// « Supprimer » de la fenêtre du crayon bleu (choix du garant, #193) : la ligne quitte
+// "Snippets", son texte est copié dans "Historique" (nouveau texte vide) pour pouvoir la
+// recréer, et rien n'est supprimé si le texte a changé depuis l'ouverture de la fenêtre.
+function supprimerClausierCommun_(body) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const commun = lireSnippetsCommuns_()[cleDeclencheur_(body.trigger)];
+    if (!commun) return { ok: false, api: 'admin', error: 'Déclencheur absent du Clausier Commun' };
+    if (texteNormalise_(commun.content) !== texteNormalise_(body.ancien)) {
+      return { ok: false, api: 'admin', error: 'Texte commun modifié entre-temps : actualisez, puis recommencez' };
+    }
+    const date = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+    feuille_(HISTORIQUE_SHEET_NAME, ['Date', 'Déclencheur', 'Ancien texte', 'Nouveau texte'])
+      .appendRow([date, texteBrut_(commun.trigger), texteBrut_(commun.content), '']);
+    getSheet_().deleteRow(commun.ligne);
     masquerOngletsGarant_();
     return { ok: true, api: 'admin' };
   } finally {

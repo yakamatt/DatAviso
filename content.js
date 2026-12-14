@@ -2349,6 +2349,7 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
         <label class="case" ${commun && !direct ? '' : 'hidden'}><input type="checkbox" id="aussi-perso" checked /> L'ajouter aussi à mon Clausier Personnel, pour m'en servir dès maintenant</label>
         <p class="erreur" hidden></p>
         <div class="actions">
+          ${mode === 'modifier' ? '<button type="button" class="supprimer">🗑️ Supprimer</button>' : ''}
           <span class="espace"></span>
           <button type="button" class="annuler">Annuler</button>
           <button type="button" class="enregistrer">${commun && !direct ? 'Proposer' : 'Enregistrer'}</button>
@@ -2424,6 +2425,20 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
 
   btnEnregistrer.addEventListener('click', enregistrer);
   root.querySelector('.annuler').addEventListener('click', annuler);
+  // Crayon bleu : suppression directe du snippet commun (demande « supprimer », même jeton).
+  const btnSupprimer = root.querySelector('.supprimer');
+  if (btnSupprimer) btnSupprimer.addEventListener('click', async () => {
+    if (!confirm(`Supprimer le snippet "${triggerInitial}" du Clausier Commun, chez tous les utilisateurs ?\n(Son texte est gardé dans l'onglet « Historique ».)`)) return;
+    compterUsage('admin_supprimer_commun');
+    btnSupprimer.disabled = btnEnregistrer.disabled = true;
+    const rep = await new Promise((resolve) => {
+      chrome.runtime.sendMessage({ type: 'ADMIN', demande: 'supprimer', jeton, trigger: triggerInitial, ancien: contenuInitial },
+        (r) => resolve(chrome.runtime.lastError ? { ok: false, error: chrome.runtime.lastError.message } : r));
+    });
+    if (rep && rep.ok) return fermer();
+    btnSupprimer.disabled = btnEnregistrer.disabled = false;
+    afficherErreur(`Suppression impossible : ${(rep && rep.error) || 'pas de réponse'}`);
+  });
   root.querySelector('.fenetre').addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); annuler(); }
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); enregistrer(); }

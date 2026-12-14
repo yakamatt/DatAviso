@@ -50,12 +50,12 @@ de « simplifier ».
    chez tous les utilisateurs (un déclencheur `e` aurait remplacé chaque « e » tapé). Ne jamais
    rouvrir d'écriture publique vers `Snippets`. Deux voies d'écriture seulement dans cet onglet : le menu
    **Clausier > Appliquer les décisions**, lancé par le garant depuis le tableau, et le crayon
-   et le « + » bleus d'Aviso (demandes admin `modifier`, v2.41.1, et `ajouter`, v2.42.0, choix du
-   garant : sans revue). Tout remplacement copie l'ancien texte dans `Historique`, et jamais s'il
-   a changé depuis qu'il a été montré (revue préparée, fenêtre ouverte). `ajouter` ne crée qu'un
-   déclencheur absent, « / » suivi d'au moins deux caractères sans espace (`/GN4`), et
-   rien ne supprime de ligne : un code administrateur qui fuit peut écrire des textes, pas
-   injecter un déclencheur « e ».
+   et le « + » bleus d'Aviso (demandes admin `modifier`, v2.41.1, `ajouter`, v2.42.0, et
+   `supprimer`, v2.44.0, choix du garant : sans revue). Tout remplacement ou suppression copie
+   l'ancien texte dans `Historique`, et jamais s'il a changé depuis qu'il a été montré (revue
+   préparée, fenêtre ouverte). `ajouter` ne crée qu'un déclencheur absent, « / » suivi d'au moins
+   deux caractères sans espace (`/GN4`) : un code administrateur qui fuit peut réécrire ou
+   supprimer des textes (tous gardés dans `Historique`), pas injecter un déclencheur « e ».
 2. **`doPost` n'accepte que `backup`, `stats` et `admin`, chacun confiné à ses onglets.** Une version
    ancienne faisait `clearContents()` puis réécrivait : un POST vers un script non redéployé a
    réellement vidé le tableau (v2.15.0). `sauvegarderClausier_` met à jour une ligne par couple
@@ -210,7 +210,7 @@ saisi dans Paramètres avancés, retenu dans `storage.local` (`adminCode`, ce po
 présenté à chaque demande `admin` dans le corps du POST, après la sonde `?probe=admin`. Seul un
 code **refusé** est oublié (`refuse`), jamais un blocage temporaire (10 essais / 15 min, pour tous).
 - Les pages de l'extension seules envoient le message `ADMIN` ; le script de contenu n'a droit qu'à
-  `proposer`, `modifier`, `ajouter`, `champ` et `oublier-champ`, avec le jeton à usage unique remis à un vrai clic (`storage.session`).
+  `proposer`, `modifier`, `ajouter`, `supprimer`, `champ` et `oublier-champ`, avec le jeton à usage unique remis à un vrai clic (`storage.session`).
 - Badge : un seul texte, une seule couleur dans Chrome. Total, rouge s'il y a une installation
   nouvelle, sinon jaune ; détail dans l'infobulle et le popup. Installation = premier jour de
   `Statistiques` d'un `Ref_User` ; « Vu » retient la date (`adminDepuis`) et les refs du jour.
