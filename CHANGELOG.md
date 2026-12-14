@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.44.1 — 2026-12-14
+- **Champs désignés : une « * » dans l'adresse de la page couvre plusieurs pages** (#199). Dans la colonne `page` de l'onglet `Champs`, le garant peut remplacer à la main une partie variable de l'adresse par une étoile : `https://aviso2.bureauveritas.com/diffusions/*new*` vaut pour `…/diffusions/4293306/new`, `…/diffusions/4206955/new?go_to=…`, etc. L'étoile remplace n'importe quelle suite de caractères ; les paramètres après « ? » sont toujours ignorés. Le « + » et le ✕ d'un champ ainsi désigné modifient cette même ligne. Sans étoile, rien ne change. Rien à recopier dans `Code.gs`
+
 ## v2.44.0 — 2026-12-14
 - **Mode administrateur : supprimer un snippet du Clausier Commun depuis le crayon bleu** (choix du garant, #193). La fenêtre « Modifier le Clausier Commun », dans Aviso comme sur un champ désigné, a maintenant un bouton **🗑️ Supprimer**, comme celle du Clausier Personnel. Après confirmation, la ligne quitte aussitôt `Snippets` (chez chaque utilisateur à sa prochaine synchro), et son texte est copié dans `Historique` pour pouvoir la recréer. Rien n'est supprimé si le texte commun a changé depuis l'ouverture de la fenêtre. Revers : un code administrateur qui fuirait permettrait aussi de supprimer des snippets communs (chacun reste dans `Historique`). **Recopier `Code.gs` et redéployer en « Nouvelle version »** : sans cela, Supprimer répond « Demande inconnue : supprimer » et rien ne change
 

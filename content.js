@@ -2489,6 +2489,13 @@ function cleDePage() {
   return location.origin + location.pathname;
 }
 
+// Page sous laquelle le champ est désigné : le motif à étoile qui l'a fait apparaître, s'il y en a
+// un (#199), sinon l'adresse exacte. Le « + » d'un champ et son ✕ réécrivent ainsi la même ligne.
+function pageDuChamp(selecteur) {
+  const entree = CHAMPS_RETENUS.find(c => c.selecteur === selecteur && pageCorrespond(c.page, cleDePage()));
+  return entree ? entree.page : cleDePage();
+}
+
 function echapperCss(v) {
   return window.CSS && CSS.escape ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&');
 }
@@ -2537,7 +2544,7 @@ async function retenirChamp(champ, trigger, ancien = '', siNouveau = false) {
   if (CADRE_MEME_ORIGINE) return 'introuvable';
   const selecteur = selecteurDuChamp(champ);
   if (!selecteur) return 'introuvable';
-  const rep = await demandeChamp('champ', { selecteur, trigger, ancien, siNouveau });
+  const rep = await demandeChamp('champ', { page: pageDuChamp(selecteur), selecteur, trigger, ancien, siNouveau });
   if (!rep.ok) throw new Error(rep.error || 'pas de réponse');
   return rep.etat || 'ok';
 }
@@ -2565,14 +2572,14 @@ async function activerClausierChamp() {
 }
 
 async function oublierChamp(selecteur) {
-  const page = cleDePage();
+  const page = pageDuChamp(selecteur);
   const { champsRetenus } = await chrome.storage.local.get(['champsRetenus']);
   if ((champsRetenus || []).some(c => c.page === page && c.selecteur === selecteur)) {
     await chrome.storage.local.set({
       champsRetenus: champsRetenus.filter(c => !(c.page === page && c.selecteur === selecteur))
     });
   }
-  const rep = await demandeChamp('oublier-champ', { selecteur });
+  const rep = await demandeChamp('oublier-champ', { page, selecteur });
   if (!rep.ok) alert(`DatAviso : champ non retiré du Google Sheets (${rep.error}).`);
 }
 
@@ -2792,7 +2799,7 @@ function placerRangees() {
 
 function scanChampsRetenus() {
   const page = cleDePage();
-  const entrees = !CADRE_MEME_ORIGINE ? CHAMPS_RETENUS.filter(c => c.page === page) : [];
+  const entrees = !CADRE_MEME_ORIGINE ? CHAMPS_RETENUS.filter(c => pageCorrespond(c.page, page)) : [];
   const vus = new Set();
   entrees.forEach(entree => {
     let champ = null;
@@ -2818,7 +2825,7 @@ function scheduleScanChamps() {
 // N'observe la page (MutationObserver, contrôle régulier de la position) que si elle a des champs
 // désignés : sur toute autre page, rien ne tourne.
 function majSuiviChamps() {
-  const actif = CHAMPS_RETENUS.some(c => c.page === cleDePage());
+  const actif = CHAMPS_RETENUS.some(c => pageCorrespond(c.page, cleDePage()));
   if (actif && !champsObservateur) {
     champsObservateur = new MutationObserver((mutations) => {
       // Nos propres rangées ne relancent pas le scan.

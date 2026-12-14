@@ -174,3 +174,17 @@ test('supprimerClausierCommun_ : trace dans Historique, refus si le texte a chan
   assert.deepEqual(JSON.parse(ex('JSON.stringify(ONGLETS_TEST.Historique.lignes.at(-1).slice(1))')), ["'/GN4", "'Texte A", '']);
   assert.equal(appel({ trigger: '/GN4', ancien: 'Texte A' }).ok, false);
 });
+
+// #199 : une « * » dans la page d'un champ désigné couvre plusieurs adresses.
+test('pageCorrespond : étoile et comparaison exacte', () => {
+  const ok = (m, p) => ex(`pageCorrespond(${JSON.stringify(m)}, ${JSON.stringify(p)})`);
+  const motif = 'https://aviso2.bureauveritas.com/diffusions/*new*';
+  assert.equal(ok(motif, 'https://aviso2.bureauveritas.com/diffusions/4293306/new'), true);
+  assert.equal(ok(motif, 'https://aviso2.bureauveritas.com/diffusions/4206955/new'), true);
+  assert.equal(ok(motif, 'https://aviso2.bureauveritas.com/diffusions/4206955/edit'), false);
+  assert.equal(ok(motif, 'https://aviso2.bureauveritas.com/rapports/1/new'), false);
+  // Le point du motif n'est pas un joker.
+  assert.equal(ok('https://a.b/x*', 'https://aXb/x1'), false);
+  assert.equal(ok('https://a.b/x', 'https://a.b/x'), true);
+  assert.equal(ok('https://a.b/x', 'https://a.b/x/1'), false);
+});
