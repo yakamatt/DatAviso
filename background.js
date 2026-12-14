@@ -143,7 +143,18 @@ async function pullFromSheet() {
   }
 
   await chrome.storage.local.set({ snippets, lastSync: new Date().toISOString(), syncWarning: null });
+  await lireChampsCommuns(syncSettings.webAppUrl)
+    .catch(e => console.error('[DatAviso] Champs désignés :', e.message));
   return snippets;
+}
+
+// Champs de saisie désignés par le garant (onglet "Champs", #193) : chacun y voit les icônes des
+// clausiers. Un script antérieur à l'API 8 renvoie le tableau des snippets : on n'y touche pas.
+async function lireChampsCommuns(webAppUrl) {
+  const url = webAppUrl + (webAppUrl.includes('?') ? '&' : '?') + 'champs=1';
+  const data = await (await fetch(url, { cache: 'no-store' })).json();
+  if (!data || data.api !== 'champs' || !Array.isArray(data.champs)) return;
+  await chrome.storage.local.set({ champsCommuns: data.champs });
 }
 
 // Synchro complète : récupération du Clausier Commun, puis sauvegarde du Clausier Personnel, à
@@ -624,14 +635,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // et n'a pas à déclencher de demande portant le code administrateur.
   if (msg.type === 'ADMIN') {
     const pageExtension = sender.id === chrome.runtime.id && !!sender.url && sender.url.startsWith(chrome.runtime.getURL(''));
-    if (['proposer', 'modifier', 'ajouter'].includes(msg.demande)) {
+    if (['proposer', 'modifier', 'ajouter', 'champ', 'oublier-champ'].includes(msg.demande)) {
       // Seules demandes ouvertes au script de contenu, et seulement avec le jeton d'un vrai clic
       // (clic droit, « + » d'un champ retenu, crayon bleu d'Aviso).
       (sender.id === chrome.runtime.id ? consommerJeton(msg.jeton) : Promise.resolve(false))
         .then(valide => {
           if (!valide) throw new Error('Demande expirée : recommencez');
           return demandeAdmin(msg.demande, { params: {
-            trigger: String(msg.trigger || ''), content: String(msg.content || ''), ancien: String(msg.ancien || '') } });
+            trigger: String(msg.trigger || ''), content: String(msg.content || ''), ancien: String(msg.ancien || ''),
+            page: String(msg.page || ''), selecteur: String(msg.selecteur || ''), siNouveau: !!msg.siNouveau } });
         })
         // Écriture directe : le Clausier Commun de ce poste suit tout de suite.
         .then(data => msg.demande !== 'proposer' ? pullFromSheet().catch(() => {}).then(() => data) : data)

@@ -2409,7 +2409,10 @@ function ouvrirCreationClicDroit(mode, selection, jeton, triggerInitial = '') {
       // déclencheur (voir « Champs retenus » plus bas), le « + » tant qu'il n'y a pas de snippet
       // personnel, et l'icône bleue dès que la proposition est adoptée dans le Clausier Commun.
       // Ouverte depuis le « + » d'un champ, un déclencheur changé remplace l'ancien sur ce champ.
-      if (champClicDroit) await retenirChamp(champClicDroit, trigger, triggerInitial).catch(() => {});
+      if (champClicDroit) {
+        await retenirChamp(champClicDroit, trigger, triggerInitial)
+          .catch(e => alert(`DatAviso : snippet enregistré, mais champ non désigné dans le Google Sheets (${e.message}).`));
+      }
       fermer();
     } catch (err) {
       btnEnregistrer.disabled = false;
@@ -2444,20 +2447,21 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 });
 
 
-// ---------- Mode administrateur : champs retenus (#119) ----------
-// Un champ où le garant a créé un snippet au clic droit est retenu (storage.local, clé
-// champsRetenus : page, sélecteur du champ, déclencheurs). À chaque retour sur la page, une
-// petite rangée flotte au coin haut droit du champ, avec les icônes d'Aviso pour chaque
-// déclencheur : « + » gris ou jaune (Clausier Personnel), puis bleue (Clausier Commun). Un clic
-// AJOUTE le snippet à la fin du champ, sans rien remplacer (même règle que dans Aviso). Le ✕,
-// au survol, oublie le champ. Rien ne s'affiche hors du mode administrateur.
+// ---------- Champs désignés par le garant (#119, #193) ----------
+// Un champ où le garant a créé un snippet au clic droit, ou activé le clausier, est désigné dans
+// l'onglet "Champs" du Google Sheets (page, sélecteur du champ, déclencheurs), relu par tous à la
+// synchro (clé champsCommuns). Sur ce champ, chez chaque utilisateur, une petite rangée flotte au
+// coin haut droit, avec les icônes d'Aviso pour chaque déclencheur : « + » gris ou jaune
+// (Clausier Personnel), puis bleue (Clausier Commun). Un clic AJOUTE le snippet à la fin du champ,
+// sans rien remplacer (même règle que dans Aviso). Le ✕, au survol et pour le garant seulement,
+// retire le champ. Les champs retenus sur ce poste avant la v2.43.0 (clé champsRetenus) restent
+// affichés au garant seul, jusqu'à leur ✕.
 //
 // La rangée vit dans un Shadow DOM posé sur <body>, en position absolue, et non dans la page à
 // côté du champ : insérée dans la mise en page d'un site inconnu, elle la décalerait ou serait
 // rognée par un conteneur. Elle suit le champ (défilement, redimensionnement, contrôle régulier)
 // et disparaît quand il n'est plus visible.
 
-const CHAMPS_RETENUS_MAX = 200;
 const CHAMP_HOTE_ATTR = 'data-dataviso-champ-retenu';
 let CHAMPS_RETENUS = [];
 let MODE_ADMIN = false;
@@ -2498,28 +2502,29 @@ function selecteurDuChamp(champ) {
   return unique(sel) ? sel : null;
 }
 
+// Demande admin du script de contenu : toujours avec un jeton (voir background.js).
+function demandeChamp(demande, params) {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage({ type: 'JETON_PROPOSITION' }, (r) => {
+      if (chrome.runtime.lastError || !r || !r.ok) return resolve({ ok: false, error: 'Mode administrateur inactif' });
+      chrome.runtime.sendMessage({ type: 'ADMIN', demande, jeton: r.jeton, page: cleDePage(), ...params },
+        (rep) => resolve(chrome.runtime.lastError ? { ok: false, error: chrome.runtime.lastError.message } : rep || { ok: false }));
+    });
+  });
+}
+
+// Désigne le champ pour tous (onglet "Champs"), garant seulement : un utilisateur qui crée sa
+// phrase sur un champ désigné n'a rien à retenir.
 async function retenirChamp(champ, trigger, ancien = '', siNouveau = false) {
+  if (!MODE_ADMIN) return 'ok';
   // Une cellule « Dispositions réalisées » d'Aviso a déjà ses icônes.
   if (isAvisoSite() && champ.matches('textarea.verification')) return 'aviso';
   if (CADRE_MEME_ORIGINE) return 'introuvable';
   const selecteur = selecteurDuChamp(champ);
   if (!selecteur) return 'introuvable';
-  const page = cleDePage();
-  const { champsRetenus } = await chrome.storage.local.get(['champsRetenus']);
-  const liste = (champsRetenus || []).slice();
-  let entree = liste.find(c => c.page === page && c.selecteur === selecteur);
-  if (!entree) {
-    entree = { page, selecteur, triggers: [] };
-    liste.push(entree);
-  }
-  if (siNouveau && entree.triggers.length) return 'deja';
-  if (ancien && ancien !== trigger) entree.triggers = entree.triggers.filter(t => t !== ancien);
-  if (!entree.triggers.includes(trigger)) entree.triggers.push(trigger);
-  entree.vu = new Date().toISOString();
-  // Les plus anciens partent d'abord : la liste ne grossit pas sans fin.
-  liste.sort((x, y) => String(y.vu).localeCompare(String(x.vu)));
-  await chrome.storage.local.set({ champsRetenus: liste.slice(0, CHAMPS_RETENUS_MAX) });
-  return 'ok';
+  const rep = await demandeChamp('champ', { selecteur, trigger, ancien, siNouveau });
+  if (!rep.ok) throw new Error(rep.error || 'pas de réponse');
+  return rep.etat || 'ok';
 }
 
 // Déclencheur proposé quand le garant active le clausier sur un champ sans créer de snippet (#165) :
@@ -2538,17 +2543,22 @@ function declencheurAuto(champ) {
 async function activerClausierChamp() {
   const champ = champClicDroit;
   if (!champ) return;
-  const etat = await retenirChamp(champ, declencheurAuto(champ), '', true).catch(() => 'erreur');
+  const etat = await retenirChamp(champ, declencheurAuto(champ), '', true).catch(e => e);
   if (etat === 'aviso') alert('DatAviso : cette cellule d\'Aviso a déjà ses icônes.');
-  else if (etat === 'introuvable' || etat === 'erreur') alert('DatAviso : ce champ ne peut pas être retrouvé au retour sur la page (il change à chaque affichage).');
+  else if (etat === 'introuvable') alert('DatAviso : ce champ ne peut pas être retrouvé au retour sur la page (il change à chaque affichage).');
+  else if (etat instanceof Error) alert(`DatAviso : champ non enregistré dans le Google Sheets (${etat.message}).`);
 }
 
 async function oublierChamp(selecteur) {
   const page = cleDePage();
   const { champsRetenus } = await chrome.storage.local.get(['champsRetenus']);
-  await chrome.storage.local.set({
-    champsRetenus: (champsRetenus || []).filter(c => !(c.page === page && c.selecteur === selecteur))
-  });
+  if ((champsRetenus || []).some(c => c.page === page && c.selecteur === selecteur)) {
+    await chrome.storage.local.set({
+      champsRetenus: champsRetenus.filter(c => !(c.page === page && c.selecteur === selecteur))
+    });
+  }
+  const rep = await demandeChamp('oublier-champ', { selecteur });
+  if (!rep.ok) alert(`DatAviso : champ non retiré du Google Sheets (${rep.error}).`);
 }
 
 // Ajoute le texte à la fin du champ, séparé de l'existant par un saut de ligne (une espace dans
@@ -2624,7 +2634,7 @@ function construireRangee(champ, entree) {
     perso: LOCAL_SNIPPETS.find(x => x.trigger === trigger),
     commun: SNIPPETS_PAR_CODE.get(triggerToRefCode(trigger))
   }));
-  const signature = groupes.map(g => `${g.trigger}:${g.perso ? 1 : 0}${g.commun ? 1 : 0}`).join('|');
+  const signature = groupes.map(g => `${g.trigger}:${g.perso ? 1 : 0}${g.commun ? 1 : 0}`).join('|') + (MODE_ADMIN ? '+admin' : '');
   const existant = hotesChamps.get(champ);
   if (existant && existant.signature === signature) return;
   if (existant) existant.hote.remove();
@@ -2672,7 +2682,8 @@ function construireRangee(champ, entree) {
       // Clausier Personnel : centralisée dans le Sheets sans attendre la sauvegarde. Un clic
       // simulé par la page (isTrusted faux) n'obtient pas de jeton de proposition.
       groupe.appendChild(bouton(ICONE_CHAMP_PLUS,
-        () => `Créer la phrase "${g.trigger}" de ce champ et la proposer au Clausier Commun`,
+        () => MODE_ADMIN ? `Créer la phrase "${g.trigger}" de ce champ et la proposer au Clausier Commun`
+          : `Créer la phrase "${g.trigger}" de ce champ dans votre Clausier Personnel`,
         (e) => {
           champClicDroit = champ;
           compterUsage('admin_champ_plus');
@@ -2702,7 +2713,7 @@ function construireRangee(champ, entree) {
     oublierChamp(entree.selecteur).catch(() => {});
     compterUsage('admin_champ_oubli');
   });
-  rangee.appendChild(oublier);
+  if (MODE_ADMIN) rangee.appendChild(oublier);
   ['keydown', 'keyup', 'keypress', 'input', 'click', 'mousedown', 'mouseup'].forEach(type => {
     hote.addEventListener(type, (e) => e.stopPropagation());
   });
@@ -2736,7 +2747,7 @@ function placerRangees() {
 
 function scanChampsRetenus() {
   const page = cleDePage();
-  const entrees = MODE_ADMIN && !CADRE_MEME_ORIGINE ? CHAMPS_RETENUS.filter(c => c.page === page) : [];
+  const entrees = !CADRE_MEME_ORIGINE ? CHAMPS_RETENUS.filter(c => c.page === page) : [];
   const vus = new Set();
   entrees.forEach(entree => {
     let champ = null;
@@ -2760,9 +2771,9 @@ function scheduleScanChamps() {
 }
 
 // N'observe la page (MutationObserver, contrôle régulier de la position) que si elle a des champs
-// retenus et que le mode administrateur est actif : sur toute autre page, rien ne tourne.
+// désignés : sur toute autre page, rien ne tourne.
 function majSuiviChamps() {
-  const actif = MODE_ADMIN && CHAMPS_RETENUS.some(c => c.page === cleDePage());
+  const actif = CHAMPS_RETENUS.some(c => c.page === cleDePage());
   if (actif && !champsObservateur) {
     champsObservateur = new MutationObserver((mutations) => {
       // Nos propres rangées ne relancent pas le scan.
@@ -2784,16 +2795,24 @@ function majSuiviChamps() {
 }
 
 function chargerChampsRetenus() {
-  chrome.storage.local.get(['champsRetenus', 'adminCode'], (r) => {
-    CHAMPS_RETENUS = r.champsRetenus || [];
+  chrome.storage.local.get(['champsCommuns', 'champsRetenus', 'adminCode'], (r) => {
     MODE_ADMIN = !!r.adminCode;
+    // Un même champ désigné et retenu localement : ses déclencheurs sont réunis en une rangée.
+    const parCle = new Map();
+    [...(r.champsCommuns || []), ...(MODE_ADMIN ? r.champsRetenus || [] : [])].forEach(c => {
+      const cle = c.page + '\u0000' + c.selecteur;
+      const deja = parCle.get(cle);
+      if (deja) deja.triggers = [...new Set([...deja.triggers, ...c.triggers])];
+      else parCle.set(cle, { page: c.page, selecteur: c.selecteur, triggers: [...c.triggers] });
+    });
+    CHAMPS_RETENUS = [...parCle.values()];
     majSuiviChamps();
     if (isAvisoSite()) retirerIconesAviso([AVISO_EDIT_COMMUN_CLASS, AVISO_ADD_COMMUN_CLASS]);
   });
 }
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
-  if (changes.champsRetenus || changes.adminCode) chargerChampsRetenus();
+  if (changes.champsCommuns || changes.champsRetenus || changes.adminCode) chargerChampsRetenus();
   // Les deux clausiers sont relus par le listener du haut : on reconstruit à la passe suivante.
   else if (changes.localSnippets || changes.snippets) scheduleScanChamps();
 });
