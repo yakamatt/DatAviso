@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.45.2 — 2026-12-15
+- **Liste Plans Affaires : le bouton « Paramètres » devient une roue crantée ⚙**, même apparence que « Filtrer » (#201)
+
 ## v2.45.1 — 2026-12-15
 - **Liste Plans Affaires : « Mes favoris » s'ajoute aux filtres au choix, et un bouton « Paramètres » apparaît à gauche de « Filtrer »** (#201). Il ouvre les Paramètres sur la carte « Dans Aviso », dont le réglage « Liste Plans Affaires » passe en tête. **Recopier `Code.gs` et enregistrer** (libellés des deux nouveaux compteurs)
 

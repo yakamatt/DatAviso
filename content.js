@@ -1927,8 +1927,9 @@ function poserBoutonParametresPlans() {
   bouton.type = 'button'; // jamais « submit » : il est dans le formulaire de filtre
   bouton.id = 'dataviso-parametres-plans';
   bouton.className = filtrer.className;
-  bouton.value = 'Paramètres';
+  bouton.value = '\u2699\uFE0E'; // roue crantée, variante texte : prend la couleur du bouton, pas celle d'un emoji
   bouton.title = 'Paramètres DatAviso : filtre coché par défaut, réglages dans Aviso';
+  bouton.setAttribute('aria-label', 'Paramètres DatAviso');
   bouton.style.marginRight = '4px';
   bouton.addEventListener('click', (e) => {
     if (!e.isTrusted) return;
