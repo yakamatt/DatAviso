@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.45.3 — 2026-12-15
+- **Liste Plans Affaires : roue crantée pleine, gris foncé, pour le bouton Paramètres** (#201), à la place du caractère ⚙ jugé trop grêle. Dessin intégré à l'extension, identique sur Windows et Mac ; le bouton garde l'apparence de « Filtrer »
+
 ## v2.45.2 — 2026-12-15
 - **Liste Plans Affaires : le bouton « Paramètres » devient une roue crantée ⚙**, même apparence que « Filtrer » (#201)
 
