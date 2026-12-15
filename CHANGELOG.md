@@ -3,6 +3,7 @@
 ## v2.45.4 — 2026-12-15
 - **Liste Plans Affaires : la recherche part dès qu'un filtre est choisi** (#201), sans cliquer « Filtrer » : à la main (Qui me concerne, Mes favoris…), comme pour le filtre coché par l'extension à l'ouverture et après « Effacer »
 - **Correctif : « lt » apparaissait dans la roue crantée pendant une recherche.** Aviso réécrit « Filtrer » dans tout bouton de sa classe ; la roue ne la porte plus (même apparence)
+- Tutoriel : nouveau bloc « La liste Plans Affaires s'ouvre sur votre filtre » (#201)
 
 ## v2.45.3 — 2026-12-15
 - **Liste Plans Affaires : roue crantée pleine, gris foncé, pour le bouton Paramètres** (#201), à la place du caractère ⚙ jugé trop grêle. Dessin intégré à l'extension, identique sur Windows et Mac ; le bouton garde l'apparence de « Filtrer »
