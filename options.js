@@ -14,8 +14,10 @@ function load(ouverture = false) {
     snippets = res.snippets || [];
     localSnippets = res.localSnippets || [];
     renderLocal();
-    // Lien "Modifier le Clausier Personnel" du popup : la page s'ouvre sur options.html#clausier.
-    if (ouverture && location.hash === '#clausier') document.getElementById('clausier').scrollIntoView({ block: 'start' });
+    // Ancre d'ouverture : #clausier (popup, « Modifier le Clausier Personnel »), #reglages-aviso
+    // (bouton « Paramètres » de la liste Plans Affaires).
+    const ancre = ouverture && location.hash && document.getElementById(location.hash.slice(1));
+    if (ancre) ancre.scrollIntoView({ block: 'start' });
     etatCommun.nombre = snippets.length;
     etatCommun.lastSync = res.lastSync;
     renderEtatCommun();

@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.45.1 — 2026-12-15
+- **Liste Plans Affaires : « Mes favoris » s'ajoute aux filtres au choix, et un bouton « Paramètres » apparaît à gauche de « Filtrer »** (#201). Il ouvre les Paramètres sur la carte « Dans Aviso », dont le réglage « Liste Plans Affaires » passe en tête. **Recopier `Code.gs` et enregistrer** (libellés des deux nouveaux compteurs)
+
 ## v2.45.0 — 2026-12-15
 - **Liste Plans Affaires : choisir le filtre coché par défaut** (#201). Paramètres, carte « Dans Aviso » > Liste Plans Affaires : Derniers consultés (choix d'Aviso, par défaut), Qui me concerne, Dont je suis Chargé d'Affaire, Où mon CB intervient, Que mon CB gère ou Dont je suis accompagnant. Le filtre choisi est coché à l'ouverture de la liste et après « Effacer », comme d'un clic. Un filtre choisi ensuite à la main n'est pas défait. **Recopier `Code.gs` et enregistrer** (libellés des six nouveaux compteurs)
 

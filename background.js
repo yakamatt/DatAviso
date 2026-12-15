@@ -293,6 +293,7 @@ const STATS_CLES = [
   'nettoyage_aviso', 'nettoyage_source', 'nettoyage_copie',
   'nettoyage_opt_recu', 'nettoyage_opt_longueur', 'nettoyage_opt_regrouper',
   'nettoyage_ouvrir_dossier', 'nettoyage_copier_nom', 'provisoires_tout_supprimer',
+  'parametres_plans_affaires', 'reglage_filtre_plans_favourites',
   'admin_activation', 'admin_desactivation', 'admin_installations_vues', 'admin_revue_tableau', 'admin_reforme_verifier', 'admin_reforme_vue', 'admin_actualiser', 'admin_statistiques',
   'admin_statistiques_jour', 'admin_statistiques_intervalle',
   'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_clic_droit_champ', 'admin_champ_plus', 'admin_champ_plus_commun', 'admin_champ_crayon', 'admin_champ_crayon_commun', 'admin_supprimer_commun', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
@@ -678,11 +679,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     sendResponse({ ok: true });
     return false;
   }
-  // Bouton « Nettoyage des fichiers du CCTP » posé sur les pages de documents d'Aviso (#139) : un
-  // script de contenu n'a pas chrome.tabs. L'onglet s'ouvre à côté de celui d'Aviso.
-  if (msg.type === 'OUVRIR_NETTOYAGE') {
+  // Boutons posés dans Aviso : « Nettoyage des fichiers du CCTP » (#139) et « Paramètres » de la
+  // liste Plans Affaires (#201). Un script de contenu n'a pas chrome.tabs. L'onglet s'ouvre à côté
+  // de celui d'Aviso.
+  const PAGES_OUVERTES = { OUVRIR_NETTOYAGE: 'nettoyage.html', OUVRIR_PARAMETRES_AVISO: 'options.html#reglages-aviso' };
+  if (PAGES_OUVERTES[msg.type]) {
     if (sender.id !== chrome.runtime.id) return false;
-    const onglet = { url: chrome.runtime.getURL('nettoyage.html') };
+    const onglet = { url: chrome.runtime.getURL(PAGES_OUVERTES[msg.type]) };
     if (sender.tab) { onglet.index = sender.tab.index + 1; onglet.openerTabId = sender.tab.id; }
     chrome.tabs.create(onglet);
     sendResponse({ ok: true });
