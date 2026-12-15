@@ -751,6 +751,8 @@ const STATS_LIBELLES = {
   reglage_filtre_plans_cb_in: 'Paramètres : Plans Affaires, Où mon CB intervient',
   reglage_filtre_plans_cb_manages: 'Paramètres : Plans Affaires, Que mon CB gère',
   reglage_filtre_plans_accompagnant: 'Paramètres : Plans Affaires, Dont je suis accompagnant',
+  reglage_filtre_plans_favourites: 'Paramètres : Plans Affaires, Mes favoris',
+  parametres_plans_affaires: 'Aviso : bouton Paramètres de la liste Plans Affaires',
   // Liens réglementaires, une case par trame et par source (v2.33.0).
   reglage_source_erp_sitesecurite_off: 'Paramètres : ERP, lien sitesecurite désactivé',
   reglage_source_erp_sitesecurite_on: 'Paramètres : ERP, lien sitesecurite réactivé',

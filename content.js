@@ -1912,12 +1912,38 @@ function cocherFiltrePlansAffaire() {
   if (FILTRE_PLANS_AFFAIRE === FILTRES_PLANS_AFFAIRE[0]) return true;
   const radio = document.getElementById(FILTRE_PLANS_AFFAIRE);
   if (!radio) return false;
+  // « Mes favoris » est un bouton radio masqué, piloté par l'icône #btn_favourites : on clique
+  // l'icône d'abord, pour qu'Aviso en mette l'état à jour, le bouton radio à défaut.
+  if (!radio.checked) document.getElementById(FILTRE_PLANS_AFFAIRE.replace('radio_', 'btn_'))?.click();
   if (!radio.checked) radio.click();
   return true;
 }
 
+// Bouton « Paramètres » à gauche de « Filtrer » : ouvre les Paramètres sur la carte « Dans Aviso ».
+function poserBoutonParametresPlans() {
+  const filtrer = document.getElementById('filter_bar_filtrer_form_submit');
+  if (!filtrer || document.getElementById('dataviso-parametres-plans')) return;
+  const bouton = document.createElement('input');
+  bouton.type = 'button'; // jamais « submit » : il est dans le formulaire de filtre
+  bouton.id = 'dataviso-parametres-plans';
+  bouton.className = filtrer.className;
+  bouton.value = 'Paramètres';
+  bouton.title = 'Paramètres DatAviso : filtre coché par défaut, réglages dans Aviso';
+  bouton.style.marginRight = '4px';
+  bouton.addEventListener('click', (e) => {
+    if (!e.isTrusted) return;
+    compterUsage('parametres_plans_affaires');
+    try {
+      chrome.runtime.sendMessage({ type: 'OUVRIR_PARAMETRES_AVISO' }, () => void chrome.runtime.lastError);
+    } catch { /* extension mise à jour : la page doit être rechargée */ }
+  });
+  filtrer.before(bouton);
+}
+
 function appliquerFiltrePlansAffaire() {
-  if (!FILTRE_PLANS_AFFAIRE || !document.getElementById('plans_affaires_filter_form')) return;
+  if (!document.getElementById('plans_affaires_filter_form')) return;
+  poserBoutonParametresPlans();
+  if (!FILTRE_PLANS_AFFAIRE) return;
   const effacer = document.getElementById('clear_filters');
   if (effacer && !effacer.dataset.datavisoFiltre) {
     effacer.dataset.datavisoFiltre = '1';

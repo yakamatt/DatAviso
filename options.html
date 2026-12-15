@@ -141,6 +141,20 @@
       <h2 id="titre-aviso">Dans Aviso</h2>
 
       <div class="reglage">
+        <h3>Liste Plans Affaires</h3>
+        <p class="hint">Filtre coché à l'ouverture de la liste et après « Effacer ».</p>
+        <select id="filtre-plans-affaire" aria-label="Filtre coché sur la liste Plans Affaires">
+          <option value="radio_last_edited">Derniers consultés (choix d'Aviso)</option>
+          <option value="radio_concern_collab">Qui me concerne</option>
+          <option value="radio_is_ca">Dont je suis Chargé d'Affaire</option>
+          <option value="radio_cb_in">Où mon CB intervient</option>
+          <option value="radio_cb_manages">Que mon CB gère</option>
+          <option value="radio_accompagnant">Dont je suis accompagnant</option>
+          <option value="radio_favourites">Mes favoris</option>
+        </select>
+      </div>
+
+      <div class="reglage">
         <h3>Avis et conformité</h3>
         <p class="hint">Les menus déroulants d'avis (Favorable, Observations…) et de conformité (Conforme, Non conforme…) peuvent devenir une rangée de boutons colorés, qui choisit d'un clic.</p>
         <div class="choix">
@@ -208,19 +222,6 @@
           <label class="case"><input type="checkbox" id="lien-sharepoint" checked /><span>Recherche du numéro dans SharePoint</span></label>
           <label class="case"><input type="checkbox" id="lien-explorateur" checked /><span>Recherche du numéro dans l'Explorateur Windows <small class="hint">dans <code>C:\Users</code>, qui contient votre dossier « Bureau Veritas ». Chrome demande d'abord « Ouvrir Explorateur Windows ? », ce que l'on peut autoriser une fois pour toutes ; la recherche prend quelques secondes</small></span></label>
         </div>
-      </div>
-
-      <div class="reglage">
-        <h3>Liste Plans Affaires</h3>
-        <p class="hint">Filtre coché à l'ouverture de la liste et après « Effacer ».</p>
-        <select id="filtre-plans-affaire" aria-label="Filtre coché sur la liste Plans Affaires">
-          <option value="radio_last_edited">Derniers consultés (choix d'Aviso)</option>
-          <option value="radio_concern_collab">Qui me concerne</option>
-          <option value="radio_is_ca">Dont je suis Chargé d'Affaire</option>
-          <option value="radio_cb_in">Où mon CB intervient</option>
-          <option value="radio_cb_manages">Que mon CB gère</option>
-          <option value="radio_accompagnant">Dont je suis accompagnant</option>
-        </select>
       </div>
     </section>
 
