@@ -278,6 +278,8 @@ const STATS_CLES = [
   'reglage_lien_explorateur_off', 'reglage_lien_explorateur_on',
   'reglage_statistiques_on',
   'reglage_mode_avis_boutons', 'reglage_mode_avis_menu',
+  'reglage_filtre_plans_last_edited', 'reglage_filtre_plans_concern_collab', 'reglage_filtre_plans_is_ca',
+  'reglage_filtre_plans_cb_in', 'reglage_filtre_plans_cb_manages', 'reglage_filtre_plans_accompagnant',
   'reglage_source_erp_sitesecurite_off', 'reglage_source_erp_sitesecurite_on', 'reglage_source_erp_legifrance_off', 'reglage_source_erp_legifrance_on',
   'reglage_source_hab_sitesecurite_off', 'reglage_source_hab_sitesecurite_on', 'reglage_source_hab_legifrance_off', 'reglage_source_hab_legifrance_on',
   'reglage_source_bup_incendie_sitesecurite_off', 'reglage_source_bup_incendie_sitesecurite_on', 'reglage_source_bup_incendie_legifrance_off', 'reglage_source_bup_incendie_legifrance_on',
