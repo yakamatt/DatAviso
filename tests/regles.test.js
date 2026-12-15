@@ -84,6 +84,19 @@ test('Code.gs : le Texte final cumule commun et variantes sans ligne vide', () =
   assert.equal(ex('cumulTexteFinal_("", ["B"])'), 'B');
 });
 
+test('Code.gs : fidélité par cohorte, mois par mois, passage d\'année compris', () => {
+  const premiers = { a: '2026-11-03', b: '2026-11-20', c: '2026-12-01', d: '2026-10-15' };
+  const moisActifs = { a: { '2026-11': true, '2027-01': true }, b: { '2026-11': true, '2026-12': true }, c: {}, d: { '2026-10': true } };
+  const cohortes = JSON.parse(ex(`JSON.stringify(cohortesStatistiques_(${JSON.stringify(premiers)}, ${JSON.stringify(moisActifs)}, '2027-01', 3))`));
+  assert.deepEqual(cohortes, [
+    { mois: '2026-11', taille: 2, actifs: [2, 1, 1] },
+    { mois: '2026-12', taille: 1, actifs: [0, 0] },
+    { mois: '2027-01', taille: 0, actifs: [0] }
+  ]);
+  assert.equal(ex("decalerJour_('2026-03-01', -1)"), '2026-02-28');
+  assert.equal(ex("ecartJours_('2026-12-25', '2027-01-01')"), 7);
+});
+
 test('etatsRelecture : sans avis, à compléter, titres et chapitres sans objet', () => {
   const l = (id, ancetres, valeur, libelle, disposition = '') => ({ id, ancetres, valeur, libelle, disposition });
   const etats = ex(`etatsRelecture(${JSON.stringify([

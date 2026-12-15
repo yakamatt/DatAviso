@@ -31,46 +31,119 @@
     <p class="periode" id="periode-affichee"></p>
     <p class="hint" id="statut">⏳ Lecture du tableau…</p>
 
-    <section class="tuiles" id="tuiles"></section>
+    <nav class="onglets" role="tablist" aria-label="Tableaux de bord">
+      <button type="button" role="tab" id="tab-pilotage" data-onglet="pilotage" aria-controls="onglet-pilotage" aria-selected="true">Pilotage</button>
+      <button type="button" role="tab" id="tab-fonctions" data-onglet="fonctions" aria-controls="onglet-fonctions" aria-selected="false">Fonctions</button>
+      <button type="button" role="tab" id="tab-tableau" data-onglet="tableau" aria-controls="onglet-tableau" aria-selected="false">Mon tableau</button>
+    </nav>
 
-    <section class="carte">
-      <h2 id="titre-usage">Utilisations</h2>
-      <p class="hint">Total des fonctions comptées (expansions, icônes, liens, réglages…), tous utilisateurs confondus.</p>
-      <div class="graphe" id="graphe-usage"></div>
+    <!-- ---------- Pilotage : l'adoption ---------- -->
+    <section class="onglet" id="onglet-pilotage" role="tabpanel" aria-labelledby="tab-pilotage">
+      <div class="tuiles" id="tuiles"></div>
+
+      <section class="carte">
+        <div class="titre-carte">
+          <div>
+            <h2 id="titre-usage">Utilisations</h2>
+            <p class="hint">Barres : total des fonctions comptées. Trait plein : moyenne glissante. Repères : première apparition d'une version.</p>
+          </div>
+          <label class="case"><input type="checkbox" id="comparer" checked /> Comparer à la période précédente (pointillés)</label>
+        </div>
+        <div class="graphe" id="graphe-usage"></div>
+      </section>
+
+      <div class="deux-colonnes">
+        <section class="carte">
+          <h2>Clausier Commun ou Personnel ?</h2>
+          <p class="hint">Insertions (clavier et icônes) venues de chaque clausier, par semaine. Trait : l'objectif réglé dans « Mon tableau ».</p>
+          <p class="chiffre-cle" id="part-commun"></p>
+          <div class="graphe" id="graphe-partage"></div>
+          <div class="legende"><span><i class="pastille commun"></i>Clausier Commun</span><span><i class="pastille perso"></i>Clausier Personnel</span></div>
+        </section>
+        <section class="carte">
+          <h2>Entonnoir d'adoption</h2>
+          <p class="hint">Postes distincts franchissant chaque étape sur la période.</p>
+          <div id="entonnoir" class="entonnoir"></div>
+        </section>
+      </div>
+
+      <section class="carte">
+        <h2>Calendrier d'activité</h2>
+        <p class="hint">Utilisateurs actifs par jour, sur les 13 semaines qui finissent avec la période.</p>
+        <div class="graphe" id="graphe-calendrier"></div>
+      </section>
     </section>
 
-    <div class="deux-colonnes">
-      <section class="carte">
-        <h2>Utilisateurs actifs par semaine</h2>
-        <p class="hint">Postes ayant utilisé au moins une fonction dans la semaine.</p>
-        <div class="graphe" id="graphe-actifs"></div>
-      </section>
-      <section class="carte">
-        <h2>Nouvelles installations par semaine</h2>
-        <p class="hint">Premier envoi de statistiques d'un poste.</p>
-        <div class="graphe" id="graphe-nouveaux"></div>
-      </section>
-    </div>
+    <!-- ---------- Fonctions : ce qui sert ---------- -->
+    <section class="onglet" id="onglet-fonctions" role="tabpanel" aria-labelledby="tab-fonctions" hidden>
+      <div class="filtres familles" role="group" aria-label="Famille de fonctions" id="familles"></div>
 
-    <div class="deux-colonnes">
       <section class="carte">
-        <h2>Fonctions principales</h2>
-        <p class="hint">Sur la période choisie.</p>
-        <div class="graphe" id="graphe-fonctions"></div>
+        <h2>Utilisations par famille de fonctions</h2>
+        <p class="hint">Aires empilées, par semaine. La dernière semaine est celle en cours, donc incomplète.</p>
+        <div class="graphe" id="graphe-familles"></div>
       </section>
-      <section class="carte">
-        <h2>Versions en service</h2>
-        <p class="hint">Dernière version vue de chaque poste, sur toute la durée conservée.</p>
-        <div class="graphe" id="graphe-versions"></div>
-      </section>
-    </div>
 
-    <section class="carte">
-      <h2>Détail par fonction</h2>
-      <table class="detail">
-        <thead><tr><th>Fonction</th><th class="nombre">Utilisations</th></tr></thead>
-        <tbody id="detail"></tbody>
-      </table>
+      <section class="carte">
+        <div class="titre-carte">
+          <h2>Détail par fonction</h2>
+          <div class="filtres tri" role="group" aria-label="Trier par">
+            <button type="button" data-tri="total" class="actif">Utilisations</button>
+            <button type="button" data-tri="evolution">Progression</button>
+          </div>
+        </div>
+        <div class="defile">
+          <table class="detail">
+            <thead><tr>
+              <th>Fonction</th><th class="nombre">Utilisations</th><th class="nombre">vs période préc.</th><th>16 semaines</th><th>Part</th>
+            </tr></thead>
+            <tbody id="detail"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="trois-colonnes">
+        <section class="carte">
+          <h2>Liens réglementaires</h2>
+          <p class="hint">Clics sur la période, sitesecurite face à Légifrance.</p>
+          <div id="sources"></div>
+        </section>
+        <section class="carte">
+          <h2>Réglages que l'on coupe</h2>
+          <p class="hint">Désactivations moins réactivations, sur toute la durée conservée.</p>
+          <div class="graphe" id="reglages-coupes"></div>
+        </section>
+        <section class="carte">
+          <h2>Jamais utilisées</h2>
+          <p class="hint">Fonctions comptées sans aucun usage sur la période.</p>
+          <div id="jamais" class="puces"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ---------- Mon tableau : blocs au choix ---------- -->
+    <section class="onglet" id="onglet-tableau" role="tabpanel" aria-labelledby="tab-tableau" hidden>
+      <div class="filtres" role="group" aria-label="Disposition">
+        <button type="button" data-dispo="matin">Coup d'œil du matin</button>
+        <button type="button" data-dispo="mois">Revue mensuelle</button>
+        <button type="button" data-dispo="tout">Tout afficher</button>
+      </div>
+      <div class="tableau">
+        <aside class="carte choix-blocs">
+          <h2>Blocs affichés</h2>
+          <div id="cases-blocs"></div>
+          <p class="hint">Retenus sur ce poste.</p>
+        </aside>
+        <div class="blocs">
+          <section class="carte bloc large" data-bloc="indicateurs"><h2>Indicateurs clés</h2><div class="tuiles mini" id="bloc-indicateurs"></div></section>
+          <section class="carte bloc" data-bloc="alertes"><h2>À surveiller</h2><ul class="alertes" id="bloc-alertes"></ul></section>
+          <section class="carte bloc" data-bloc="objectifs"><h2>Objectifs</h2><div id="bloc-objectifs"></div></section>
+          <section class="carte bloc" data-bloc="migration"><h2>Migration des versions</h2><p class="hint">Part des postes par version, semaine par semaine.</p><div class="graphe" id="bloc-migration"></div></section>
+          <section class="carte bloc" data-bloc="cohortes"><h2>Fidélité par cohorte</h2><p class="hint">Postes installés le même mois et encore actifs N mois après.</p><div class="defile" id="bloc-cohortes"></div></section>
+          <section class="carte bloc" data-bloc="versions"><h2>Versions en service</h2><p class="hint">Dernière version vue de chaque poste, sur toute la durée conservée.</p><div class="graphe" id="bloc-versions"></div></section>
+          <section class="carte bloc" data-bloc="principales"><h2>Fonctions principales</h2><p class="hint">Sur la période, et écart avec la période précédente.</p><div class="graphe" id="bloc-principales"></div></section>
+        </div>
+      </div>
     </section>
 
     <p class="hint pied">Compteurs anonymes : ni texte, ni adresse de page, ni donnée d'Aviso (voir la politique de confidentialité). Les installations dont les statistiques sont désactivées n'apparaissent pas.</p>
