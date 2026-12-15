@@ -316,6 +316,12 @@ h2 {
 .filtre-avis { display: flex; flex-wrap: wrap; gap: 3px; }
 .filtre-avis span { padding: 1px 6px; border-radius: 10px; border: 1px solid; background: #ffffff; font: 600 11px/16px Arial, sans-serif; }
 .filtre-avis .actif { background: #e67e22; border-color: #e67e22; color: #ffffff; }
+.filtre-plans { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 14px; font: 600 12px/18px Arial, sans-serif; color: #333333; }
+.fp-choix { display: inline-flex; align-items: center; gap: 5px; }
+.fp-radio { width: 11px; height: 11px; border-radius: 50%; border: 1px solid #8a8a8a; background: #ffffff; }
+.fp-radio.coche { border: 4px solid #1a6fd1; }
+.fp-boutons { display: inline-flex; gap: 4px; margin-left: auto; }
+.fp-bouton { padding: 1px 7px; border: 2px outset #d6d6d6; border-radius: 5px; background: #efefef; font-weight: 400; }
 .noms-fichiers { display: flex; flex-direction: column; width: 100%; max-width: 440px; padding: 4px 0; font-size: 12.5px; }
 .nf-ligne { display: flex; flex-direction: column; gap: 2px; padding: 8px 14px; border-bottom: 1px solid var(--border); }
 .nf-ligne:last-child { border-bottom: none; }
