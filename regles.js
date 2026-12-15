@@ -69,6 +69,15 @@ function modeAvis(s) {
   return s.boutonsAvis === false ? 'menu' : 'boutons';
 }
 
+// Filtre coché d'office sur la liste Plans Affaires (#201) : id du bouton radio d'Aviso, relevé
+// sur /plans_affaires/list. « Derniers consultés » est le choix d'Aviso : l'extension n'y touche pas.
+const FILTRES_PLANS_AFFAIRE = ['radio_last_edited', 'radio_concern_collab', 'radio_is_ca',
+  'radio_cb_in', 'radio_cb_manages', 'radio_accompagnant'];
+
+function filtrePlansAffaire(s) {
+  return FILTRES_PLANS_AFFAIRE.includes(s && s.filtrePlansAffaire) ? s.filtrePlansAffaire : FILTRES_PLANS_AFFAIRE[0];
+}
+
 // Délai avant expansion quand le réglage manque (background.js l'enregistre à l'installation).
 const EXPANSION_DELAI_DEFAUT_MS = 500;
 

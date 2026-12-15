@@ -25,6 +25,9 @@ let BOUTONS_AVIS = true;
 // Sources réglementaires (Paramètres, « Dans Aviso ») : clés source<Trame><Source>, lues par
 // sourcesReglementaires() (regles.js, partagé avec options.js).
 let SOURCES_REGLEMENTAIRES = sourcesReglementaires({});
+// Filtre de la liste Plans Affaires (Paramètres, « Dans Aviso », #201) : null tant que les
+// réglages ne sont pas lus, pour ne pas cocher le défaut avant de connaître le choix.
+let FILTRE_PLANS_AFFAIRE = null;
 let pendingTimeoutId = null;
 
 // Déclarés avant loadSnippets() car référencés depuis son callback : chrome.storage est
@@ -111,6 +114,8 @@ function appliquerReglages(s) {
   const boutonsAvis = modeAvis(s) === 'boutons';
   if (boutonsAvis !== BOUTONS_AVIS) aRetirer.push(AVISO_AVIS_CLASS);
   BOUTONS_AVIS = boutonsAvis;
+  FILTRE_PLANS_AFFAIRE = filtrePlansAffaire(s);
+  if (isAvisoSite()) appliquerFiltrePlansAffaire();
   return aRetirer;
 }
 
@@ -1898,6 +1903,30 @@ function afficherConfirmationCopie(message, ancre) {
   setTimeout(() => toast.remove(), 1500);
 }
 
+// Liste Plans Affaires (#201) : coche le filtre choisi dans les Paramètres à l'arrivée sur la page
+// et après « Effacer », par un clic comme à la main (Aviso relance la recherche sur ce clic).
+// À l'arrivée une seule fois par page : un filtre choisi ensuite à la main n'est jamais défait.
+// « Derniers consultés » est le défaut d'Aviso : rien n'est touché.
+let filtrePlansAffairePose = false;
+function cocherFiltrePlansAffaire() {
+  if (FILTRE_PLANS_AFFAIRE === FILTRES_PLANS_AFFAIRE[0]) return true;
+  const radio = document.getElementById(FILTRE_PLANS_AFFAIRE);
+  if (!radio) return false;
+  if (!radio.checked) radio.click();
+  return true;
+}
+
+function appliquerFiltrePlansAffaire() {
+  if (!FILTRE_PLANS_AFFAIRE || !document.getElementById('plans_affaires_filter_form')) return;
+  const effacer = document.getElementById('clear_filters');
+  if (effacer && !effacer.dataset.datavisoFiltre) {
+    effacer.dataset.datavisoFiltre = '1';
+    // Bouton reset : le formulaire recoche « Derniers consultés » après le clic, d'où le délai.
+    effacer.addEventListener('click', () => setTimeout(cocherFiltrePlansAffaire, 0));
+  }
+  if (!filtrePlansAffairePose) filtrePlansAffairePose = cocherFiltrePlansAffaire();
+}
+
 function scanLiensAffaire() {
   // Liste Plans Affaires : une affaire par ligne, numéro dans la colonne "N° plan affaire".
   document.querySelectorAll('td[headers="plans_affaires_n_degrees_plan_affaire_th"]').forEach(td => {
@@ -2256,6 +2285,7 @@ function scanAvisoTable() {
   });
 
   scanLiensAffaire();
+  appliquerFiltrePlansAffaire();
   elargirEtendueMission();
   scanRelecture();
   scanFiltreAvis();

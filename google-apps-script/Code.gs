@@ -744,6 +744,13 @@ const STATS_LIBELLES = {
   // Remplacent les quatre précédents depuis la v2.32.0 (gardés pour les lignes déjà reçues).
   reglage_mode_avis_boutons: 'Paramètres : avis par boutons (menu masqué)',
   reglage_mode_avis_menu: 'Paramètres : avis par menu d\'origine',
+  // Filtre coché sur la liste Plans Affaires (v2.45.0, #201).
+  reglage_filtre_plans_last_edited: 'Paramètres : Plans Affaires, Derniers consultés',
+  reglage_filtre_plans_concern_collab: 'Paramètres : Plans Affaires, Qui me concerne',
+  reglage_filtre_plans_is_ca: 'Paramètres : Plans Affaires, Dont je suis Chargé d\'Affaire',
+  reglage_filtre_plans_cb_in: 'Paramètres : Plans Affaires, Où mon CB intervient',
+  reglage_filtre_plans_cb_manages: 'Paramètres : Plans Affaires, Que mon CB gère',
+  reglage_filtre_plans_accompagnant: 'Paramètres : Plans Affaires, Dont je suis accompagnant',
   // Liens réglementaires, une case par trame et par source (v2.33.0).
   reglage_source_erp_sitesecurite_off: 'Paramètres : ERP, lien sitesecurite désactivé',
   reglage_source_erp_sitesecurite_on: 'Paramètres : ERP, lien sitesecurite réactivé',

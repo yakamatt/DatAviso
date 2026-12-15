@@ -31,6 +31,7 @@ function load(ouverture = false) {
     document.getElementById('lien-sharepoint').checked = s.lienSharepoint !== false;
     document.getElementById('lien-explorateur').checked = s.lienExplorateur !== false;
     document.getElementById(`mode-avis-${modeAvis(s)}`).checked = true;
+    document.getElementById('filtre-plans-affaire').value = filtrePlansAffaire(s);
     Object.entries(sourcesReglementaires(s)).forEach(([nom, actif]) => {
       document.getElementById('source' + nom).checked = actif;
     });
@@ -667,6 +668,13 @@ document.querySelectorAll('input[name="mode-avis"]').forEach(radio => {
     updateSyncSettings({ modeAvis: e.target.value });
     compterUsage(`reglage_mode_avis_${e.target.value}`);
   });
+});
+
+// Filtre de la liste Plans Affaires (#201) : une clé par choix, comme le mode d'avis.
+// filtrePlansAffaire : regles.js.
+document.getElementById('filtre-plans-affaire').addEventListener('change', (e) => {
+  updateSyncSettings({ filtrePlansAffaire: e.target.value });
+  compterUsage(`reglage_filtre_plans_${e.target.value.replace('radio_', '')}`);
 });
 
 // Statistiques des cases de réglage : chaque sens a sa clé (…_off, …_on, voir STATS_CLES) —

@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.45.0 — 2026-12-15
+- **Liste Plans Affaires : choisir le filtre coché par défaut** (#201). Paramètres, carte « Dans Aviso » > Liste Plans Affaires : Derniers consultés (choix d'Aviso, par défaut), Qui me concerne, Dont je suis Chargé d'Affaire, Où mon CB intervient, Que mon CB gère ou Dont je suis accompagnant. Le filtre choisi est coché à l'ouverture de la liste et après « Effacer », comme d'un clic. Un filtre choisi ensuite à la main n'est pas défait. **Recopier `Code.gs` et enregistrer** (libellés des six nouveaux compteurs)
+
 ## v2.44.1 — 2026-12-14
 - **Champs désignés : une « * » dans l'adresse de la page couvre plusieurs pages** (#199). Dans la colonne `page` de l'onglet `Champs`, le garant peut remplacer à la main une partie variable de l'adresse par une étoile : `https://aviso2.bureauveritas.com/diffusions/*new*` vaut pour `…/diffusions/4293306/new`, `…/diffusions/4206955/new?go_to=…`, etc. L'étoile remplace n'importe quelle suite de caractères ; les paramètres après « ? » sont toujours ignorés. Le « + » et le ✕ d'un champ ainsi désigné modifient cette même ligne. Sans étoile, rien ne change. Rien à recopier dans `Code.gs`
 

@@ -188,3 +188,10 @@ test('pageCorrespond : étoile et comparaison exacte', () => {
   assert.equal(ok('https://a.b/x', 'https://a.b/x'), true);
   assert.equal(ok('https://a.b/x', 'https://a.b/x/1'), false);
 });
+
+test('filtrePlansAffaire : défaut Aviso, valeur inconnue ignorée', () => {
+  assert.equal(ex('filtrePlansAffaire({})'), 'radio_last_edited');
+  assert.equal(ex('filtrePlansAffaire(undefined)'), 'radio_last_edited');
+  assert.equal(ex("filtrePlansAffaire({ filtrePlansAffaire: 'radio_is_ca' })"), 'radio_is_ca');
+  assert.equal(ex("filtrePlansAffaire({ filtrePlansAffaire: 'autre' })"), 'radio_last_edited');
+});
