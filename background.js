@@ -296,6 +296,10 @@ const STATS_CLES = [
   'parametres_plans_affaires', 'reglage_filtre_plans_favourites',
   'admin_activation', 'admin_desactivation', 'admin_installations_vues', 'admin_revue_tableau', 'admin_reforme_verifier', 'admin_reforme_vue', 'admin_actualiser', 'admin_statistiques',
   'admin_statistiques_jour', 'admin_statistiques_intervalle',
+  'admin_statistiques_pilotage', 'admin_statistiques_fonctions', 'admin_statistiques_tableau',
+  'admin_statistiques_comparer_on', 'admin_statistiques_comparer_off', 'admin_statistiques_famille', 'admin_statistiques_tri',
+  'admin_statistiques_bloc_on', 'admin_statistiques_bloc_off', 'admin_statistiques_dispo_matin', 'admin_statistiques_dispo_mois',
+  'admin_statistiques_dispo_tout', 'admin_statistiques_objectif',
   'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_clic_droit_champ', 'admin_champ_plus', 'admin_champ_plus_commun', 'admin_champ_crayon', 'admin_champ_crayon_commun', 'admin_supprimer_commun', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
 ];
 let fileStats = Promise.resolve();

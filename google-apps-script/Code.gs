@@ -806,6 +806,19 @@ const STATS_LIBELLES = {
   admin_statistiques: 'Administration : ouvertures de la page de statistiques',
   admin_statistiques_jour: 'Administration : statistiques d\'un seul jour',
   admin_statistiques_intervalle: 'Administration : statistiques entre deux dates',
+  admin_statistiques_pilotage: 'Administration : statistiques, onglet Pilotage',
+  admin_statistiques_fonctions: 'Administration : statistiques, onglet Fonctions',
+  admin_statistiques_tableau: 'Administration : statistiques, onglet Mon tableau',
+  admin_statistiques_comparer_on: 'Administration : statistiques, comparaison à la période précédente affichée',
+  admin_statistiques_comparer_off: 'Administration : statistiques, comparaison à la période précédente masquée',
+  admin_statistiques_famille: 'Administration : statistiques, filtre par famille de fonctions',
+  admin_statistiques_tri: 'Administration : statistiques, tri du détail par fonction',
+  admin_statistiques_bloc_on: 'Administration : statistiques, bloc affiché',
+  admin_statistiques_bloc_off: 'Administration : statistiques, bloc masqué',
+  admin_statistiques_dispo_matin: 'Administration : statistiques, disposition « Coup d\'œil du matin »',
+  admin_statistiques_dispo_mois: 'Administration : statistiques, disposition « Revue mensuelle »',
+  admin_statistiques_dispo_tout: 'Administration : statistiques, disposition « Tout afficher »',
+  admin_statistiques_objectif: 'Administration : statistiques, objectif modifié',
   admin_clic_droit_perso: 'Administration : clic droit, snippet personnel',
   admin_clic_droit_commun: 'Administration : clic droit, proposition au Clausier Commun',
   admin_clic_droit_champ: 'Administration : clic droit, clausier activé sur un champ',
@@ -1275,6 +1288,34 @@ function supprimerClausierCommun_(body) {
 // après plus de STATS_CONSERVATION_MOIS mois d'absence passe pour nouvelle (ses lignes ont été
 // purgées). Le Ref_User reste dans storage.sync : une réinstallation sur le même compte Chrome
 // n'est pas comptée deux fois.
+// Fidélité par cohorte : les postes dont le premier envoi tombe le même mois, et combien d'entre
+// eux ont utilisé au moins une fonction chacun des mois suivants (M+0, M+1…), pour les `n`
+// derniers mois. Fonction pure, testée (tests/regles.test.js).
+function cohortesStatistiques_(premiers, moisActifs, moisCourant, n) {
+  const mois = (m, k) => {
+    const [a, b] = m.split('-').map(Number), t = a * 12 + b - 1 + k;
+    return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}`;
+  };
+  const cohortes = [];
+  for (let k = n - 1; k >= 0; k--) {
+    const m = mois(moisCourant, -k);
+    const refs = Object.keys(premiers).filter(ref => premiers[ref].slice(0, 7) === m);
+    const actifs = [];
+    for (let j = 0; j <= k; j++) actifs.push(refs.filter(ref => (moisActifs[ref] || {})[mois(m, j)]).length);
+    cohortes.push({ mois: m, taille: refs.length, actifs });
+  }
+  return cohortes;
+}
+
+function decalerJour_(iso, n) {
+  const p = iso.split('-').map(Number);
+  return new Date(Date.UTC(p[0], p[1] - 1, p[2]) + n * 86400000).toISOString().slice(0, 10);
+}
+function ecartJours_(debut, fin) {
+  const t = (iso) => { const p = iso.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); };
+  return Math.round((t(fin) - t(debut)) / 86400000);
+}
+
 function premiersJours_() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(STATS_SHEET_NAME);
   const premiers = {};
@@ -1358,6 +1399,8 @@ function statistiquesAdmin_(body) {
   const premiers = premiersJours_();
   const parJour = {};
   const derniereVersion = {};
+  // Premier jour où chaque version a été vue : repères des mises à jour sur les graphiques.
+  const apparition = {};
   valeurs.slice(1).forEach(r => {
     const ref = String(r[0]), jour = String(r[1]);
     if (!ref || !/^\d{4}-\d{2}-\d{2}$/.test(jour)) return;
@@ -1371,6 +1414,7 @@ function statistiquesAdmin_(body) {
     });
     if (usage) j.actifs++;
     if (r[2] && (!derniereVersion[ref] || derniereVersion[ref].jour <= jour)) derniereVersion[ref] = { v: String(r[2]), jour };
+    if (r[2] && (!apparition[r[2]] || jour < apparition[r[2]])) apparition[r[2]] = jour;
   });
   reponse.jours = Object.keys(parJour).sort().map(d => parJour[d]);
 
@@ -1383,45 +1427,68 @@ function statistiquesAdmin_(body) {
   const date = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
   let debut = date(body && body.debut), fin = date(body && body.fin);
   if (debut && fin && debut > fin) [debut, fin] = [fin, debut];
-  const intervalle = debut && fin ? { installes: {}, actifs: {} } : null;
-  const parPeriode = PERIODES.map(() => ({ installes: {}, actifs: {} }));
+  // Chaque fenêtre compte aussi les postes de l'entonnoir d'adoption (Clausier Commun utilisé,
+  // Clausier Personnel commencé, DatAviso AI utilisé), et la même fenêtre juste avant, pour les écarts.
+  const fenetre = (d, f) => ({ debut: d, fin: f, installes: {}, actifs: {}, commun: {}, perso: {}, ai: {} });
+  const fenetres = [];
+  const avant = (d, f) => { const n = ecartJours_(d, f) + 1; return fenetre(decalerJour_(d, -n), decalerJour_(d, -1)); };
+  const parPeriode = PERIODES.map((n, k) => {
+    const f = fenetre(seuils[k], aujourdhui), p = avant(seuils[k], aujourdhui);
+    fenetres.push(f, p);
+    return { f, p };
+  });
+  let intervalle = null;
+  if (debut && fin) { intervalle = { f: fenetre(debut, fin), p: avant(debut, fin) }; fenetres.push(intervalle.f, intervalle.p); }
+  const colonne = (nom) => { const i = cles.indexOf(nom); return i < 0 ? -1 : STATS_COLONNES_FIXES.length + i; };
+  const somme = (r, noms) => noms.reduce((t, nom) => { const c = colonne(nom); return t + (c < 0 ? 0 : Number(r[c]) || 0); }, 0);
   const parSemaine = {};
+  const moisActifs = {}, dernierJour = {};
   valeurs.slice(1).forEach(r => {
     const ref = String(r[0]), jour = String(r[1]);
     if (!ref || !/^\d{4}-\d{2}-\d{2}$/.test(jour) || jour > aujourdhui) return;
     const actif = cles.some((_, i) => Number(r[STATS_COLONNES_FIXES.length + i]) > 0);
+    const etapes = {
+      commun: somme(r, ['clavier_commun', 'aviso_commun']) > 0,
+      perso: Number(r[3]) > 0 || somme(r, ['clavier_perso', 'aviso_perso']) > 0,
+      ai: Number(r[4]) > 0 || somme(r, ['aviso_dataviso', 'import_dataviso']) > 0
+    };
     const sem = semaineIso_(jour);
-    const w = parSemaine[sem.cle] = parSemaine[sem.cle] || { cle: sem.cle, libelle: sem.libelle, installes: {}, actifs: {}, nouveaux: 0 };
+    const w = parSemaine[sem.cle] = parSemaine[sem.cle] || { cle: sem.cle, libelle: sem.libelle, installes: {}, actifs: {}, nouveaux: 0, versions: {} };
     w.installes[ref] = true;
     if (actif) w.actifs[ref] = true;
     if (premiers[ref] === jour) w.nouveaux++;
-    if (intervalle && jour >= debut && jour <= fin) {
-      intervalle.installes[ref] = true;
-      if (actif) intervalle.actifs[ref] = true;
-    }
-    seuils.forEach((seuil, k) => {
-      if (jour < seuil) return;
-      parPeriode[k].installes[ref] = true;
-      if (actif) parPeriode[k].actifs[ref] = true;
+    if (r[2] && (!w.versions[ref] || w.versions[ref].jour <= jour)) w.versions[ref] = { v: String(r[2]), jour };
+    if (actif) (moisActifs[ref] = moisActifs[ref] || {})[jour.slice(0, 7)] = true;
+    if (!dernierJour[ref] || jour > dernierJour[ref]) dernierJour[ref] = jour;
+    fenetres.forEach(f => {
+      if (jour < f.debut || jour > f.fin) return;
+      f.installes[ref] = true;
+      if (actif) f.actifs[ref] = true;
+      Object.keys(etapes).forEach(e => { if (etapes[e]) f[e][ref] = true; });
     });
   });
+  const compte = (f) => ({ installes: Object.keys(f.installes).length, actifs: Object.keys(f.actifs).length,
+    commun: Object.keys(f.commun).length, perso: Object.keys(f.perso).length, ai: Object.keys(f.ai).length,
+    nouveaux: Object.keys(premiers).filter(ref => premiers[ref] >= f.debut && premiers[ref] <= f.fin).length });
   reponse.semaines = Object.keys(parSemaine).sort().map(k => {
     const w = parSemaine[k];
+    const versions = {};
+    Object.values(w.versions).forEach(x => { versions[x.v] = (versions[x.v] || 0) + 1; });
     return { cle: w.cle, libelle: w.libelle, installes: Object.keys(w.installes).length,
-      actifs: Object.keys(w.actifs).length, nouveaux: w.nouveaux };
+      actifs: Object.keys(w.actifs).length, nouveaux: w.nouveaux, versions };
   });
   reponse.periodes = {};
   PERIODES.forEach((n, k) => {
-    reponse.periodes[n] = { depuis: seuils[k], installes: Object.keys(parPeriode[k].installes).length,
-      actifs: Object.keys(parPeriode[k].actifs).length,
-      nouveaux: Object.keys(premiers).filter(ref => premiers[ref] >= seuils[k]).length };
+    reponse.periodes[n] = { depuis: seuils[k], ...compte(parPeriode[k].f), precedente: compte(parPeriode[k].p) };
   });
-  if (intervalle) {
-    reponse.intervalle = { debut, fin, installes: Object.keys(intervalle.installes).length,
-      actifs: Object.keys(intervalle.actifs).length,
-      nouveaux: Object.keys(premiers).filter(ref => premiers[ref] >= debut && premiers[ref] <= fin).length };
-  }
+  if (intervalle) reponse.intervalle = { debut, fin, ...compte(intervalle.f), precedente: compte(intervalle.p) };
   reponse.aujourdhui = aujourdhui;
+  reponse.apparition = apparition;
+  reponse.cohortes = cohortesStatistiques_(premiers, moisActifs, aujourdhui.slice(0, 7), 6);
+  // Postes vus dans les 30 derniers jours mais muets depuis 7 jours ou plus : statistiques
+  // coupées, poste inutilisé ou extension retirée.
+  reponse.silencieux = Object.values(dernierJour)
+    .filter(j => j >= decalerJour_(aujourdhui, -30) && j <= decalerJour_(aujourdhui, -7)).length;
   Object.values(derniereVersion).forEach(x => { reponse.versions[x.v] = (reponse.versions[x.v] || 0) + 1; });
   return reponse;
 }
