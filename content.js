@@ -1908,15 +1908,30 @@ function afficherConfirmationCopie(message, ancre) {
 // À l'arrivée une seule fois par page : un filtre choisi ensuite à la main n'est jamais défait.
 // « Derniers consultés » est le défaut d'Aviso : rien n'est touché.
 let filtrePlansAffairePose = false;
+// Le « change » d'un radio.click() est marqué isTrusted par Chrome : ce drapeau seul distingue
+// nos clics de ceux de l'utilisateur, pour ne lancer la recherche qu'une fois.
+let filtreCocheParDataviso = false;
 function cocherFiltrePlansAffaire() {
   if (FILTRE_PLANS_AFFAIRE === FILTRES_PLANS_AFFAIRE[0]) return true;
   const radio = document.getElementById(FILTRE_PLANS_AFFAIRE);
   if (!radio) return false;
   // « Mes favoris » est un bouton radio masqué, piloté par l'icône #btn_favourites : on clique
   // l'icône d'abord, pour qu'Aviso en mette l'état à jour, le bouton radio à défaut.
-  if (!radio.checked) document.getElementById(FILTRE_PLANS_AFFAIRE.replace('radio_', 'btn_'))?.click();
-  if (!radio.checked) radio.click();
+  if (radio.checked) return true;
+  filtreCocheParDataviso = true;
+  try {
+    document.getElementById(FILTRE_PLANS_AFFAIRE.replace('radio_', 'btn_'))?.click();
+    if (!radio.checked) radio.click();
+  } finally {
+    filtreCocheParDataviso = false;
+  }
+  lancerFiltrePlansAffaire();
   return true;
+}
+
+// Aviso ne relance pas la recherche quand un filtre change : on clique « Filtrer » à sa place.
+function lancerFiltrePlansAffaire() {
+  document.getElementById('filter_bar_filtrer_form_submit')?.click();
 }
 
 const ICONE_ROUE_CRANTEE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#333"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>';
@@ -1928,7 +1943,9 @@ function poserBoutonParametresPlans() {
   const bouton = document.createElement('input');
   bouton.type = 'button'; // jamais « submit » : il est dans le formulaire de filtre
   bouton.id = 'dataviso-parametres-plans';
-  bouton.className = filtrer.className;
+  // Sans la classe « submit » de « Filtrer » : Aviso remet « Filtrer » dans la valeur de tout
+  // .submit après une recherche (« lt » apparu dans la roue). Le style vient du navigateur, comme
+  // pour « Filtrer ».
   // Roue crantée pleine (Material « settings »), dessinée en fond : un <input> ne contient pas de
   // SVG, et un <button> n'aurait pas l'apparence de « Filtrer ».
   bouton.value = '\u00a0';
@@ -1952,6 +1969,18 @@ function poserBoutonParametresPlans() {
 function appliquerFiltrePlansAffaire() {
   if (!document.getElementById('plans_affaires_filter_form')) return;
   poserBoutonParametresPlans();
+  const form = document.getElementById('plans_affaires_filter_form');
+  if (!form.dataset.datavisoFiltreAuto) {
+    form.dataset.datavisoFiltreAuto = '1';
+    // Filtre choisi à la main (bouton radio, ou icône « Mes favoris » / « Derniers consultés ») :
+    // la recherche part aussitôt. Nos propres clics la lancent déjà (cocherFiltrePlansAffaire).
+    form.addEventListener('change', (e) => {
+      if (!filtreCocheParDataviso && e.target.name === 'radioGroupplans_affaire') lancerFiltrePlansAffaire();
+    });
+    form.addEventListener('click', (e) => {
+      if (e.isTrusted && e.target.closest('.focus_btn')) setTimeout(lancerFiltrePlansAffaire, 0);
+    });
+  }
   if (!FILTRE_PLANS_AFFAIRE) return;
   const effacer = document.getElementById('clear_filters');
   if (effacer && !effacer.dataset.datavisoFiltre) {
@@ -1959,7 +1988,13 @@ function appliquerFiltrePlansAffaire() {
     // Bouton reset : le formulaire recoche « Derniers consultés » après le clic, d'où le délai.
     effacer.addEventListener('click', () => setTimeout(cocherFiltrePlansAffaire, 0));
   }
-  if (!filtrePlansAffairePose) filtrePlansAffairePose = cocherFiltrePlansAffaire();
+  if (filtrePlansAffairePose) return;
+  // Si « Filtrer » rechargeait la page au lieu de passer par AJAX, l'arrivée suivante recocherait
+  // et relancerait sans fin : une seule fois par 10 s dans l'onglet.
+  const dernier = Number(sessionStorage.getItem('datavisoFiltrePlans')) || 0;
+  if (Date.now() - dernier < 10000) { filtrePlansAffairePose = true; return; }
+  filtrePlansAffairePose = cocherFiltrePlansAffaire();
+  if (filtrePlansAffairePose) sessionStorage.setItem('datavisoFiltrePlans', String(Date.now()));
 }
 
 function scanLiensAffaire() {
