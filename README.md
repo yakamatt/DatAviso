@@ -182,7 +182,7 @@ Les onglets `Local_Snippets_Backup`, `Statistiques`, `Historique` et `Revue_Trai
 - **Avis et conformité** : deux choix exclusifs pour les menus d'avis et de conformité d'Aviso, « Boutons colorés » (par défaut, le menu est masqué) ou « Menu déroulant d'origine » (sans bouton)
 - **Liens réglementaires** : une grille, une ligne par trame et une colonne par source. sitesecurite.com et Légifrance pour ERP, Habitation, BUP incendie et BUP accessibilité ; Légifrance seul pour les trois parties de HAND (ERP neufs, habitation neuve, lieux de travail). Tout est coché par défaut
 - **Liens vers l'affaire** : une case par lien (SGO, SharePoint, Explorateur Windows), tous activés par défaut
-- **Liste Plans Affaires** : le filtre coché à l'ouverture de la liste et après « Effacer » (Derniers consultés, choix d'Aviso, par défaut ; Qui me concerne ; Dont je suis Chargé d'Affaire ; Où mon CB intervient ; Que mon CB gère ; Dont je suis accompagnant ; Mes favoris). Sur la liste, un bouton « Paramètres » à gauche de « Filtrer » ouvre directement cette carte
+- **Liste Plans Affaires** : le filtre coché à l'ouverture de la liste et après « Effacer » (Derniers consultés, choix d'Aviso, par défaut ; Qui me concerne ; Dont je suis Chargé d'Affaire ; Où mon CB intervient ; Que mon CB gère ; Dont je suis accompagnant ; Mes favoris). Sur la liste, une roue crantée ⚙ à gauche de « Filtrer » ouvre directement cette carte
 
 **Paramètres avancés**, repliés en bas de page :
 - **Saisie et actualisation** : temporisation avant expansion (ms, 500 par défaut : délai après la fin de la frappe avant remplacement, pour qu'un mot plus long contenant un déclencheur ne s'expanse pas par erreur) et intervalle d'actualisation automatique du Clausier Commun (minutes, 60 par défaut)
