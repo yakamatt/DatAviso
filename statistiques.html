@@ -38,13 +38,14 @@
       <button type="button" role="tab" id="tab-pilotage" data-onglet="pilotage" aria-controls="onglet-pilotage" aria-selected="true">Pilotage</button>
       <button type="button" role="tab" id="tab-fonctions" data-onglet="fonctions" aria-controls="onglet-fonctions" aria-selected="false">Fonctions</button>
       <button type="button" role="tab" id="tab-tableau" data-onglet="tableau" aria-controls="onglet-tableau" aria-selected="false">Mon tableau</button>
+      <button type="button" id="disposition-origine" class="lien" title="Remettre les blocs à leur place et à leur taille d'origine, dans les trois onglets">Disposition d'origine</button>
     </nav>
 
     <!-- ---------- Pilotage : l'adoption ---------- -->
     <section class="onglet" id="onglet-pilotage" role="tabpanel" aria-labelledby="tab-pilotage">
       <div class="tuiles" id="tuiles"></div>
-
-      <section class="carte">
+      <div class="paves" id="paves-pilotage">
+      <section data-pave="titre-usage" class="carte">
         <div class="titre-carte">
           <div>
             <h2 id="titre-usage">Utilisations</h2>
@@ -55,46 +56,46 @@
         <div class="graphe" id="graphe-usage"></div>
       </section>
 
-      <section class="carte">
+      <section data-pave="titre-postes" class="carte">
         <h2 id="titre-postes">Postes en service par version</h2>
         <p class="hint">Hauteur : postes ayant ouvert l'extension ; couleurs : leur version (correctifs regroupés).</p>
         <div class="graphe" id="graphe-postes"></div>
         <div class="legende" id="legende-postes"></div>
       </section>
 
-      <div class="deux-colonnes">
-        <section class="carte">
+        <section data-pave="part-commun" class="carte moitie">
           <h2>Clausier Commun ou Personnel ?</h2>
           <p class="hint">Insertions (clavier et icônes) venues de chaque clausier, par semaine. Trait : l'objectif réglé dans « Mon tableau ».</p>
           <p class="chiffre-cle" id="part-commun"></p>
           <div class="graphe" id="graphe-partage"></div>
           <div class="legende"><span><i class="pastille commun"></i>Clausier Commun</span><span><i class="pastille perso"></i>Clausier Personnel</span></div>
         </section>
-        <section class="carte">
+        <section data-pave="entonnoir" class="carte moitie">
           <h2>Entonnoir d'adoption</h2>
           <p class="hint">Postes distincts franchissant chaque étape sur la période.</p>
           <div id="entonnoir" class="entonnoir"></div>
         </section>
-      </div>
 
-      <section class="carte">
+      <section data-pave="graphe-calendrier" class="carte">
         <h2>Calendrier d'activité</h2>
         <p class="hint">Utilisateurs actifs par jour, sur les 13 semaines qui finissent avec la période.</p>
         <div class="graphe" id="graphe-calendrier"></div>
       </section>
+      </div>
     </section>
 
     <!-- ---------- Fonctions : ce qui sert ---------- -->
     <section class="onglet" id="onglet-fonctions" role="tabpanel" aria-labelledby="tab-fonctions" hidden>
       <div class="filtres familles" role="group" aria-label="Famille de fonctions" id="familles"></div>
+      <div class="paves" id="paves-fonctions">
 
-      <section class="carte">
+      <section data-pave="graphe-familles" class="carte">
         <h2>Utilisations par famille de fonctions</h2>
         <p class="hint">Aires empilées, par semaine. La dernière semaine est celle en cours, donc incomplète.</p>
         <div class="graphe" id="graphe-familles"></div>
       </section>
 
-      <section class="carte">
+      <section data-pave="detail" class="carte">
         <div class="titre-carte">
           <h2>Détail par fonction</h2>
           <div class="filtres tri" role="group" aria-label="Trier par">
@@ -112,18 +113,17 @@
         </div>
       </section>
 
-      <div class="trois-colonnes">
-        <section class="carte">
+        <section data-pave="sources" class="carte tiers">
           <h2>Liens réglementaires</h2>
           <p class="hint">Clics sur la période, sitesecurite face à Légifrance.</p>
           <div id="sources"></div>
         </section>
-        <section class="carte">
+        <section data-pave="reglages-coupes" class="carte tiers">
           <h2>Réglages que l'on coupe</h2>
           <p class="hint">Désactivations moins réactivations, sur toute la durée conservée.</p>
           <div class="graphe" id="reglages-coupes"></div>
         </section>
-        <section class="carte">
+        <section data-pave="jamais" class="carte tiers">
           <h2>Jamais utilisées</h2>
           <p class="hint">Fonctions comptées sans aucun usage sur la période.</p>
           <div id="jamais" class="puces"></div>
@@ -144,14 +144,14 @@
           <div id="cases-blocs"></div>
           <p class="hint">Retenus sur ce poste.</p>
         </aside>
-        <div class="blocs">
-          <section class="carte bloc large" data-bloc="indicateurs"><h2>Indicateurs clés</h2><div class="tuiles mini" id="bloc-indicateurs"></div></section>
-          <section class="carte bloc" data-bloc="alertes"><h2>À surveiller</h2><ul class="alertes" id="bloc-alertes"></ul></section>
-          <section class="carte bloc" data-bloc="objectifs"><h2>Objectifs</h2><div id="bloc-objectifs"></div></section>
-          <section class="carte bloc" data-bloc="migration"><h2>Migration des versions</h2><p class="hint">Part des postes par version, semaine par semaine.</p><div class="graphe" id="bloc-migration"></div></section>
-          <section class="carte bloc" data-bloc="cohortes"><h2>Fidélité par cohorte</h2><p class="hint">Postes installés le même mois et encore actifs N mois après.</p><div class="defile" id="bloc-cohortes"></div></section>
-          <section class="carte bloc" data-bloc="versions"><h2>Versions en service</h2><p class="hint">Dernière version vue de chaque poste, sur toute la durée conservée.</p><div class="graphe" id="bloc-versions"></div></section>
-          <section class="carte bloc" data-bloc="principales"><h2>Fonctions principales</h2><p class="hint">Sur la période, et écart avec la période précédente.</p><div class="graphe" id="bloc-principales"></div></section>
+        <div class="blocs paves" id="paves-tableau">
+          <section data-pave="bloc-indicateurs" class="carte bloc large" data-bloc="indicateurs"><h2>Indicateurs clés</h2><div class="tuiles mini" id="bloc-indicateurs"></div></section>
+          <section data-pave="bloc-alertes" class="carte bloc moitie" data-bloc="alertes"><h2>À surveiller</h2><ul class="alertes" id="bloc-alertes"></ul></section>
+          <section data-pave="bloc-objectifs" class="carte bloc moitie" data-bloc="objectifs"><h2>Objectifs</h2><div id="bloc-objectifs"></div></section>
+          <section data-pave="bloc-migration" class="carte bloc moitie" data-bloc="migration"><h2>Migration des versions</h2><p class="hint">Part des postes par version, semaine par semaine.</p><div class="graphe" id="bloc-migration"></div></section>
+          <section data-pave="bloc-cohortes" class="carte bloc moitie" data-bloc="cohortes"><h2>Fidélité par cohorte</h2><p class="hint">Postes installés le même mois et encore actifs N mois après.</p><div class="defile" id="bloc-cohortes"></div></section>
+          <section data-pave="bloc-versions" class="carte bloc moitie" data-bloc="versions"><h2>Versions en service</h2><p class="hint">Dernière version vue de chaque poste, sur toute la durée conservée.</p><div class="graphe" id="bloc-versions"></div></section>
+          <section data-pave="bloc-principales" class="carte bloc moitie" data-bloc="principales"><h2>Fonctions principales</h2><p class="hint">Sur la période, et écart avec la période précédente.</p><div class="graphe" id="bloc-principales"></div></section>
         </div>
       </div>
     </section>

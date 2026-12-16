@@ -1013,8 +1013,114 @@ document.querySelectorAll('[data-dispo]').forEach(b => b.addEventListener('click
 let attenteResize;
 window.addEventListener('resize', () => { clearTimeout(attenteResize); attenteResize = setTimeout(rendre, 150); });
 
+// ---------- Disposition des blocs (storage.local `statsDisposition`, ce poste seulement) ----------
+// Chaque bloc (.paves > [data-pave]) se déplace par sa poignée (glisser, ou flèches au clavier) dans
+// son onglet, et se redimensionne par le coin natif (CSS resize). Ordre et tailles sont retenus ;
+// « Disposition d'origine » les oublie.
+let disposition = { ordres: {}, tailles: {} };
+const conteneurs = [...document.querySelectorAll('.paves')];
+const ordreOrigine = new Map(conteneurs.map(c => [c, [...c.children]]));
+const enregistrerDisposition = () => chrome.storage.local.set({ statsDisposition: disposition });
+function retenirOrdre(c) {
+  disposition.ordres[c.id] = [...c.children].map(p => p.dataset.pave).filter(Boolean);
+  enregistrerDisposition();
+  compterUsage('admin_statistiques_deplacer');
+  rendre();
+}
+function appliquerDisposition() {
+  conteneurs.forEach(c => (disposition.ordres[c.id] || []).forEach(id => {
+    const p = c.querySelector(`:scope > [data-pave="${CSS.escape(id)}"]`);
+    if (p) c.appendChild(p);
+  }));
+  Object.entries(disposition.tailles).forEach(([id, t]) => {
+    const p = document.querySelector(`[data-pave="${CSS.escape(id)}"]`);
+    if (!p) return;
+    if (t.w) p.style.width = `${t.w}px`;
+    if (t.h) p.style.height = `${t.h}px`;
+  });
+}
+let glisse = null;
+const effacerMarques = () => document.querySelectorAll('.depot-avant, .depot-apres').forEach(x => x.classList.remove('depot-avant', 'depot-apres'));
+// Avant ou après la cible : selon la moitié (en diagonale) du bloc survolé, qu'il soit sur une ligne ou une colonne.
+const deposerApres = (p, e) => { const r = p.getBoundingClientRect(); return (e.clientX - r.left) / r.width + (e.clientY - r.top) / r.height > 1; };
+let attenteTaille, attenteRendu;
+const observateur = new ResizeObserver(entrees => {
+  clearTimeout(attenteRendu);
+  attenteRendu = setTimeout(rendre, 150);
+  // Seule une taille posée au coin (style en ligne) est retenue, pas celle que suit la fenêtre.
+  const retenues = entrees.map(e => e.target).filter(p => p.style.width || p.style.height);
+  if (!retenues.length) return;
+  clearTimeout(attenteTaille);
+  attenteTaille = setTimeout(() => {
+    retenues.forEach(p => { disposition.tailles[p.dataset.pave] = { w: parseInt(p.style.width, 10) || 0, h: parseInt(p.style.height, 10) || 0 }; });
+    enregistrerDisposition();
+    compterUsage('admin_statistiques_redimensionner');
+  }, 500);
+});
+document.querySelectorAll('.paves > [data-pave]').forEach(p => {
+  const poignee = document.createElement('button');
+  poignee.type = 'button';
+  poignee.className = 'poignee';
+  poignee.textContent = '⠿⠿';
+  poignee.title = 'Glisser pour déplacer ce bloc (ou flèches du clavier)';
+  poignee.setAttribute('aria-label', `Déplacer le bloc « ${(p.querySelector('h2') || {}).textContent || ''} »`);
+  // Seule la poignée est glissable : ailleurs dans le bloc, on sélectionne du texte ou on règle un champ.
+  poignee.draggable = true;
+  poignee.addEventListener('keydown', (e) => {
+    const avant = ['ArrowUp', 'ArrowLeft'].includes(e.key), apres = ['ArrowDown', 'ArrowRight'].includes(e.key);
+    if (!avant && !apres) return;
+    e.preventDefault();
+    const voisin = avant ? p.previousElementSibling : p.nextElementSibling;
+    if (!voisin) return;
+    p.parentNode.insertBefore(p, avant ? voisin : voisin.nextElementSibling);
+    poignee.focus();
+    retenirOrdre(p.parentNode);
+  });
+  p.prepend(poignee);
+  poignee.addEventListener('dragstart', (e) => {
+    glisse = p;
+    p.classList.add('glisse');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', p.dataset.pave);
+    e.dataTransfer.setDragImage(p, 20, 10);
+  });
+  poignee.addEventListener('dragend', () => { p.classList.remove('glisse'); glisse = null; effacerMarques(); });
+  p.addEventListener('dragover', (e) => {
+    if (!glisse || glisse === p || glisse.parentNode !== p.parentNode) return;
+    e.preventDefault();
+    effacerMarques();
+    p.classList.add(deposerApres(p, e) ? 'depot-apres' : 'depot-avant');
+  });
+  p.addEventListener('dragleave', () => p.classList.remove('depot-avant', 'depot-apres'));
+  p.addEventListener('drop', (e) => {
+    if (!glisse || glisse === p || glisse.parentNode !== p.parentNode) return;
+    e.preventDefault();
+    p.parentNode.insertBefore(glisse, deposerApres(p, e) ? p.nextElementSibling : p);
+    effacerMarques();
+    retenirOrdre(p.parentNode);
+  });
+  observateur.observe(p);
+});
+document.getElementById('disposition-origine').addEventListener('click', () => {
+  conteneurs.forEach(c => ordreOrigine.get(c).forEach(p => {
+    c.appendChild(p);
+    p.style.removeProperty('width');
+    p.style.removeProperty('height');
+  }));
+  disposition = { ordres: {}, tailles: {} };
+  enregistrerDisposition();
+  compterUsage('admin_statistiques_disposition_origine');
+  rendre();
+});
+
 // Blocs et objectifs retenus : une clé inconnue est ignorée, une clé absente garde sa valeur par défaut.
-chrome.storage.local.get(['statsTableau', 'statsSansAdmin'], ({ statsTableau, statsSansAdmin }) => {
+chrome.storage.local.get(['statsTableau', 'statsSansAdmin', 'statsDisposition'], ({ statsTableau, statsSansAdmin, statsDisposition }) => {
+  const dispo = statsDisposition || {};
+  disposition = {
+    ordres: dispo.ordres && typeof dispo.ordres === 'object' ? dispo.ordres : {},
+    tailles: dispo.tailles && typeof dispo.tailles === 'object' ? dispo.tailles : {}
+  };
+  appliquerDisposition();
   sansAdmin = statsSansAdmin === true;
   document.getElementById('sans-admin').checked = sansAdmin;
   charger();

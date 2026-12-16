@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.48.0 — 2026-12-16
+- **Statistiques : chaque bloc se déplace et se redimensionne, et la disposition est retenue sur ce poste.** La poignée ⠿ en haut de chaque bloc le fait glisser avant ou après un autre bloc du même onglet (ou, au clavier, les flèches une fois la poignée sélectionnée) ; le coin en bas à droite change sa largeur et sa hauteur. Ordre et tailles restent après la fermeture de l'onglet. « Disposition d'origine », à droite des onglets, remet tout en place. **Recopier `Code.gs` et enregistrer** (libellés des trois nouveaux compteurs)
+
 ## v2.47.0 — 2026-12-16
 - **Statistiques, onglet Pilotage : « Postes en service par version »**, juste sous « Utilisations », sur les mêmes jours (ou semaines au-delà de 90 jours, et le jour choisi parmi les 13 précédents). Chaque barre donne le total des postes, découpé en couleurs par version (correctifs regroupés : v2.45, v2.44…, les plus anciennes ensemble).
 - **Statistiques : case « Masquer les administrateurs »**, en haut de la page, retenue sur ce poste. Elle écarte de tous les calculs chaque poste qui a utilisé au moins une fois le mode administrateur, pour ne voir que les utilisateurs ; le nombre de postes masqués s'affiche sous la période. **Recopier `Code.gs` et redéployer en « Nouvelle version »** : sans cela, le nouveau graphique dit de redéployer et la case reste sans effet (deux nouveaux compteurs)

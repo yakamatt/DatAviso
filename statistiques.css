@@ -163,8 +163,7 @@ svg .case.niveau-4 { fill: var(--accent); }
 .tableau { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
 .choix-blocs { flex: 1 1 200px; max-width: 240px; display: flex; flex-direction: column; gap: 4px; }
 .choix-blocs .case { color: var(--ink); font-size: 13px; }
-.blocs { flex: 999 1 560px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-.bloc.large { grid-column: 1 / -1; }
+.blocs { flex: 999 1 560px; min-width: 0; }
 .bloc[hidden] { display: none; }
 .alertes { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; line-height: 1.45; }
 .alertes li { display: flex; gap: 10px; align-items: flex-start; }
@@ -196,3 +195,24 @@ svg .case.niveau-4 { fill: var(--accent); }
   .cohortes td.niveau-3, .cohortes td.niveau-4 { color: #0b1224; }
 }
 .sous-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+
+/* ---------- Blocs déplaçables et redimensionnables (statsDisposition) ---------- */
+.paves { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.paves > .carte { position: relative; flex: 1 1 100%; min-width: 260px; min-height: 100px; max-width: 100%; resize: both; overflow: auto; }
+.paves > .moitie { flex-basis: calc(50% - 8px); min-width: 320px; }
+.paves > .tiers { flex-basis: calc(33.33% - 11px); }
+/* Taille choisie au coin : le bloc garde sa largeur au lieu de suivre la rangée. */
+.paves > .carte[style*="width"] { flex: none; }
+.poignee {
+  position: absolute; top: 2px; left: 50%; transform: translateX(-50%); width: 44px; height: 14px; padding: 0;
+  border: 0; border-radius: 7px; background: transparent; color: var(--ink-faint); cursor: grab;
+  font: 12px/14px var(--font-sans); letter-spacing: 2px;
+}
+.poignee:hover, .poignee:focus-visible { background: var(--accent-wash); color: var(--accent); }
+.carte.glisse { opacity: .4; }
+.carte.depot-avant { box-shadow: -4px 0 0 var(--accent), var(--shadow); }
+.carte.depot-apres { box-shadow: 4px 0 0 var(--accent), var(--shadow); }
+.onglets .lien {
+  margin-left: auto; border: 0; background: none; color: var(--accent); font: 12.5px var(--font-sans);
+  cursor: pointer; text-decoration: underline; padding: 8px 4px;
+}

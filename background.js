@@ -300,6 +300,7 @@ const STATS_CLES = [
   'admin_statistiques_comparer_on', 'admin_statistiques_comparer_off', 'admin_statistiques_famille', 'admin_statistiques_tri',
   'admin_statistiques_bloc_on', 'admin_statistiques_bloc_off', 'admin_statistiques_dispo_matin', 'admin_statistiques_dispo_mois',
   'admin_statistiques_dispo_tout', 'admin_statistiques_objectif', 'admin_statistiques_sans_admin_on', 'admin_statistiques_sans_admin_off',
+  'admin_statistiques_deplacer', 'admin_statistiques_redimensionner', 'admin_statistiques_disposition_origine',
   'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_clic_droit_champ', 'admin_champ_plus', 'admin_champ_plus_commun', 'admin_champ_crayon', 'admin_champ_crayon_commun', 'admin_supprimer_commun', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
 ];
 let fileStats = Promise.resolve();
