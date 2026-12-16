@@ -819,6 +819,11 @@ const STATS_LIBELLES = {
   admin_statistiques_dispo_mois: 'Administration : statistiques, disposition « Revue mensuelle »',
   admin_statistiques_dispo_tout: 'Administration : statistiques, disposition « Tout afficher »',
   admin_statistiques_objectif: 'Administration : statistiques, objectif modifié',
+  admin_statistiques_sans_admin_on: 'Administration : statistiques, postes administrateurs masqués',
+  admin_statistiques_sans_admin_off: 'Administration : statistiques, postes administrateurs réaffichés',
+  admin_statistiques_deplacer: 'Administration : statistiques, bloc déplacé',
+  admin_statistiques_redimensionner: 'Administration : statistiques, bloc redimensionné',
+  admin_statistiques_disposition_origine: 'Administration : statistiques, disposition d\'origine rétablie',
   admin_clic_droit_perso: 'Administration : clic droit, snippet personnel',
   admin_clic_droit_commun: 'Administration : clic droit, proposition au Clausier Commun',
   admin_clic_droit_champ: 'Administration : clic droit, clausier activé sur un champ',
@@ -1307,6 +1312,15 @@ function cohortesStatistiques_(premiers, moisActifs, moisCourant, n) {
   return cohortes;
 }
 
+// Ref_User des postes dont une ligne compte au moins une action du mode administrateur.
+// Fonction pure, testée (tests/regles.test.js).
+function postesAdministrateurs_(valeurs, nbFixes) {
+  const colonnes = valeurs[0].map((c, i) => (i >= nbFixes && /^admin_/.test(String(c)) ? i : -1)).filter(i => i >= 0);
+  const admins = {};
+  valeurs.slice(1).forEach(r => { if (colonnes.some(i => Number(r[i]) > 0)) admins[String(r[0])] = true; });
+  return admins;
+}
+
 function decalerJour_(iso, n) {
   const p = iso.split('-').map(Number);
   return new Date(Date.UTC(p[0], p[1] - 1, p[2]) + n * 86400000).toISOString().slice(0, 10);
@@ -1394,9 +1408,17 @@ function statistiquesAdmin_(body) {
   const reponse = { jours: [], versions: {}, libelles: STATS_LIBELLES, regroupements: STATS_REGROUPEMENTS,
     conservationMois: STATS_CONSERVATION_MOIS };
   if (!sheet || sheet.getLastRow() < 2) return reponse;
-  const valeurs = sheet.getDataRange().getValues();
-  const cles = valeurs[0].map(String).slice(STATS_COLONNES_FIXES.length);
+  let valeurs = sheet.getDataRange().getValues();
   const premiers = premiersJours_();
+  // « Masquer les administrateurs » : tout poste qui a au moins une fois compté une action du
+  // mode administrateur (clé admin_…) est écarté de tous les calculs, sur toute la durée conservée.
+  if (body && body.sansAdmin === true) {
+    const admins = postesAdministrateurs_(valeurs, STATS_COLONNES_FIXES.length);
+    valeurs = valeurs.filter((r, i) => !i || !admins[String(r[0])]);
+    Object.keys(admins).forEach(ref => { delete premiers[ref]; });
+    reponse.administrateursMasques = Object.keys(admins).length;
+  }
+  const cles = valeurs[0].map(String).slice(STATS_COLONNES_FIXES.length);
   const parJour = {};
   const derniereVersion = {};
   // Premier jour où chaque version a été vue : repères des mises à jour sur les graphiques.
@@ -1404,8 +1426,9 @@ function statistiquesAdmin_(body) {
   valeurs.slice(1).forEach(r => {
     const ref = String(r[0]), jour = String(r[1]);
     if (!ref || !/^\d{4}-\d{2}-\d{2}$/.test(jour)) return;
-    const j = parJour[jour] = parJour[jour] || { date: jour, installes: 0, actifs: 0, nouveaux: 0, totaux: {} };
+    const j = parJour[jour] = parJour[jour] || { date: jour, installes: 0, actifs: 0, nouveaux: 0, totaux: {}, versions: {} };
     j.installes++;
+    if (r[2]) j.versions[r[2]] = (j.versions[r[2]] || 0) + 1;
     if (premiers[ref] === jour) j.nouveaux++;
     let usage = 0;
     cles.forEach((cle, i) => {

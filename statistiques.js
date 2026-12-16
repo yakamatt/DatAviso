@@ -181,6 +181,68 @@ function barresHorizontales(conteneur, items, unite) {
   });
 }
 
+// Barres verticales empilées : une couche par série (`couleur` : une valeur CSS), même axe que
+// barresVerticales. Le survol d'une colonne donne le total et le détail.
+function barresEmpilees(conteneur, points, series, unite) {
+  conteneur.textContent = '';
+  const totaux = points.map((_, i) => series.reduce((t, s) => t + s.valeurs[i], 0));
+  if (!points.length || totaux.every(t => !t)) {
+    conteneur.innerHTML = '<div class="vide">Aucune donnée sur la période.</div>';
+    return;
+  }
+  const L = Math.max(conteneur.clientWidth, 280), H = 200;
+  const m = { haut: 16, droite: 4, bas: 24, gauche: 36 };
+  const l = L - m.gauche - m.droite, h = H - m.haut - m.bas;
+  const max = Math.max(...totaux, 1), pas = pasGraduation(max), plafond = Math.ceil(max / pas) * pas;
+  const svg = el('svg', { viewBox: `0 0 ${L} ${H}`, role: 'img' }, conteneur);
+  for (let v = 0; v <= plafond; v += pas) {
+    const y = m.haut + h - (v / plafond) * h;
+    el('line', { x1: m.gauche, x2: L - m.droite, y1: y, y2: y, class: v ? 'grille' : 'axe' }, svg);
+    el('text', { x: m.gauche - 6, y: y + 4, 'text-anchor': 'end' }, svg).textContent = fmt(v);
+  }
+  const col = l / points.length, ecart = Math.min(2, col * 0.2), largeur = Math.max(col - ecart, 1);
+  const tous = Math.max(1, Math.ceil(44 / col));
+  points.forEach((p, i) => {
+    const x = m.gauche + i * col + ecart / 2;
+    let base = m.haut + h;
+    series.forEach(s => {
+      const hb = s.valeurs[i] / plafond * h;
+      if (hb > 0) el('rect', { x, y: base - hb, width: largeur, height: hb, class: 'couche', style: `fill:${s.couleur}` }, svg);
+      base -= hb;
+    });
+    if (i % tous === 0) el('text', { x: m.gauche + i * col + col / 2, y: H - 6, 'text-anchor': 'middle' }, svg).textContent = p.court;
+    const cible = el('rect', { x: m.gauche + i * col, y: m.haut, width: col, height: h, class: 'cible' }, svg);
+    cible.addEventListener('mousemove', (e) => montrerInfobulle(e, `${p.libelle} : ${fmt(totaux[i])} ${unite}\n` + series.slice().reverse()
+      .filter(s => s.valeurs[i]).map(s => `${s.libelle} : ${fmt(s.valeurs[i])}`).join('\n')));
+    cible.addEventListener('mouseleave', cacherInfobulle);
+  });
+}
+
+// Versions groupées par x.y (les correctifs d'une même version ne font qu'une couche) : les 4
+// plus récentes vues, le reste en « plus anciennes ». `parPoint` : un { version: postes } par point.
+function seriesVersions(parPoint) {
+  const parMineure = parPoint.map(v => {
+    const m = {};
+    Object.entries(v || {}).forEach(([version, n]) => { m[mineure(version)] = (m[mineure(version)] || 0) + n; });
+    return m;
+  });
+  const toutes = [...new Set(parMineure.flatMap(m => Object.keys(m)))].sort(compareVersions);
+  const recentes = toutes.slice(-4), anciennes = toutes.slice(0, -4);
+  return (anciennes.length ? [{ libelle: 'plus anciennes', couleur: 'var(--version-0)', valeurs: parMineure.map(m => anciennes.reduce((t, v) => t + (m[v] || 0), 0)) }] : [])
+    .concat(recentes.map((v, i) => ({ libelle: `v${v}`, couleur: `var(--version-${5 - recentes.length + i})`, valeurs: parMineure.map(m => m[v] || 0) })));
+}
+
+function legende(zone, series) {
+  zone.textContent = '';
+  series.slice().reverse().forEach(s => {
+    const span = document.createElement('span');
+    span.innerHTML = '<i class="pastille"></i>';
+    span.firstChild.style.background = s.couleur;
+    span.append(s.libelle);
+    zone.appendChild(span);
+  });
+}
+
 // Courbe sans axe, pour une tuile.
 function sparkline(valeurs, largeur = 96, hauteur = 28) {
   const svg = el('svg', { viewBox: `0 0 ${largeur} ${hauteur}`, width: largeur, height: hauteur, 'aria-hidden': 'true', class: 'spark' });
@@ -269,6 +331,8 @@ const OBJECTIFS = [
 let tableau = { blocs: Object.fromEntries(BLOCS.map(b => [b[0], true])), objectifs: Object.fromEntries(OBJECTIFS.map(o => [o[0], o[2]])) };
 let onglet = 'pilotage', famille = 'toutes', tri = 'total';
 let comparer = true;
+// « Masquer les administrateurs » : retenu sur ce poste (storage.local), appliqué par le script.
+let sansAdmin = false;
 
 // ---------- Rendu ----------
 // Bornes de la période affichée, quel que soit le mode.
@@ -430,6 +494,23 @@ function rendrePilotage(c) {
     .map(([v, iso]) => ({ i: Math.floor(ecartJours(points[0].iso, iso) / pas), libelle: `v${v.replace(/\.0$/, '')}` }));
   barresVerticales(document.getElementById('graphe-usage'), points, 'utilisations',
     { moyenne, precedente: comparer ? precedente : null, reperes });
+
+  // Postes en service, mêmes colonnes que les utilisations, découpés par version. Par semaine,
+  // les postes distincts de la semaine (le script les compte), pas la somme des jours.
+  const versionsJour = {}, versionsSemaine = {};
+  (d.jours || []).forEach(j => { versionsJour[j.date] = j.versions; });
+  (d.semaines || []).forEach(s => { versionsSemaine[s.cle] = s.versions; });
+  const parPoint = points.map(pt => (nbJours <= 90 ? versionsJour : versionsSemaine)[pt.iso]);
+  const zonePostes = document.getElementById('graphe-postes');
+  document.getElementById('titre-postes').textContent = `Postes en service par version, par ${nbJours <= 90 ? 'jour' : 'semaine'}`;
+  if (!(d.jours || []).some(j => j.versions)) {
+    zonePostes.innerHTML = '<div class="vide">Calculé par le script du tableau : recopier Code.gs et le redéployer en « Nouvelle version ».</div>';
+    document.getElementById('legende-postes').textContent = '';
+  } else {
+    const series = seriesVersions(parPoint);
+    barresEmpilees(zonePostes, points, series, 'postes');
+    legende(document.getElementById('legende-postes'), series);
+  }
 
   // Commun ou Personnel, sur 12 semaines, et la part du Commun sur la période.
   const commun = somme(totaux, CLES_COMMUN), perso = somme(totaux, CLES_PERSO);
@@ -722,31 +803,16 @@ function rendreTableau(c) {
     // Versions groupées par x.y : les correctifs d'une même version ne font qu'une couche. Les 4
     // plus récentes vues sur ces semaines, le reste en « plus anciennes ».
     const semaines = semainesJusqua(d, fin, 12);
-    const parMineure = semaines.map(s => {
-      const m = {};
-      Object.entries(s.versions || {}).forEach(([v, n]) => { m[mineure(v)] = (m[mineure(v)] || 0) + n; });
-      return m;
-    });
-    const toutes = [...new Set(parMineure.flatMap(m => Object.keys(m)))].sort(compareVersions);
-    const recentes = toutes.slice(-4), anciennes = toutes.slice(0, -4);
-    const teintes = ['var(--version-1)', 'var(--version-2)', 'var(--version-3)', 'var(--version-4)'];
-    const series = (anciennes.length ? [{ libelle: 'plus anciennes', couleur: 'var(--version-0)', valeurs: parMineure.map(m => anciennes.reduce((t, v) => t + (m[v] || 0), 0)) }] : [])
-      .concat(recentes.map((v, i) => ({ libelle: `v${v}`, couleur: teintes[4 - recentes.length + i], valeurs: parMineure.map(m => m[v] || 0) })));
+    const series = seriesVersions(semaines.map(s => s.versions));
     const zone = document.getElementById('bloc-migration');
     if (!semaines.some(s => s.versions)) {
       zone.innerHTML = '<div class="vide">Calculé par le script du tableau : recopier Code.gs et le redéployer en « Nouvelle version ».</div>';
     } else {
       airesEmpilees(zone, series, semaines.map(s => ({ court: s.court, libelle: s.libelle })), 'postes', true);
-      const legende = document.createElement('div');
-      legende.className = 'legende';
-      series.slice().reverse().forEach(s => {
-        const span = document.createElement('span');
-        span.innerHTML = '<i class="pastille"></i>';
-        span.firstChild.style.background = s.couleur;
-        span.append(s.libelle);
-        legende.appendChild(span);
-      });
-      zone.appendChild(legende);
+      const zoneLegende = document.createElement('div');
+      zoneLegende.className = 'legende';
+      legende(zoneLegende, series);
+      zone.appendChild(zoneLegende);
     }
   }
 
@@ -813,7 +879,7 @@ function charger() {
   // Sur un jour ou deux dates, le script calcule aussi les postes distincts de cette période. Un
   // script resté à la version précédente ignore ces deux champs : la page s'affiche, ces tuiles en « — ».
   const { debut, fin } = bornes(donnees && donnees.aujourdhui || jourLocal(new Date()));
-  const params = mode !== 'jours' ? { debut, fin } : undefined;
+  const params = { ...(mode !== 'jours' ? { debut, fin } : {}), sansAdmin };
   chrome.runtime.sendMessage({ type: 'ADMIN', demande: 'statistiques', params }, (rep) => {
     if (numero !== lecture) return;
     if (chrome.runtime.lastError || !rep || !rep.ok) {
@@ -827,7 +893,12 @@ function charger() {
     statut.textContent = jours.length
       ? `Données du ${new Date(jours[0].date + 'T12:00:00').toLocaleDateString('fr-FR')} au ${new Date(jours[jours.length - 1].date + 'T12:00:00').toLocaleDateString('fr-FR')}, conservées ${rep.conservationMois || 24} mois. Lues le ${new Date().toLocaleString('fr-FR')}.`
       : 'Aucune statistique reçue pour l\'instant.';
-    if (params && rep.intervalle === undefined) {
+    if (sansAdmin && rep.administrateursMasques === undefined) {
+      statut.textContent += ' « Masquer les administrateurs » : le script du tableau est à mettre à jour (recopier Code.gs, puis redéployer en « Nouvelle version »).';
+    } else if (sansAdmin) {
+      statut.textContent += ` ${fmt(rep.administrateursMasques)} poste${rep.administrateursMasques > 1 ? 's' : ''} administrateur${rep.administrateursMasques > 1 ? 's' : ''} masqué${rep.administrateursMasques > 1 ? 's' : ''}.`;
+    }
+    if (params.debut && rep.intervalle === undefined) {
       statut.textContent += ' Postes et utilisateurs distincts de la période choisie : le script du tableau est à mettre à jour (recopier Code.gs, puis redéployer en « Nouvelle version »).';
     }
     bornerChamps();
@@ -901,6 +972,12 @@ document.querySelectorAll('[data-onglet]').forEach(b => b.addEventListener('clic
   compterUsage(`admin_statistiques_${onglet}`);
   rendre();
 }));
+document.getElementById('sans-admin').addEventListener('change', (e) => {
+  sansAdmin = e.target.checked;
+  chrome.storage.local.set({ statsSansAdmin: sansAdmin });
+  compterUsage(sansAdmin ? 'admin_statistiques_sans_admin_on' : 'admin_statistiques_sans_admin_off');
+  charger();
+});
 document.getElementById('comparer').addEventListener('change', (e) => {
   comparer = e.target.checked;
   compterUsage(comparer ? 'admin_statistiques_comparer_on' : 'admin_statistiques_comparer_off');
@@ -936,11 +1013,119 @@ document.querySelectorAll('[data-dispo]').forEach(b => b.addEventListener('click
 let attenteResize;
 window.addEventListener('resize', () => { clearTimeout(attenteResize); attenteResize = setTimeout(rendre, 150); });
 
+// ---------- Disposition des blocs (storage.local `statsDisposition`, ce poste seulement) ----------
+// Chaque bloc (.paves > [data-pave]) se déplace par sa poignée (glisser, ou flèches au clavier) dans
+// son onglet, et se redimensionne par le coin natif (CSS resize). Ordre et tailles sont retenus ;
+// « Disposition d'origine » les oublie.
+let disposition = { ordres: {}, tailles: {} };
+const conteneurs = [...document.querySelectorAll('.paves')];
+const ordreOrigine = new Map(conteneurs.map(c => [c, [...c.children]]));
+const enregistrerDisposition = () => chrome.storage.local.set({ statsDisposition: disposition });
+function retenirOrdre(c) {
+  disposition.ordres[c.id] = [...c.children].map(p => p.dataset.pave).filter(Boolean);
+  enregistrerDisposition();
+  compterUsage('admin_statistiques_deplacer');
+  rendre();
+}
+function appliquerDisposition() {
+  conteneurs.forEach(c => (disposition.ordres[c.id] || []).forEach(id => {
+    const p = c.querySelector(`:scope > [data-pave="${CSS.escape(id)}"]`);
+    if (p) c.appendChild(p);
+  }));
+  Object.entries(disposition.tailles).forEach(([id, t]) => {
+    const p = document.querySelector(`[data-pave="${CSS.escape(id)}"]`);
+    if (!p) return;
+    if (t.w) p.style.width = `${t.w}px`;
+    if (t.h) p.style.height = `${t.h}px`;
+  });
+}
+let glisse = null;
+const effacerMarques = () => document.querySelectorAll('.depot-avant, .depot-apres').forEach(x => x.classList.remove('depot-avant', 'depot-apres'));
+// Avant ou après la cible : selon la moitié (en diagonale) du bloc survolé, qu'il soit sur une ligne ou une colonne.
+const deposerApres = (p, e) => { const r = p.getBoundingClientRect(); return (e.clientX - r.left) / r.width + (e.clientY - r.top) / r.height > 1; };
+let attenteTaille, attenteRendu;
+const observateur = new ResizeObserver(entrees => {
+  clearTimeout(attenteRendu);
+  attenteRendu = setTimeout(rendre, 150);
+  // Seule une taille posée au coin (style en ligne) est retenue, pas celle que suit la fenêtre.
+  const retenues = entrees.map(e => e.target).filter(p => p.style.width || p.style.height);
+  if (!retenues.length) return;
+  clearTimeout(attenteTaille);
+  attenteTaille = setTimeout(() => {
+    retenues.forEach(p => { disposition.tailles[p.dataset.pave] = { w: parseInt(p.style.width, 10) || 0, h: parseInt(p.style.height, 10) || 0 }; });
+    enregistrerDisposition();
+    compterUsage('admin_statistiques_redimensionner');
+  }, 500);
+});
+document.querySelectorAll('.paves > [data-pave]').forEach(p => {
+  const poignee = document.createElement('button');
+  poignee.type = 'button';
+  poignee.className = 'poignee';
+  poignee.textContent = '⠿⠿';
+  poignee.title = 'Glisser pour déplacer ce bloc (ou flèches du clavier)';
+  poignee.setAttribute('aria-label', `Déplacer le bloc « ${(p.querySelector('h2') || {}).textContent || ''} »`);
+  // Seule la poignée est glissable : ailleurs dans le bloc, on sélectionne du texte ou on règle un champ.
+  poignee.draggable = true;
+  poignee.addEventListener('keydown', (e) => {
+    const avant = ['ArrowUp', 'ArrowLeft'].includes(e.key), apres = ['ArrowDown', 'ArrowRight'].includes(e.key);
+    if (!avant && !apres) return;
+    e.preventDefault();
+    const voisin = avant ? p.previousElementSibling : p.nextElementSibling;
+    if (!voisin) return;
+    p.parentNode.insertBefore(p, avant ? voisin : voisin.nextElementSibling);
+    poignee.focus();
+    retenirOrdre(p.parentNode);
+  });
+  p.prepend(poignee);
+  poignee.addEventListener('dragstart', (e) => {
+    glisse = p;
+    p.classList.add('glisse');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', p.dataset.pave);
+    e.dataTransfer.setDragImage(p, 20, 10);
+  });
+  poignee.addEventListener('dragend', () => { p.classList.remove('glisse'); glisse = null; effacerMarques(); });
+  p.addEventListener('dragover', (e) => {
+    if (!glisse || glisse === p || glisse.parentNode !== p.parentNode) return;
+    e.preventDefault();
+    effacerMarques();
+    p.classList.add(deposerApres(p, e) ? 'depot-apres' : 'depot-avant');
+  });
+  p.addEventListener('dragleave', () => p.classList.remove('depot-avant', 'depot-apres'));
+  p.addEventListener('drop', (e) => {
+    if (!glisse || glisse === p || glisse.parentNode !== p.parentNode) return;
+    e.preventDefault();
+    p.parentNode.insertBefore(glisse, deposerApres(p, e) ? p.nextElementSibling : p);
+    effacerMarques();
+    retenirOrdre(p.parentNode);
+  });
+  observateur.observe(p);
+});
+document.getElementById('disposition-origine').addEventListener('click', () => {
+  conteneurs.forEach(c => ordreOrigine.get(c).forEach(p => {
+    c.appendChild(p);
+    p.style.removeProperty('width');
+    p.style.removeProperty('height');
+  }));
+  disposition = { ordres: {}, tailles: {} };
+  enregistrerDisposition();
+  compterUsage('admin_statistiques_disposition_origine');
+  rendre();
+});
+
 // Blocs et objectifs retenus : une clé inconnue est ignorée, une clé absente garde sa valeur par défaut.
-chrome.storage.local.get(['statsTableau'], ({ statsTableau }) => {
+chrome.storage.local.get(['statsTableau', 'statsSansAdmin', 'statsDisposition'], ({ statsTableau, statsSansAdmin, statsDisposition }) => {
+  const dispo = statsDisposition || {};
+  disposition = {
+    ordres: dispo.ordres && typeof dispo.ordres === 'object' ? dispo.ordres : {},
+    tailles: dispo.tailles && typeof dispo.tailles === 'object' ? dispo.tailles : {}
+  };
+  appliquerDisposition();
+  sansAdmin = statsSansAdmin === true;
+  document.getElementById('sans-admin').checked = sansAdmin;
+  charger();
   const r = statsTableau || {};
   BLOCS.forEach(([k]) => { if (typeof (r.blocs || {})[k] === 'boolean') tableau.blocs[k] = r.blocs[k]; });
   OBJECTIFS.forEach(([k]) => { if (Number.isFinite((r.objectifs || {})[k])) tableau.objectifs[k] = r.objectifs[k]; });
   rendre();
 });
-charger();
