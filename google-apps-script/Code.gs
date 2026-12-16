@@ -1313,10 +1313,10 @@ function cohortesStatistiques_(premiers, moisActifs, moisCourant, n) {
   return cohortes;
 }
 
-// Ref_User des postes dont une ligne compte au moins une action du mode administrateur.
-// Fonction pure, testée (tests/regles.test.js).
+// Ref_User des postes qui ont au moins une fois ouvert la page de statistiques
+// (admin_statistiques) : seul l'administrateur la regarde. Fonction pure, testée (tests/regles.test.js).
 function postesAdministrateurs_(valeurs, nbFixes) {
-  const colonnes = valeurs[0].map((c, i) => (i >= nbFixes && /^admin_/.test(String(c)) ? i : -1)).filter(i => i >= 0);
+  const colonnes = valeurs[0].map((c, i) => (i >= nbFixes && String(c) === 'admin_statistiques' ? i : -1)).filter(i => i >= 0);
   const admins = {};
   valeurs.slice(1).forEach(r => { if (colonnes.some(i => Number(r[i]) > 0)) admins[String(r[0])] = true; });
   return admins;
@@ -1411,8 +1411,8 @@ function statistiquesAdmin_(body) {
   if (!sheet || sheet.getLastRow() < 2) return reponse;
   let valeurs = sheet.getDataRange().getValues();
   const premiers = premiersJours_();
-  // « Masquer les administrateurs » : tout poste qui a au moins une fois compté une action du
-  // mode administrateur (clé admin_…) est écarté de tous les calculs, sur toute la durée conservée.
+  // « Masquer les administrateurs » : tout poste qui a au moins une fois ouvert la page de
+  // statistiques (clé admin_statistiques) est écarté de tous les calculs, sur toute la durée conservée.
   if (body && body.sansAdmin === true) {
     const admins = postesAdministrateurs_(valeurs, STATS_COLONNES_FIXES.length);
     valeurs = valeurs.filter((r, i) => !i || !admins[String(r[0])]);
