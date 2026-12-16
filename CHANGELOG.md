@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.50.1 — 2026-12-16
+- **Statistiques : « Masquer les administrateurs » ne retient plus que l'ouverture de la page de statistiques.** Un poste était jusqu'ici classé administrateur dès une action comptée en `admin_…`, ce qui en écartait à tort ; il l'est désormais seulement s'il a ouvert au moins une fois la page de statistiques (`admin_statistiques`). **Recopier `Code.gs` et redéployer en « Nouvelle version »**
+
 ## v2.50.0 — 2026-12-16
 - **Statistiques : moyenne glissante et période précédente, et blocs deux par ligne.** « Postes en service » et « Utilisateurs actifs par version » s'affichent comme « Utilisations » : moyenne glissante en trait plein (7 jours, ou 4 semaines au-delà de 90 jours, dans l'infobulle aussi) et période précédente en pointillés quand « Comparer » est coché, à la place de la moyenne unique. Le bouton ◫, à droite de la poignée de chaque bloc, le met en demi-largeur pour en placer deux sur une ligne (▭ le remet en pleine largeur), retenu sur ce poste. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
 

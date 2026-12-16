@@ -97,9 +97,9 @@ test('Code.gs : fidélité par cohorte, mois par mois, passage d\'année compris
   assert.equal(ex("ecartJours_('2026-12-25', '2027-01-01')"), 7);
 });
 
-test('Code.gs : un poste est administrateur dès une action admin_ comptée', () => {
-  const valeurs = [['Ref_User', 'Date', 'Version', 'Snippets personnels', 'Articles DatAviso', 'clavier_commun', 'admin_statistiques'],
-    ['a', '2026-12-01', '2.46.0', 0, 0, 5, 0], ['b', '2026-12-01', '2.46.0', 0, 0, 1, 0], ['b', '2026-12-02', '2.46.0', 0, 0, 0, 2]];
+test('Code.gs : un poste est administrateur dès une ouverture de la page de statistiques', () => {
+  const valeurs = [['Ref_User', 'Date', 'Version', 'Snippets personnels', 'Articles DatAviso', 'clavier_commun', 'admin_statistiques', 'admin_activation'],
+    ['a', '2026-12-01', '2.46.0', 0, 0, 5, 0, 1], ['b', '2026-12-01', '2.46.0', 0, 0, 1, 0, 0], ['b', '2026-12-02', '2.46.0', 0, 0, 0, 2, 0]];
   assert.deepEqual(Object.keys(JSON.parse(ex(`JSON.stringify(postesAdministrateurs_(${JSON.stringify(valeurs)}, 5))`))), ['b']);
 });
 
