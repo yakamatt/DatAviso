@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.48.1 — 2026-12-16
+- **Statistiques : un graphique suit la hauteur de son bloc agrandi.** Jusqu'ici, agrandir un bloc par son coin ne grandissait que le cadre, le graphique gardait sa hauteur fixe. Barres, aires, Commun/Personnel et calendrier occupent maintenant toute la hauteur libre (120 px au moins) ; sans agrandissement, rien ne change. Rien à recopier dans `Code.gs`
+
 ## v2.48.0 — 2026-12-16
 - **Statistiques : chaque bloc se déplace et se redimensionne, et la disposition est retenue sur ce poste.** La poignée ⠿ en haut de chaque bloc le fait glisser avant ou après un autre bloc du même onglet (ou, au clavier, les flèches une fois la poignée sélectionnée) ; le coin en bas à droite change sa largeur et sa hauteur. Ordre et tailles restent après la fermeture de l'onglet. « Disposition d'origine », à droite des onglets, remet tout en place. **Recopier `Code.gs` et enregistrer** (libellés des trois nouveaux compteurs)
 

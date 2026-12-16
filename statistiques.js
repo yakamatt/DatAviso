@@ -76,6 +76,13 @@ function montrerInfobulle(evt, texte) {
 }
 function cacherInfobulle() { infobulle.hidden = true; }
 
+// Hauteur d'un graphique : la sienne par défaut ; celle que laisse son bloc quand on l'a
+// agrandi au coin (le bloc passe en colonne souple et .graphe prend la place restante).
+function hauteurGraphe(conteneur, defaut) {
+  const bloc = conteneur.closest('.carte');
+  return bloc && bloc.style.height ? Math.max(120, Math.floor(conteneur.clientHeight)) : defaut;
+}
+
 // Barres verticales ancrées à zéro, extrémité haute arrondie (4 px), 2 px d'écart entre barres.
 // La zone de survol couvre toute la hauteur de la colonne : une barre basse reste facile à viser.
 // `extras` (facultatif) : `moyenne` et `precedente`, une valeur par barre, tracées en ligne
@@ -86,7 +93,7 @@ function barresVerticales(conteneur, points, unite, extras = {}) {
     conteneur.innerHTML = '<div class="vide">Aucune donnée sur la période.</div>';
     return;
   }
-  const L = Math.max(conteneur.clientWidth, 280), H = 200;
+  const L = Math.max(conteneur.clientWidth, 280), H = hauteurGraphe(conteneur, 200);
   const m = { haut: 16, droite: 4, bas: 24, gauche: 36 };
   const l = L - m.gauche - m.droite, h = H - m.haut - m.bas;
   const max = Math.max(...points.map(p => p.valeur), 1);
@@ -190,7 +197,7 @@ function barresEmpilees(conteneur, points, series, unite) {
     conteneur.innerHTML = '<div class="vide">Aucune donnée sur la période.</div>';
     return;
   }
-  const L = Math.max(conteneur.clientWidth, 280), H = 200;
+  const L = Math.max(conteneur.clientWidth, 280), H = hauteurGraphe(conteneur, 200);
   const m = { haut: 16, droite: 4, bas: 24, gauche: 36 };
   const l = L - m.gauche - m.droite, h = H - m.haut - m.bas;
   const max = Math.max(...totaux, 1), pas = pasGraduation(max), plafond = Math.ceil(max / pas) * pas;
@@ -264,7 +271,7 @@ function airesEmpilees(conteneur, series, abscisses, unite, pourcent = false) {
     conteneur.innerHTML = '<div class="vide">Aucune donnée sur la période.</div>';
     return;
   }
-  const L = Math.max(conteneur.clientWidth, 280), H = 220;
+  const L = Math.max(conteneur.clientWidth, 280), H = hauteurGraphe(conteneur, 220);
   const m = { haut: 12, droite: 8, bas: 24, gauche: 40 };
   const l = L - m.gauche - m.droite, h = H - m.haut - m.bas;
   const val = (s, i) => (pourcent ? (totaux[i] ? s.valeurs[i] / totaux[i] * 100 : 0) : s.valeurs[i]);
@@ -561,7 +568,7 @@ function partageCommun(conteneur, semaines, objectif) {
     conteneur.innerHTML = '<div class="vide">Aucune insertion sur ces semaines.</div>';
     return;
   }
-  const L = Math.max(conteneur.clientWidth, 280), H = 170, m = { haut: 6, bas: 22, gauche: 36 };
+  const L = Math.max(conteneur.clientWidth, 280), H = hauteurGraphe(conteneur, 170), m = { haut: 6, bas: 22, gauche: 36 };
   const h = H - m.haut - m.bas, col = (L - m.gauche) / pts.length, largeur = Math.max(col - 6, 2);
   const svg = el('svg', { viewBox: `0 0 ${L} ${H}`, role: 'img' }, conteneur);
   const y = (pc) => m.haut + h - pc / 100 * h;
@@ -594,11 +601,14 @@ function calendrier(conteneur, d, fin) {
   const premier = decaler(lundi, -7 * 12);
   let max = 1;
   for (let k = 0; k < 91; k++) max = Math.max(max, actifs[decaler(premier, k)] || 0);
-  const L = Math.max(conteneur.clientWidth, 280), gauche = 34, cote = Math.min(18, ((L - gauche) / 13) - 4);
+  const L = Math.max(conteneur.clientWidth, 280), gauche = 34;
+  // Hauteur des cases : 18 px au plus, ou ce que permet un bloc agrandi.
+  const libre = hauteurGraphe(conteneur, 0);
+  const cote = libre ? Math.max(8, (libre - 20) / 7 - 3) : Math.min(18, ((L - gauche) / 13) - 4);
   const col = (L - gauche) / 13, H = 7 * (cote + 3) + 20;
   const svg = el('svg', { viewBox: `0 0 ${L} ${H}`, role: 'img', 'aria-label': 'Utilisateurs actifs par jour' }, conteneur);
   ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].forEach((j, k) => {
-    if (k % 2 === 0) el('text', { x: gauche - 6, y: k * (cote + 3) + cote - 3, 'text-anchor': 'end' }, svg).textContent = j;
+    if (k % 2 === 0) el('text', { x: gauche - 6, y: k * (cote + 3) + cote / 2 + 4, 'text-anchor': 'end' }, svg).textContent = j;
   });
   for (let s = 0; s < 13; s++) {
     const debutSemaine = decaler(premier, 7 * s);
@@ -809,10 +819,7 @@ function rendreTableau(c) {
       zone.innerHTML = '<div class="vide">Calculé par le script du tableau : recopier Code.gs et le redéployer en « Nouvelle version ».</div>';
     } else {
       airesEmpilees(zone, series, semaines.map(s => ({ court: s.court, libelle: s.libelle })), 'postes', true);
-      const zoneLegende = document.createElement('div');
-      zoneLegende.className = 'legende';
-      legende(zoneLegende, series);
-      zone.appendChild(zoneLegende);
+      legende(document.getElementById('legende-migration'), series);
     }
   }
 
