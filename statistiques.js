@@ -189,7 +189,8 @@ function barresHorizontales(conteneur, items, unite) {
 }
 
 // Barres verticales empilées : une couche par série (`couleur` : une valeur CSS), même axe que
-// barresVerticales. Le survol d'une colonne donne le total et le détail.
+// barresVerticales. Le survol d'une colonne donne le total et le détail. Un trait pointillé marque
+// la moyenne des colonnes non vides : les week-ends et jours fériés ne la tirent pas vers zéro.
 function barresEmpilees(conteneur, points, series, unite) {
   conteneur.textContent = '';
   const totaux = points.map((_, i) => series.reduce((t, s) => t + s.valeurs[i], 0));
@@ -223,6 +224,12 @@ function barresEmpilees(conteneur, points, series, unite) {
       .filter(s => s.valeurs[i]).map(s => `${s.libelle} : ${fmt(s.valeurs[i])}`).join('\n')));
     cible.addEventListener('mouseleave', cacherInfobulle);
   });
+  const pleins = totaux.filter(Boolean);
+  const moyenne = pleins.reduce((a, b) => a + b, 0) / pleins.length;
+  const y = m.haut + h - moyenne / plafond * h;
+  el('line', { x1: m.gauche, x2: L - m.droite, y1: y, y2: y, class: 'objectif' }, svg);
+  el('text', { x: L - m.droite - 4, y: y - 5, 'text-anchor': 'end', class: 'valeur-barre etiquette-moyenne' }, svg)
+    .textContent = `moyenne : ${fmt(Math.round(moyenne * 10) / 10)}`;
 }
 
 // Versions groupées par x.y (les correctifs d'une même version ne font qu'une couche) : les 4
@@ -504,20 +511,23 @@ function rendrePilotage(c) {
 
   // Postes en service, mêmes colonnes que les utilisations, découpés par version. Par semaine,
   // les postes distincts de la semaine (le script les compte), pas la somme des jours.
-  const versionsJour = {}, versionsSemaine = {};
-  (d.jours || []).forEach(j => { versionsJour[j.date] = j.versions; });
-  (d.semaines || []).forEach(s => { versionsSemaine[s.cle] = s.versions; });
-  const parPoint = points.map(pt => (nbJours <= 90 ? versionsJour : versionsSemaine)[pt.iso]);
-  const zonePostes = document.getElementById('graphe-postes');
-  document.getElementById('titre-postes').textContent = `Postes en service par version, par ${nbJours <= 90 ? 'jour' : 'semaine'}`;
-  if (!(d.jours || []).some(j => j.versions)) {
-    zonePostes.innerHTML = '<div class="vide">Calculé par le script du tableau : recopier Code.gs et le redéployer en « Nouvelle version ».</div>';
-    document.getElementById('legende-postes').textContent = '';
-  } else {
-    const series = seriesVersions(parPoint);
-    barresEmpilees(zonePostes, points, series, 'postes');
-    legende(document.getElementById('legende-postes'), series);
-  }
+  // Même principe pour les utilisateurs actifs (au moins une fonction utilisée).
+  const unite = nbJours <= 90 ? 'jour' : 'semaine';
+  [['versions', 'postes', 'Postes en service'], ['versionsActifs', 'actifs', 'Utilisateurs actifs']].forEach(([champ, id, titreBloc]) => {
+    const parDate = {};
+    (nbJours <= 90 ? (d.jours || []).map(j => [j.date, j[champ]]) : (d.semaines || []).map(s => [s.cle, s[champ]]))
+      .forEach(([date, v]) => { parDate[date] = v; });
+    document.getElementById(`titre-${id}`).textContent = `${titreBloc} par version, par ${unite}`;
+    const zone = document.getElementById(`graphe-${id}`);
+    if (!(d.jours || []).some(j => j[champ])) {
+      zone.innerHTML = '<div class="vide">Calculé par le script du tableau : recopier Code.gs et le redéployer en « Nouvelle version ».</div>';
+      document.getElementById(`legende-${id}`).textContent = '';
+      return;
+    }
+    const series = seriesVersions(points.map(pt => parDate[pt.iso]));
+    barresEmpilees(zone, points, series, id === 'postes' ? 'postes' : 'utilisateurs actifs');
+    legende(document.getElementById(`legende-${id}`), series);
+  });
 
   // Commun ou Personnel, sur 12 semaines, et la part du Commun sur la période.
   const commun = somme(totaux, CLES_COMMUN), perso = somme(totaux, CLES_PERSO);

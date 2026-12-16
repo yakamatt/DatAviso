@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.49.0 — 2026-12-16
+- **Statistiques, onglet Pilotage : moyenne et utilisateurs actifs par version.** « Postes en service par version » a un trait pointillé de moyenne, calculée sur les jours (ou semaines) qui comptent au moins un poste, pour que les week-ends ne la tirent pas vers zéro. Un nouveau bloc, **« Utilisateurs actifs par version »**, juste en dessous, suit le même principe pour les postes qui ont utilisé au moins une fonction. **Recopier `Code.gs` et redéployer en « Nouvelle version »** : sans cela, le nouveau bloc dit de redéployer
+
 ## v2.48.1 — 2026-12-16
 - **Statistiques : un graphique suit la hauteur de son bloc agrandi.** Jusqu'ici, agrandir un bloc par son coin ne grandissait que le cadre, le graphique gardait sa hauteur fixe. Barres, aires, Commun/Personnel et calendrier occupent maintenant toute la hauteur libre (120 px au moins) ; sans agrandissement, rien ne change. Rien à recopier dans `Code.gs`
 

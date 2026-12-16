@@ -1426,7 +1426,7 @@ function statistiquesAdmin_(body) {
   valeurs.slice(1).forEach(r => {
     const ref = String(r[0]), jour = String(r[1]);
     if (!ref || !/^\d{4}-\d{2}-\d{2}$/.test(jour)) return;
-    const j = parJour[jour] = parJour[jour] || { date: jour, installes: 0, actifs: 0, nouveaux: 0, totaux: {}, versions: {} };
+    const j = parJour[jour] = parJour[jour] || { date: jour, installes: 0, actifs: 0, nouveaux: 0, totaux: {}, versions: {}, versionsActifs: {} };
     j.installes++;
     if (r[2]) j.versions[r[2]] = (j.versions[r[2]] || 0) + 1;
     if (premiers[ref] === jour) j.nouveaux++;
@@ -1436,6 +1436,7 @@ function statistiquesAdmin_(body) {
       if (n) { j.totaux[cle] = (j.totaux[cle] || 0) + n; usage += n; }
     });
     if (usage) j.actifs++;
+    if (usage && r[2]) j.versionsActifs[r[2]] = (j.versionsActifs[r[2]] || 0) + 1;
     if (r[2] && (!derniereVersion[ref] || derniereVersion[ref].jour <= jour)) derniereVersion[ref] = { v: String(r[2]), jour };
     if (r[2] && (!apparition[r[2]] || jour < apparition[r[2]])) apparition[r[2]] = jour;
   });
@@ -1495,10 +1496,13 @@ function statistiquesAdmin_(body) {
     nouveaux: Object.keys(premiers).filter(ref => premiers[ref] >= f.debut && premiers[ref] <= f.fin).length });
   reponse.semaines = Object.keys(parSemaine).sort().map(k => {
     const w = parSemaine[k];
-    const versions = {};
-    Object.values(w.versions).forEach(x => { versions[x.v] = (versions[x.v] || 0) + 1; });
+    const versions = {}, versionsActifs = {};
+    Object.entries(w.versions).forEach(([ref, x]) => {
+      versions[x.v] = (versions[x.v] || 0) + 1;
+      if (w.actifs[ref]) versionsActifs[x.v] = (versionsActifs[x.v] || 0) + 1;
+    });
     return { cle: w.cle, libelle: w.libelle, installes: Object.keys(w.installes).length,
-      actifs: Object.keys(w.actifs).length, nouveaux: w.nouveaux, versions };
+      actifs: Object.keys(w.actifs).length, nouveaux: w.nouveaux, versions, versionsActifs };
   });
   reponse.periodes = {};
   PERIODES.forEach((n, k) => {
