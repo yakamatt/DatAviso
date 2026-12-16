@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.50.0 — 2026-12-16
+- **Statistiques : moyenne mobile, et blocs deux par ligne.** « Postes en service » et « Utilisateurs actifs par version » tracent une moyenne mobile (7 jours, ou 4 semaines au-delà de 90 jours, jours sans poste écartés) à la place de la moyenne unique. Le bouton ◫, à droite de la poignée de chaque bloc, le met en demi-largeur pour en placer deux sur une ligne (▭ le remet en pleine largeur), retenu sur ce poste. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
+
 ## v2.49.0 — 2026-12-16
 - **Statistiques, onglet Pilotage : moyenne et utilisateurs actifs par version.** « Postes en service par version » a un trait pointillé de moyenne, calculée sur les jours (ou semaines) qui comptent au moins un poste, pour que les week-ends ne la tirent pas vers zéro. Un nouveau bloc, **« Utilisateurs actifs par version »**, juste en dessous, suit le même principe pour les postes qui ont utilisé au moins une fonction. **Recopier `Code.gs` et redéployer en « Nouvelle version »** : sans cela, le nouveau bloc dit de redéployer
 

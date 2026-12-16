@@ -189,9 +189,10 @@ function barresHorizontales(conteneur, items, unite) {
 }
 
 // Barres verticales empilées : une couche par série (`couleur` : une valeur CSS), même axe que
-// barresVerticales. Le survol d'une colonne donne le total et le détail. Un trait pointillé marque
-// la moyenne des colonnes non vides : les week-ends et jours fériés ne la tirent pas vers zéro.
-function barresEmpilees(conteneur, points, series, unite) {
+// barresVerticales. Le survol d'une colonne donne le total et le détail. Une ligne pointillée trace
+// la moyenne mobile sur `fenetre` colonnes, colonnes vides exclues : les week-ends et jours fériés
+// ne la tirent pas vers zéro, et ils n'ont pas de point.
+function barresEmpilees(conteneur, points, series, unite, fenetre, libelleFenetre) {
   conteneur.textContent = '';
   const totaux = points.map((_, i) => series.reduce((t, s) => t + s.valeurs[i], 0));
   if (!points.length || totaux.every(t => !t)) {
@@ -224,12 +225,15 @@ function barresEmpilees(conteneur, points, series, unite) {
       .filter(s => s.valeurs[i]).map(s => `${s.libelle} : ${fmt(s.valeurs[i])}`).join('\n')));
     cible.addEventListener('mouseleave', cacherInfobulle);
   });
-  const pleins = totaux.filter(Boolean);
-  const moyenne = pleins.reduce((a, b) => a + b, 0) / pleins.length;
-  const y = m.haut + h - moyenne / plafond * h;
-  el('line', { x1: m.gauche, x2: L - m.droite, y1: y, y2: y, class: 'objectif' }, svg);
-  el('text', { x: L - m.droite - 4, y: y - 5, 'text-anchor': 'end', class: 'valeur-barre etiquette-moyenne' }, svg)
-    .textContent = `moyenne : ${fmt(Math.round(moyenne * 10) / 10)}`;
+  const mobile = totaux.map((t, i) => {
+    const pleins = totaux.slice(Math.max(0, i - fenetre + 1), i + 1).filter(Boolean);
+    return t ? pleins.reduce((a, b) => a + b, 0) / pleins.length : null;
+  });
+  const sommets = mobile.map((v, i) => v === null ? null : [m.gauche + i * col + col / 2, m.haut + h - v / plafond * h]).filter(Boolean);
+  el('polyline', { points: sommets.map(pt => pt.join(',')).join(' '), class: 'objectif', fill: 'none' }, svg);
+  const dernier = sommets[sommets.length - 1], valeur = mobile.filter(v => v !== null).pop();
+  el('text', { x: Math.min(dernier[0], L - m.droite - 4), y: dernier[1] - 6, 'text-anchor': 'end', class: 'valeur-barre etiquette-moyenne' }, svg)
+    .textContent = `moyenne mobile ${libelleFenetre} : ${fmt(Math.round(valeur * 10) / 10)}`;
 }
 
 // Versions groupées par x.y (les correctifs d'une même version ne font qu'une couche) : les 4
@@ -525,7 +529,8 @@ function rendrePilotage(c) {
       return;
     }
     const series = seriesVersions(points.map(pt => parDate[pt.iso]));
-    barresEmpilees(zone, points, series, id === 'postes' ? 'postes' : 'utilisateurs actifs');
+    barresEmpilees(zone, points, series, id === 'postes' ? 'postes' : 'utilisateurs actifs',
+      nbJours <= 90 ? 7 : 4, nbJours <= 90 ? '7 j' : '4 sem.');
     legende(document.getElementById(`legende-${id}`), series);
   });
 
@@ -1032,9 +1037,10 @@ window.addEventListener('resize', () => { clearTimeout(attenteResize); attenteRe
 
 // ---------- Disposition des blocs (storage.local `statsDisposition`, ce poste seulement) ----------
 // Chaque bloc (.paves > [data-pave]) se déplace par sa poignée (glisser, ou flèches au clavier) dans
-// son onglet, et se redimensionne par le coin natif (CSS resize). Ordre et tailles sont retenus ;
+// son onglet, se met en demi-largeur (deux par ligne) ou en pleine largeur par son bouton, et se
+// redimensionne par le coin natif (CSS resize). Ordre, largeurs et tailles sont retenus ;
 // « Disposition d'origine » les oublie.
-let disposition = { ordres: {}, tailles: {} };
+let disposition = { ordres: {}, tailles: {}, moities: {} };
 const conteneurs = [...document.querySelectorAll('.paves')];
 const ordreOrigine = new Map(conteneurs.map(c => [c, [...c.children]]));
 const enregistrerDisposition = () => chrome.storage.local.set({ statsDisposition: disposition });
@@ -1049,6 +1055,10 @@ function appliquerDisposition() {
     const p = c.querySelector(`:scope > [data-pave="${CSS.escape(id)}"]`);
     if (p) c.appendChild(p);
   }));
+  Object.entries(disposition.moities).forEach(([id, moitie]) => {
+    const p = document.querySelector(`[data-pave="${CSS.escape(id)}"]`);
+    if (p) p.classList.toggle('moitie', moitie === true);
+  });
   Object.entries(disposition.tailles).forEach(([id, t]) => {
     const p = document.querySelector(`[data-pave="${CSS.escape(id)}"]`);
     if (!p) return;
@@ -1094,6 +1104,29 @@ document.querySelectorAll('.paves > [data-pave]').forEach(p => {
     retenirOrdre(p.parentNode);
   });
   p.prepend(poignee);
+  p.dataset.moitieOrigine = p.classList.contains('moitie');
+  const largeur = document.createElement('button');
+  largeur.type = 'button';
+  largeur.className = 'bouton-largeur';
+  const majLargeur = () => {
+    const moitie = p.classList.contains('moitie');
+    largeur.textContent = moitie ? '▭' : '◫';
+    largeur.title = moitie ? 'Pleine largeur' : 'Demi-largeur : deux blocs par ligne';
+    largeur.setAttribute('aria-label', `${largeur.title} pour ce bloc`);
+  };
+  largeur.addEventListener('click', () => {
+    p.classList.toggle('moitie');
+    // Une largeur posée au coin l'emporterait sur la demi-largeur : on l'oublie.
+    p.style.removeProperty('width');
+    if (disposition.tailles[p.dataset.pave]) disposition.tailles[p.dataset.pave].w = 0;
+    disposition.moities[p.dataset.pave] = p.classList.contains('moitie');
+    majLargeur();
+    enregistrerDisposition();
+    compterUsage('admin_statistiques_largeur');
+    rendre();
+  });
+  p.majLargeur = majLargeur;
+  poignee.after(largeur);
   poignee.addEventListener('dragstart', (e) => {
     glisse = p;
     p.classList.add('glisse');
@@ -1123,8 +1156,10 @@ document.getElementById('disposition-origine').addEventListener('click', () => {
     c.appendChild(p);
     p.style.removeProperty('width');
     p.style.removeProperty('height');
+    p.classList.toggle('moitie', p.dataset.moitieOrigine === 'true');
+    p.majLargeur();
   }));
-  disposition = { ordres: {}, tailles: {} };
+  disposition = { ordres: {}, tailles: {}, moities: {} };
   enregistrerDisposition();
   compterUsage('admin_statistiques_disposition_origine');
   rendre();
@@ -1135,9 +1170,11 @@ chrome.storage.local.get(['statsTableau', 'statsSansAdmin', 'statsDisposition'],
   const dispo = statsDisposition || {};
   disposition = {
     ordres: dispo.ordres && typeof dispo.ordres === 'object' ? dispo.ordres : {},
-    tailles: dispo.tailles && typeof dispo.tailles === 'object' ? dispo.tailles : {}
+    tailles: dispo.tailles && typeof dispo.tailles === 'object' ? dispo.tailles : {},
+    moities: dispo.moities && typeof dispo.moities === 'object' ? dispo.moities : {}
   };
   appliquerDisposition();
+  document.querySelectorAll('.paves > [data-pave]').forEach(p => p.majLargeur());
   sansAdmin = statsSansAdmin === true;
   document.getElementById('sans-admin').checked = sansAdmin;
   charger();

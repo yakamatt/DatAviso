@@ -823,6 +823,7 @@ const STATS_LIBELLES = {
   admin_statistiques_sans_admin_off: 'Administration : statistiques, postes administrateurs réaffichés',
   admin_statistiques_deplacer: 'Administration : statistiques, bloc déplacé',
   admin_statistiques_redimensionner: 'Administration : statistiques, bloc redimensionné',
+  admin_statistiques_largeur: 'Administration : statistiques, bloc en demi ou pleine largeur',
   admin_statistiques_disposition_origine: 'Administration : statistiques, disposition d\'origine rétablie',
   admin_clic_droit_perso: 'Administration : clic droit, snippet personnel',
   admin_clic_droit_commun: 'Administration : clic droit, proposition au Clausier Commun',
