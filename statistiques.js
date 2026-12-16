@@ -189,10 +189,9 @@ function barresHorizontales(conteneur, items, unite) {
 }
 
 // Barres verticales empilées : une couche par série (`couleur` : une valeur CSS), même axe que
-// barresVerticales. Le survol d'une colonne donne le total et le détail. Une ligne pointillée trace
-// la moyenne mobile sur `fenetre` colonnes, colonnes vides exclues : les week-ends et jours fériés
-// ne la tirent pas vers zéro, et ils n'ont pas de point.
-function barresEmpilees(conteneur, points, series, unite, fenetre, libelleFenetre) {
+// barresVerticales, et mêmes `extras.moyenne` / `extras.precedente` (ligne pleine, pointillée).
+// Le survol d'une colonne donne le total et le détail.
+function barresEmpilees(conteneur, points, series, unite, extras = {}) {
   conteneur.textContent = '';
   const totaux = points.map((_, i) => series.reduce((t, s) => t + s.valeurs[i], 0));
   if (!points.length || totaux.every(t => !t)) {
@@ -202,7 +201,8 @@ function barresEmpilees(conteneur, points, series, unite, fenetre, libelleFenetr
   const L = Math.max(conteneur.clientWidth, 280), H = hauteurGraphe(conteneur, 200);
   const m = { haut: 16, droite: 4, bas: 24, gauche: 36 };
   const l = L - m.gauche - m.droite, h = H - m.haut - m.bas;
-  const max = Math.max(...totaux, 1), pas = pasGraduation(max), plafond = Math.ceil(max / pas) * pas;
+  const max = Math.max(...totaux, 1, ...(extras.moyenne || []), ...(extras.precedente || []));
+  const pas = pasGraduation(max), plafond = Math.ceil(max / pas) * pas;
   const svg = el('svg', { viewBox: `0 0 ${L} ${H}`, role: 'img' }, conteneur);
   for (let v = 0; v <= plafond; v += pas) {
     const y = m.haut + h - (v / plafond) * h;
@@ -221,19 +221,14 @@ function barresEmpilees(conteneur, points, series, unite, fenetre, libelleFenetr
     });
     if (i % tous === 0) el('text', { x: m.gauche + i * col + col / 2, y: H - 6, 'text-anchor': 'middle' }, svg).textContent = p.court;
     const cible = el('rect', { x: m.gauche + i * col, y: m.haut, width: col, height: h, class: 'cible' }, svg);
-    cible.addEventListener('mousemove', (e) => montrerInfobulle(e, `${p.libelle} : ${fmt(totaux[i])} ${unite}\n` + series.slice().reverse()
+    cible.addEventListener('mousemove', (e) => montrerInfobulle(e, `${p.libelle} : ${fmt(totaux[i])} ${unite}${p.detail || ''}\n` + series.slice().reverse()
       .filter(s => s.valeurs[i]).map(s => `${s.libelle} : ${fmt(s.valeurs[i])}`).join('\n')));
     cible.addEventListener('mouseleave', cacherInfobulle);
   });
-  const mobile = totaux.map((t, i) => {
-    const pleins = totaux.slice(Math.max(0, i - fenetre + 1), i + 1).filter(Boolean);
-    return t ? pleins.reduce((a, b) => a + b, 0) / pleins.length : null;
-  });
-  const sommets = mobile.map((v, i) => v === null ? null : [m.gauche + i * col + col / 2, m.haut + h - v / plafond * h]).filter(Boolean);
-  el('polyline', { points: sommets.map(pt => pt.join(',')).join(' '), class: 'objectif', fill: 'none' }, svg);
-  const dernier = sommets[sommets.length - 1], valeur = mobile.filter(v => v !== null).pop();
-  el('text', { x: Math.min(dernier[0], L - m.droite - 4), y: dernier[1] - 6, 'text-anchor': 'end', class: 'valeur-barre etiquette-moyenne' }, svg)
-    .textContent = `moyenne mobile ${libelleFenetre} : ${fmt(Math.round(valeur * 10) / 10)}`;
+  const xc = (i) => m.gauche + i * col + col / 2, yv = (v) => m.haut + h - (v / plafond) * h;
+  const trace = (vals, classe) => el('path', { class: classe, d: vals.map((v, i) => `${i ? 'L' : 'M'}${xc(i).toFixed(1)},${yv(v).toFixed(1)}`).join(' ') }, svg);
+  if (extras.precedente) trace(extras.precedente, 'ligne precedente');
+  if (extras.moyenne) trace(extras.moyenne, 'ligne');
 }
 
 // Versions groupées par x.y (les correctifs d'une même version ne font qu'une couche) : les 4
@@ -529,8 +524,16 @@ function rendrePilotage(c) {
       return;
     }
     const series = seriesVersions(points.map(pt => parDate[pt.iso]));
-    barresEmpilees(zone, points, series, id === 'postes' ? 'postes' : 'utilisateurs actifs',
-      nbJours <= 90 ? 7 : 4, nbJours <= 90 ? '7 j' : '4 sem.');
+    // Comme pour les utilisations : moyenne glissante sur 7 jours (4 semaines), et la période
+    // précédente décalée d'autant de colonnes.
+    const tot = (date) => Object.values(parDate[date] || {}).reduce((a, b) => a + b, 0);
+    const [n, pasCol, libMoy] = nbJours <= 90 ? [7, 1, '7 j'] : [4, 7, '4 sem.'];
+    const moy = (iso) => { let t = 0; for (let k = 0; k < n; k++) t += tot(decaler(iso, -pasCol * k)); return t / n; };
+    const pts = points.map(pt => ({ ...pt, detail: ` (moyenne ${libMoy} : ${fmt(Math.round(moy(pt.iso)))})` }));
+    barresEmpilees(zone, pts, series, id === 'postes' ? 'postes' : 'utilisateurs actifs', {
+      moyenne: pts.map(pt => moy(pt.iso)),
+      precedente: comparer ? pts.map(pt => moy(decaler(pt.iso, -pasCol * pts.length))) : null
+    });
     legende(document.getElementById(`legende-${id}`), series);
   });
 

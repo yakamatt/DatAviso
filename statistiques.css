@@ -226,4 +226,3 @@ svg .case.niveau-4 { fill: var(--accent); }
 .paves > .carte[style*="height"] { display: flex; flex-direction: column; }
 .paves > .carte[style*="height"] > .graphe { flex: 1 1 0; min-height: 120px; }
 .paves > .carte[hidden] { display: none; }
-.etiquette-moyenne { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
