@@ -189,9 +189,9 @@ function barresHorizontales(conteneur, items, unite) {
 }
 
 // Barres verticales empilées : une couche par série (`couleur` : une valeur CSS), même axe que
-// barresVerticales. Le survol d'une colonne donne le total et le détail. Un trait pointillé marque
-// la moyenne des colonnes non vides : les week-ends et jours fériés ne la tirent pas vers zéro.
-function barresEmpilees(conteneur, points, series, unite) {
+// barresVerticales, et mêmes `extras.moyenne` / `extras.precedente` (ligne pleine, pointillée).
+// Le survol d'une colonne donne le total et le détail.
+function barresEmpilees(conteneur, points, series, unite, extras = {}) {
   conteneur.textContent = '';
   const totaux = points.map((_, i) => series.reduce((t, s) => t + s.valeurs[i], 0));
   if (!points.length || totaux.every(t => !t)) {
@@ -201,7 +201,8 @@ function barresEmpilees(conteneur, points, series, unite) {
   const L = Math.max(conteneur.clientWidth, 280), H = hauteurGraphe(conteneur, 200);
   const m = { haut: 16, droite: 4, bas: 24, gauche: 36 };
   const l = L - m.gauche - m.droite, h = H - m.haut - m.bas;
-  const max = Math.max(...totaux, 1), pas = pasGraduation(max), plafond = Math.ceil(max / pas) * pas;
+  const max = Math.max(...totaux, 1, ...(extras.moyenne || []), ...(extras.precedente || []));
+  const pas = pasGraduation(max), plafond = Math.ceil(max / pas) * pas;
   const svg = el('svg', { viewBox: `0 0 ${L} ${H}`, role: 'img' }, conteneur);
   for (let v = 0; v <= plafond; v += pas) {
     const y = m.haut + h - (v / plafond) * h;
@@ -220,16 +221,14 @@ function barresEmpilees(conteneur, points, series, unite) {
     });
     if (i % tous === 0) el('text', { x: m.gauche + i * col + col / 2, y: H - 6, 'text-anchor': 'middle' }, svg).textContent = p.court;
     const cible = el('rect', { x: m.gauche + i * col, y: m.haut, width: col, height: h, class: 'cible' }, svg);
-    cible.addEventListener('mousemove', (e) => montrerInfobulle(e, `${p.libelle} : ${fmt(totaux[i])} ${unite}\n` + series.slice().reverse()
+    cible.addEventListener('mousemove', (e) => montrerInfobulle(e, `${p.libelle} : ${fmt(totaux[i])} ${unite}${p.detail || ''}\n` + series.slice().reverse()
       .filter(s => s.valeurs[i]).map(s => `${s.libelle} : ${fmt(s.valeurs[i])}`).join('\n')));
     cible.addEventListener('mouseleave', cacherInfobulle);
   });
-  const pleins = totaux.filter(Boolean);
-  const moyenne = pleins.reduce((a, b) => a + b, 0) / pleins.length;
-  const y = m.haut + h - moyenne / plafond * h;
-  el('line', { x1: m.gauche, x2: L - m.droite, y1: y, y2: y, class: 'objectif' }, svg);
-  el('text', { x: L - m.droite - 4, y: y - 5, 'text-anchor': 'end', class: 'valeur-barre etiquette-moyenne' }, svg)
-    .textContent = `moyenne : ${fmt(Math.round(moyenne * 10) / 10)}`;
+  const xc = (i) => m.gauche + i * col + col / 2, yv = (v) => m.haut + h - (v / plafond) * h;
+  const trace = (vals, classe) => el('path', { class: classe, d: vals.map((v, i) => `${i ? 'L' : 'M'}${xc(i).toFixed(1)},${yv(v).toFixed(1)}`).join(' ') }, svg);
+  if (extras.precedente) trace(extras.precedente, 'ligne precedente');
+  if (extras.moyenne) trace(extras.moyenne, 'ligne');
 }
 
 // Versions groupées par x.y (les correctifs d'une même version ne font qu'une couche) : les 4
@@ -525,7 +524,16 @@ function rendrePilotage(c) {
       return;
     }
     const series = seriesVersions(points.map(pt => parDate[pt.iso]));
-    barresEmpilees(zone, points, series, id === 'postes' ? 'postes' : 'utilisateurs actifs');
+    // Comme pour les utilisations : moyenne glissante sur 7 jours (4 semaines), et la période
+    // précédente décalée d'autant de colonnes.
+    const tot = (date) => Object.values(parDate[date] || {}).reduce((a, b) => a + b, 0);
+    const [n, pasCol, libMoy] = nbJours <= 90 ? [7, 1, '7 j'] : [4, 7, '4 sem.'];
+    const moy = (iso) => { let t = 0; for (let k = 0; k < n; k++) t += tot(decaler(iso, -pasCol * k)); return t / n; };
+    const pts = points.map(pt => ({ ...pt, detail: ` (moyenne ${libMoy} : ${fmt(Math.round(moy(pt.iso)))})` }));
+    barresEmpilees(zone, pts, series, id === 'postes' ? 'postes' : 'utilisateurs actifs', {
+      moyenne: pts.map(pt => moy(pt.iso)),
+      precedente: comparer ? pts.map(pt => moy(decaler(pt.iso, -pasCol * pts.length))) : null
+    });
     legende(document.getElementById(`legende-${id}`), series);
   });
 
@@ -1032,9 +1040,10 @@ window.addEventListener('resize', () => { clearTimeout(attenteResize); attenteRe
 
 // ---------- Disposition des blocs (storage.local `statsDisposition`, ce poste seulement) ----------
 // Chaque bloc (.paves > [data-pave]) se déplace par sa poignée (glisser, ou flèches au clavier) dans
-// son onglet, et se redimensionne par le coin natif (CSS resize). Ordre et tailles sont retenus ;
+// son onglet, se met en demi-largeur (deux par ligne) ou en pleine largeur par son bouton, et se
+// redimensionne par le coin natif (CSS resize). Ordre, largeurs et tailles sont retenus ;
 // « Disposition d'origine » les oublie.
-let disposition = { ordres: {}, tailles: {} };
+let disposition = { ordres: {}, tailles: {}, moities: {} };
 const conteneurs = [...document.querySelectorAll('.paves')];
 const ordreOrigine = new Map(conteneurs.map(c => [c, [...c.children]]));
 const enregistrerDisposition = () => chrome.storage.local.set({ statsDisposition: disposition });
@@ -1049,6 +1058,10 @@ function appliquerDisposition() {
     const p = c.querySelector(`:scope > [data-pave="${CSS.escape(id)}"]`);
     if (p) c.appendChild(p);
   }));
+  Object.entries(disposition.moities).forEach(([id, moitie]) => {
+    const p = document.querySelector(`[data-pave="${CSS.escape(id)}"]`);
+    if (p) p.classList.toggle('moitie', moitie === true);
+  });
   Object.entries(disposition.tailles).forEach(([id, t]) => {
     const p = document.querySelector(`[data-pave="${CSS.escape(id)}"]`);
     if (!p) return;
@@ -1094,6 +1107,29 @@ document.querySelectorAll('.paves > [data-pave]').forEach(p => {
     retenirOrdre(p.parentNode);
   });
   p.prepend(poignee);
+  p.dataset.moitieOrigine = p.classList.contains('moitie');
+  const largeur = document.createElement('button');
+  largeur.type = 'button';
+  largeur.className = 'bouton-largeur';
+  const majLargeur = () => {
+    const moitie = p.classList.contains('moitie');
+    largeur.textContent = moitie ? '▭' : '◫';
+    largeur.title = moitie ? 'Pleine largeur' : 'Demi-largeur : deux blocs par ligne';
+    largeur.setAttribute('aria-label', `${largeur.title} pour ce bloc`);
+  };
+  largeur.addEventListener('click', () => {
+    p.classList.toggle('moitie');
+    // Une largeur posée au coin l'emporterait sur la demi-largeur : on l'oublie.
+    p.style.removeProperty('width');
+    if (disposition.tailles[p.dataset.pave]) disposition.tailles[p.dataset.pave].w = 0;
+    disposition.moities[p.dataset.pave] = p.classList.contains('moitie');
+    majLargeur();
+    enregistrerDisposition();
+    compterUsage('admin_statistiques_largeur');
+    rendre();
+  });
+  p.majLargeur = majLargeur;
+  poignee.after(largeur);
   poignee.addEventListener('dragstart', (e) => {
     glisse = p;
     p.classList.add('glisse');
@@ -1123,8 +1159,10 @@ document.getElementById('disposition-origine').addEventListener('click', () => {
     c.appendChild(p);
     p.style.removeProperty('width');
     p.style.removeProperty('height');
+    p.classList.toggle('moitie', p.dataset.moitieOrigine === 'true');
+    p.majLargeur();
   }));
-  disposition = { ordres: {}, tailles: {} };
+  disposition = { ordres: {}, tailles: {}, moities: {} };
   enregistrerDisposition();
   compterUsage('admin_statistiques_disposition_origine');
   rendre();
@@ -1135,9 +1173,11 @@ chrome.storage.local.get(['statsTableau', 'statsSansAdmin', 'statsDisposition'],
   const dispo = statsDisposition || {};
   disposition = {
     ordres: dispo.ordres && typeof dispo.ordres === 'object' ? dispo.ordres : {},
-    tailles: dispo.tailles && typeof dispo.tailles === 'object' ? dispo.tailles : {}
+    tailles: dispo.tailles && typeof dispo.tailles === 'object' ? dispo.tailles : {},
+    moities: dispo.moities && typeof dispo.moities === 'object' ? dispo.moities : {}
   };
   appliquerDisposition();
+  document.querySelectorAll('.paves > [data-pave]').forEach(p => p.majLargeur());
   sansAdmin = statsSansAdmin === true;
   document.getElementById('sans-admin').checked = sansAdmin;
   charger();

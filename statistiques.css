@@ -199,8 +199,8 @@ svg .case.niveau-4 { fill: var(--accent); }
 /* ---------- Blocs déplaçables et redimensionnables (statsDisposition) ---------- */
 .paves { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
 .paves > .carte { position: relative; flex: 1 1 100%; min-width: 260px; min-height: 100px; max-width: 100%; resize: both; overflow: auto; }
-.paves > .moitie { flex-basis: calc(50% - 8px); min-width: 320px; }
 .paves > .tiers { flex-basis: calc(33.33% - 11px); }
+.paves > .moitie { flex-basis: calc(50% - 8px); min-width: 320px; }
 /* Taille choisie au coin : le bloc garde sa largeur au lieu de suivre la rangée. */
 .paves > .carte[style*="width"] { flex: none; }
 .poignee {
@@ -209,6 +209,12 @@ svg .case.niveau-4 { fill: var(--accent); }
   font: 12px/14px var(--font-sans); letter-spacing: 2px;
 }
 .poignee:hover, .poignee:focus-visible { background: var(--accent-wash); color: var(--accent); }
+.bouton-largeur {
+  position: absolute; top: 2px; left: calc(50% + 28px); width: 20px; height: 14px; padding: 0;
+  border: 0; border-radius: 7px; background: transparent; color: var(--ink-faint); cursor: pointer;
+  font: 12px/14px var(--font-sans);
+}
+.bouton-largeur:hover, .bouton-largeur:focus-visible { background: var(--accent-wash); color: var(--accent); }
 .carte.glisse { opacity: .4; }
 .carte.depot-avant { box-shadow: -4px 0 0 var(--accent), var(--shadow); }
 .carte.depot-apres { box-shadow: 4px 0 0 var(--accent), var(--shadow); }
@@ -220,4 +226,3 @@ svg .case.niveau-4 { fill: var(--accent); }
 .paves > .carte[style*="height"] { display: flex; flex-direction: column; }
 .paves > .carte[style*="height"] > .graphe { flex: 1 1 0; min-height: 120px; }
 .paves > .carte[hidden] { display: none; }
-.etiquette-moyenne { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
