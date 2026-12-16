@@ -299,7 +299,7 @@ const STATS_CLES = [
   'admin_statistiques_pilotage', 'admin_statistiques_fonctions', 'admin_statistiques_tableau',
   'admin_statistiques_comparer_on', 'admin_statistiques_comparer_off', 'admin_statistiques_famille', 'admin_statistiques_tri',
   'admin_statistiques_bloc_on', 'admin_statistiques_bloc_off', 'admin_statistiques_dispo_matin', 'admin_statistiques_dispo_mois',
-  'admin_statistiques_dispo_tout', 'admin_statistiques_objectif',
+  'admin_statistiques_dispo_tout', 'admin_statistiques_objectif', 'admin_statistiques_sans_admin_on', 'admin_statistiques_sans_admin_off',
   'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_clic_droit_champ', 'admin_champ_plus', 'admin_champ_plus_commun', 'admin_champ_crayon', 'admin_champ_crayon_commun', 'admin_supprimer_commun', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
 ];
 let fileStats = Promise.resolve();
@@ -415,11 +415,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 // ---------- Mode administrateur (#119) ----------
 // Page de statistiques : seules deux dates « AAAA-MM-JJ » passent au script (#148), qui en tire
-// les postes distincts de l'intervalle.
+// les postes distincts de l'intervalle, et `sansAdmin` (écarter les postes administrateurs).
 function bornesStatistiques(params) {
   const date = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
   const debut = date(params && params.debut), fin = date(params && params.fin);
-  return debut && fin ? { debut, fin } : {};
+  return { ...(debut && fin ? { debut, fin } : {}), ...(params && params.sansAdmin === true ? { sansAdmin: true } : {}) };
 }
 
 // Réservé au garant du Clausier Commun. Le code administrateur n'est jamais dans l'extension

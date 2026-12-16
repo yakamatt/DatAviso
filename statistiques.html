@@ -28,7 +28,10 @@
       <label>Du <input type="date" id="debut" /></label>
       <label>au <input type="date" id="fin" /></label>
     </div>
-    <p class="periode" id="periode-affichee"></p>
+    <div class="sous-entete">
+      <p class="periode" id="periode-affichee"></p>
+      <label class="case" title="Écarte tout poste qui a utilisé au moins une fois le mode administrateur, pour ne voir que les utilisateurs"><input type="checkbox" id="sans-admin" /> Masquer les administrateurs</label>
+    </div>
     <p class="hint" id="statut">⏳ Lecture du tableau…</p>
 
     <nav class="onglets" role="tablist" aria-label="Tableaux de bord">
@@ -50,6 +53,13 @@
           <label class="case"><input type="checkbox" id="comparer" checked /> Comparer à la période précédente (pointillés)</label>
         </div>
         <div class="graphe" id="graphe-usage"></div>
+      </section>
+
+      <section class="carte">
+        <h2 id="titre-postes">Postes en service par version</h2>
+        <p class="hint">Hauteur : postes ayant ouvert l'extension ; couleurs : leur version (correctifs regroupés).</p>
+        <div class="graphe" id="graphe-postes"></div>
+        <div class="legende" id="legende-postes"></div>
       </section>
 
       <div class="deux-colonnes">
