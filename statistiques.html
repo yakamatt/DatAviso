@@ -58,9 +58,16 @@
 
       <section data-pave="titre-postes" class="carte">
         <h2 id="titre-postes">Postes en service par version</h2>
-        <p class="hint">Hauteur : postes ayant ouvert l'extension ; couleurs : leur version (correctifs regroupés).</p>
+        <p class="hint">Hauteur : postes ayant ouvert l'extension ; couleurs : leur version (correctifs regroupés). Trait : moyenne des jours (semaines) qui en comptent.</p>
         <div class="graphe" id="graphe-postes"></div>
         <div class="legende" id="legende-postes"></div>
+      </section>
+
+      <section data-pave="titre-actifs" class="carte">
+        <h2 id="titre-actifs">Utilisateurs actifs par version</h2>
+        <p class="hint">Hauteur : postes ayant utilisé au moins une fonction ; couleurs : leur version. Trait : moyenne des jours (semaines) qui en comptent.</p>
+        <div class="graphe" id="graphe-actifs"></div>
+        <div class="legende" id="legende-actifs"></div>
       </section>
 
         <section data-pave="part-commun" class="carte moitie">
@@ -148,7 +155,7 @@
           <section data-pave="bloc-indicateurs" class="carte bloc large" data-bloc="indicateurs"><h2>Indicateurs clés</h2><div class="tuiles mini" id="bloc-indicateurs"></div></section>
           <section data-pave="bloc-alertes" class="carte bloc moitie" data-bloc="alertes"><h2>À surveiller</h2><ul class="alertes" id="bloc-alertes"></ul></section>
           <section data-pave="bloc-objectifs" class="carte bloc moitie" data-bloc="objectifs"><h2>Objectifs</h2><div id="bloc-objectifs"></div></section>
-          <section data-pave="bloc-migration" class="carte bloc moitie" data-bloc="migration"><h2>Migration des versions</h2><p class="hint">Part des postes par version, semaine par semaine.</p><div class="graphe" id="bloc-migration"></div></section>
+          <section data-pave="bloc-migration" class="carte bloc moitie" data-bloc="migration"><h2>Migration des versions</h2><p class="hint">Part des postes par version, semaine par semaine.</p><div class="graphe" id="bloc-migration"></div><div class="legende" id="legende-migration"></div></section>
           <section data-pave="bloc-cohortes" class="carte bloc moitie" data-bloc="cohortes"><h2>Fidélité par cohorte</h2><p class="hint">Postes installés le même mois et encore actifs N mois après.</p><div class="defile" id="bloc-cohortes"></div></section>
           <section data-pave="bloc-versions" class="carte bloc moitie" data-bloc="versions"><h2>Versions en service</h2><p class="hint">Dernière version vue de chaque poste, sur toute la durée conservée.</p><div class="graphe" id="bloc-versions"></div></section>
           <section data-pave="bloc-principales" class="carte bloc moitie" data-bloc="principales"><h2>Fonctions principales</h2><p class="hint">Sur la période, et écart avec la période précédente.</p><div class="graphe" id="bloc-principales"></div></section>
