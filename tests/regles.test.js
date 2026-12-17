@@ -97,6 +97,20 @@ test('Code.gs : fidélité par cohorte, mois par mois, passage d\'année compris
   assert.equal(ex("ecartJours_('2026-12-25', '2027-01-01')"), 7);
 });
 
+test('Code.gs : évolution du Clausier Commun reconstituée depuis Historique', () => {
+  const histo = [
+    ['2026-12-02 10:00', '/GN1', 'ancien', 'nouveau'],   // modification
+    ['2026-12-01 09:00', '/GN9', '', 'ajouté'],          // ajout (ordre quelconque)
+    ['2026-12-03 08:00', '/GN2', 'texte', ''],           // suppression
+    ['2026-12-03 09:00', 'gn9', 'ajouté', 'retouché'],   // modification, même clé que /GN9
+    ['Date', 'x', '', '']                                // ligne illisible : ignorée
+  ];
+  // Aujourd'hui : GN1, GN3, GN9 → au départ GN1, GN2, GN3.
+  assert.deepEqual(JSON.parse(ex(`JSON.stringify(evolutionClausier_(${JSON.stringify(histo)}, ['GN1', 'GN3', 'GN9']))`)), [
+    ['', 3, 0], ['2026-12-01', 4, 0], ['2026-12-02', 4, 1], ['2026-12-03', 3, 2]
+  ]);
+});
+
 test('Code.gs : un poste est administrateur dès une ouverture de la page de statistiques', () => {
   const valeurs = [['Ref_User', 'Date', 'Version', 'Snippets personnels', 'Articles DatAviso', 'clavier_commun', 'admin_statistiques', 'admin_activation'],
     ['a', '2026-12-01', '2.46.0', 0, 0, 5, 0, 1], ['b', '2026-12-01', '2.46.0', 0, 0, 1, 0, 0], ['b', '2026-12-02', '2.46.0', 0, 0, 0, 2, 0]];

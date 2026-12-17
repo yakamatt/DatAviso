@@ -635,6 +635,9 @@ function appliquerDecisions() {
         const commun = communs[cle];
         if (String(r[0]).indexOf('Nouveau') >= 0) {
           if (commun) { bilan.ecartes.push(`${trigger} : ajouté au Clausier Commun depuis la revue, à revoir`); return; }
+          // Un ajout est historisé comme celui du « + » bleu (ancien texte vide) : la courbe du
+          // Clausier Commun (evolutionClausier_) se reconstitue à partir d'« Historique ».
+          historique.appendRow([date, texteBrut_(trigger), '', texteBrut_(texte)]);
           sheet.appendRow([texteBrut_(trigger), texteBrut_(texte)]);
           communs[cle] = { ligne: sheet.getLastRow(), trigger, content: texte };
           bilan.ajoutes++;
@@ -1322,6 +1325,36 @@ function postesAdministrateurs_(valeurs, nbFixes) {
   return admins;
 }
 
+// Évolution du Clausier Commun, reconstituée depuis « Historique » (Date, Déclencheur, Ancien
+// texte, Nouveau texte : ancien vide = ajout, nouveau vide = suppression, sinon modification) et
+// les clés présentes aujourd'hui. On remonte le temps pour retrouver le clausier de départ, puis on
+// rejoue les évènements : [[jour, snippets, snippets modifiés au moins une fois], …], le premier
+// point (jour '') étant l'état avant tout évènement. Une retouche faite à la main dans le tableau
+// n'est pas historisée et n'est donc pas vue. Fonction pure, testée (tests/regles.test.js).
+function evolutionClausier_(historique, clesActuelles) {
+  const evts = historique
+    .map(r => ({ jour: String(r[0]).slice(0, 10), cle: cleDeclencheur_(r[1]), ancien: String(r[2] || ''), nouveau: String(r[3] || '') }))
+    .filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.jour) && e.cle && (e.ancien || e.nouveau))
+    .sort((a, b) => a.jour.localeCompare(b.jour));
+  const presents = {};
+  clesActuelles.forEach(c => { presents[c] = true; });
+  evts.slice().reverse().forEach(e => {
+    if (!e.ancien) delete presents[e.cle];
+    else if (!e.nouveau) presents[e.cle] = true;
+  });
+  const modifies = {};
+  const points = [['', Object.keys(presents).length, 0]];
+  evts.forEach(e => {
+    if (!e.ancien) presents[e.cle] = true;
+    else if (!e.nouveau) { delete presents[e.cle]; delete modifies[e.cle]; }
+    else if (presents[e.cle]) modifies[e.cle] = true;
+    const point = [e.jour, Object.keys(presents).length, Object.keys(modifies).length];
+    if (points[points.length - 1][0] === e.jour) points[points.length - 1] = point;
+    else points.push(point);
+  });
+  return points;
+}
+
 function decalerJour_(iso, n) {
   const p = iso.split('-').map(Number);
   return new Date(Date.UTC(p[0], p[1] - 1, p[2]) + n * 86400000).toISOString().slice(0, 10);
@@ -1518,5 +1551,12 @@ function statistiquesAdmin_(body) {
   reponse.silencieux = Object.values(dernierJour)
     .filter(j => j >= decalerJour_(aujourdhui, -30) && j <= decalerJour_(aujourdhui, -7)).length;
   Object.values(derniereVersion).forEach(x => { reponse.versions[x.v] = (reponse.versions[x.v] || 0) + 1; });
+  // Sheets lit « 2026-12-16 10:05 » comme une date : on la remet au format du script.
+  const historique = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HISTORIQUE_SHEET_NAME);
+  const lignesHisto = historique && historique.getLastRow() > 1
+    ? historique.getRange(2, 1, historique.getLastRow() - 1, 4).getValues()
+      .map(r => [r[0] instanceof Date ? Utilities.formatDate(r[0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : r[0], r[1], r[2], r[3]])
+    : [];
+  reponse.clausier = evolutionClausier_(lignesHisto, Object.keys(lireSnippetsCommuns_()));
   return reponse;
 }

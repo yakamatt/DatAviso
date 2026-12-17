@@ -447,7 +447,7 @@ function rendre() {
 
 // ---------- Onglet Pilotage ----------
 function rendrePilotage(c) {
-  const { d, debut, fin, nbJours, p, pp, totaux, totauxPrec } = c;
+  const { d, aujourdhui, debut, fin, nbJours, p, pp, totaux, totauxPrec } = c;
   const usages = total(totaux);
   const semaines = semainesJusqua(d, fin, 12);
   const taux = typeof p.actifs === 'number' && p.installes ? pourcent(p.actifs, p.installes) : '—';
@@ -536,6 +536,24 @@ function rendrePilotage(c) {
     });
     legende(document.getElementById(`legende-${id}`), series);
   });
+
+  // Clausier Commun : état au dernier jour de chaque colonne (dernier point de d.clausier à
+  // cette date ; le premier, jour '', est l'état d'avant tout évènement historisé).
+  const zoneClausier = document.getElementById('graphe-clausier');
+  if (!Array.isArray(d.clausier)) {
+    zoneClausier.innerHTML = '<div class="vide">Calculé par le script du tableau : recopier Code.gs et le redéployer en « Nouvelle version ».</div>';
+    document.getElementById('legende-clausier').textContent = '';
+  } else {
+    const etat = (iso) => d.clausier.filter(c => c[0] <= iso).pop() || [iso, 0, 0];
+    const etats = points.map(pt => etat(nbJours <= 90 ? pt.iso : [decaler(pt.iso, 6), aujourdhui].sort()[0]));
+    // Aires empilées : modifiés en bas, jamais modifiés au-dessus ; le haut de la pile est le total.
+    const seriesClausier = [
+      { libelle: 'Modifiés au moins une fois', couleur: 'var(--fam-avis)', valeurs: etats.map(e => e[2]) },
+      { libelle: 'Jamais modifiés', couleur: 'var(--accent)', valeurs: etats.map(e => e[1] - e[2]) }
+    ];
+    airesEmpilees(zoneClausier, seriesClausier, points, 'snippets');
+    legende(document.getElementById('legende-clausier'), seriesClausier);
+  }
 
   // Commun ou Personnel, sur 12 semaines, et la part du Commun sur la période.
   const commun = somme(totaux, CLES_COMMUN), perso = somme(totaux, CLES_PERSO);
