@@ -111,6 +111,15 @@ test('Code.gs : évolution du Clausier Commun reconstituée depuis Historique', 
   ]);
 });
 
+test('Code.gs : décisions de revue comptées une fois par clé, par jour et par décision', () => {
+  const lignes = [
+    ['GN1', 'variante a', 'Adopter', '2026-12-01 10:00'], ['GN1', 'variante b', 'Adopter', '2026-12-01 10:00'],
+    ['GN2', 'x', 'Ignorer', '2026-12-01 10:00'], ['GN1', 'c', 'Adopter', '2026-12-02 09:00'], ['GN3', 'y', '', '2026-12-02 09:00']
+  ];
+  assert.deepEqual(JSON.parse(ex(`JSON.stringify(revuesParJour_(${JSON.stringify(lignes)}))`)),
+    { '2026-12-01': { Adopter: 1, Ignorer: 1 }, '2026-12-02': { Adopter: 1, Ignorer: 0 } });
+});
+
 test('Code.gs : un poste est administrateur dès une ouverture de la page de statistiques', () => {
   const valeurs = [['Ref_User', 'Date', 'Version', 'Snippets personnels', 'Articles DatAviso', 'clavier_commun', 'admin_statistiques', 'admin_activation'],
     ['a', '2026-12-01', '2.46.0', 0, 0, 5, 0, 1], ['b', '2026-12-01', '2.46.0', 0, 0, 1, 0, 0], ['b', '2026-12-02', '2.46.0', 0, 0, 0, 2, 0]];

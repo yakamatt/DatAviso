@@ -555,6 +555,25 @@ function rendrePilotage(c) {
     legende(document.getElementById('legende-clausier'), seriesClausier);
   }
 
+  // Revues : décisions par jour, ou par semaine au-delà de 90 jours (jours de la période seulement),
+  // sur les mêmes colonnes que les utilisations.
+  document.getElementById('titre-revues').textContent = `Revues du Clausier Commun, par ${unite}`;
+  const zoneRevues = document.getElementById('graphe-revues');
+  if (!d.revues) {
+    zoneRevues.innerHTML = '<div class="vide">Calculé par le script du tableau : recopier Code.gs et le redéployer en « Nouvelle version ».</div>';
+    document.getElementById('legende-revues').textContent = '';
+  } else {
+    const decisions = (decision) => points.map(pt => Object.entries(d.revues)
+      .filter(([jour]) => jour >= pt.iso && jour <= decaler(pt.iso, nbJours <= 90 ? 0 : 6) && (nbJours <= 90 || (jour >= debut && jour <= fin)))
+      .reduce((t, [, r]) => t + (r[decision] || 0), 0));
+    const seriesRevues = [
+      { libelle: 'Adoptées', couleur: 'var(--accent)', valeurs: decisions('Adopter') },
+      { libelle: 'Ignorées', couleur: 'var(--fam-reglages)', valeurs: decisions('Ignorer') }
+    ];
+    barresEmpilees(zoneRevues, points, seriesRevues, 'décisions');
+    legende(document.getElementById('legende-revues'), seriesRevues);
+  }
+
   // Commun ou Personnel, sur 12 semaines, et la part du Commun sur la période.
   const commun = somme(totaux, CLES_COMMUN), perso = somme(totaux, CLES_PERSO);
   const part = pourcent(commun, commun + perso);
