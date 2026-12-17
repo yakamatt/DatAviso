@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.51.0 — 2026-12-17
+- **Statistiques, onglet Pilotage : « Snippets du Clausier Commun »**, en bas de l'onglet. Aires empilées sur les mêmes jours (ou semaines) : les snippets modifiés au moins une fois en bas, les autres au-dessus, le haut de la pile donnant le total du Clausier Commun (détail au survol). La courbe est reconstituée depuis l'onglet « Historique » ; une retouche faite à la main dans le tableau n'y figure pas. Les ajouts validés par la revue (Clausier > Appliquer les décisions) y sont désormais inscrits, comme ceux du « + » bleu. Juste en dessous, **« Revues du Clausier Commun »** : histogramme des propositions tranchées par l'administrateur (Clausier > Appliquer les décisions), adoptées ou ignorées, d'après « Revue_Traités ». **Recopier `Code.gs` et redéployer en « Nouvelle version »** : sans cela, les deux blocs disent de redéployer
+
 ## v2.50.1 — 2026-12-16
 - **Statistiques : « Masquer les administrateurs » ne retient plus que l'ouverture de la page de statistiques.** Un poste était jusqu'ici classé administrateur dès une action comptée en `admin_…`, ce qui en écartait à tort ; il l'est désormais seulement s'il a ouvert au moins une fois la page de statistiques (`admin_statistiques`). **Recopier `Code.gs` et redéployer en « Nouvelle version »**
 
