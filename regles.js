@@ -1,4 +1,4 @@
-// regles.js — règles partagées par le script de contenu, la page Paramètres et le popup
+// regles.js — règles partagées par le script de contenu, la page Paramètres, le popup et le service worker
 //
 // Chargé avant les autres scripts partout où ces règles servent (manifest.json, options.html,
 // popup.html). Une seule copie : jusqu'à la v2.36.8, les Paramètres en avaient leur propre
@@ -150,4 +150,20 @@ function etatsRelecture(lignes) {
     if (avisSansSuite(l.libelle)) return null;
     return String(l.disposition || '').trim() ? null : 'aCompleter';
   });
+}
+
+// ---------- Nouveautés (#91) ----------
+// Version de la première section de nouveautes.html : à remonter en même temps qu'on y ajoute une
+// version qui change quelque chose pour l'utilisateur (tests/regles.test.js vérifie l'accord).
+// Une version sans nouveauté visible ne la touche pas : la mise à jour n'allume alors rien.
+const VERSION_NOUVEAUTES = '2.55.0';
+
+// Une mise à jour depuis `precedente` apporte-t-elle des nouveautés non encore montrées ?
+function nouveautesAMontrer(precedente) {
+  const a = String(VERSION_NOUVEAUTES).split('.').map(Number);
+  const b = String(precedente || '').split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+  }
+  return false;
 }

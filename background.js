@@ -1,6 +1,8 @@
 // background.js — récupération du Clausier Commun, sauvegarde du Clausier Personnel, statistiques
 // d'utilisation, tutoriel
 
+importScripts('regles.js'); // VERSION_NOUVEAUTES, nouveautesAMontrer
+
 const SYNC_ALARM = 'snippet-sync';
 // Alarme de l'ancienne vérification de mise à jour GitHub (mode développeur), retirée en v2.23.0 :
 // gardée ici pour être effacée chez ceux qui l'avaient (les alarmes survivent aux mises à jour).
@@ -59,6 +61,11 @@ chrome.runtime.onInstalled.addListener((details) => {
     // épingler l'extension.
     if (details.reason === 'install') {
       chrome.tabs.create({ url: chrome.runtime.getURL('tutoriel.html') });
+    }
+    // Nouveautés (#91) : pastille rouge jusqu'à l'ouverture du popup, qui ouvre alors la page.
+    // Jamais à l'installation (le tutoriel s'ouvre), ni pour une version sans nouveauté visible.
+    if (details.reason === 'update' && nouveautesAMontrer(details.previousVersion)) {
+      await chrome.storage.local.set({ nouveautesNonVues: true });
     }
 
     // Première sauvegarde du Clausier Personnel dès l'installation de la mise à jour, sans
@@ -289,7 +296,7 @@ const STATS_CLES = [
   'reglage_source_hand_travail_legifrance_off', 'reglage_source_hand_travail_legifrance_on',
   'lien_sgo', 'lien_sharepoint', 'lien_explorateur',
   'import_dataviso', 'clausier_import', 'clausier_export',
-  'popup', 'parametres', 'tutoriel',
+  'popup', 'parametres', 'tutoriel', 'nouveautes',
   'nettoyage_aviso', 'nettoyage_source', 'nettoyage_copie',
   'nettoyage_opt_recu', 'nettoyage_opt_longueur', 'nettoyage_opt_regrouper',
   'nettoyage_ouvrir_dossier', 'nettoyage_copier_nom', 'provisoires_tout_supprimer',
@@ -508,14 +515,18 @@ async function actualiserBadgeAdmin() {
   return etat;
 }
 
+// Badge unique de Chrome : compteurs du mode administrateur et nouveautés d'une mise à jour (#91),
+// pour tous les utilisateurs.
 async function afficherBadgeAdmin(etat) {
   const inst = etat ? etat.installations : 0;
   const revue = etat ? etat.revue : 0;
   const reformes = (etat && etat.reformes) || [];
-  const total = inst + revue + reformes.length;
+  const { nouveautesNonVues } = await chrome.storage.local.get(['nouveautesNonVues']);
+  const nouveautes = nouveautesNonVues ? 1 : 0;
+  const total = inst + revue + reformes.length + nouveautes;
   await chrome.action.setBadgeText({ text: total ? (total > 99 ? '99+' : String(total)) : '' });
   if (total) {
-    const rouge = inst || reformes.length;
+    const rouge = inst || reformes.length || nouveautes;
     await chrome.action.setBadgeBackgroundColor({ color: rouge ? BADGE_ROUGE : BADGE_JAUNE });
     // Chiffres noirs sur le jaune, blancs sur le rouge (setBadgeTextColor : Chrome 110 et plus).
     if (chrome.action.setBadgeTextColor) await chrome.action.setBadgeTextColor({ color: rouge ? '#ffffff' : '#000000' });
@@ -524,6 +535,7 @@ async function afficherBadgeAdmin(etat) {
   if (inst) details.push(`${inst} nouvelle${inst > 1 ? 's' : ''} installation${inst > 1 ? 's' : ''}`);
   if (revue) details.push(`${revue} proposition${revue > 1 ? 's' : ''} à revoir`);
   for (const r of reformes) details.push(`${r.titre}, à vérifier`);
+  if (nouveautes) details.push('nouveautés de la mise à jour');
   await chrome.action.setTitle({ title: details.length ? `DatAviso — ${details.join(', ')}` : 'DatAviso' });
 }
 
@@ -678,6 +690,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return nouveauJeton().then(jeton => ({ ok: true, jeton }));
     }).then(sendResponse, () => sendResponse({ ok: false }));
     return true;
+  }
+  if (msg.type === 'NOUVEAUTES_VUES') {
+    chrome.storage.local.remove(['nouveautesNonVues'])
+      .then(() => chrome.storage.local.get(['adminEtat']))
+      .then(({ adminEtat }) => afficherBadgeAdmin(adminEtat || null))
+      .catch(e => console.error('[DatAviso] Nouveautés :', e.message));
+    return;
   }
   if (msg.type === 'STAT') {
     compterUsage(msg.cle);

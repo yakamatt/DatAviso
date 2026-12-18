@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DatAviso — Nouveautés</title>
+<link rel="stylesheet" href="jetons.css" />
+<link rel="stylesheet" href="tutoriel.css" />
+<link rel="stylesheet" href="nouveautes.css" />
+</head>
+<body>
+  <!-- Une section par version publiée sur le Chrome Web Store, la plus récente en tête, avec ce
+       qu'y voit un utilisateur (rien du mode administrateur). La première section porte
+       VERSION_NOUVEAUTES (regles.js) : la remonter avec elle. Maquettes et classes : tutoriel.css. -->
+  <header class="barre">
+    <span class="marque"><img src="icons/icon32.png" alt="" /> DatAviso</span>
+    <button type="button" class="passer" id="fermer">Fermer</button>
+  </header>
+
+  <main class="page">
+    <div class="entete-partie">
+      <h1>Les nouveautés de DatAviso</h1>
+      <p>La plus récente en tête. À rouvrir par le lien <strong>Nouveautés</strong>, en bas du popup.</p>
+    </div>
+
+    <section class="partie" data-version="2.55.0">
+      <p class="sur-titre">Version 2.55 · décembre 2026</p>
+
+      <div class="nouveaute">
+        <h2>Les nouveautés à chaque mise à jour</h2>
+        <div class="pile">
+          <div class="maquette icone-pastille"><img src="icons/icon32.png" alt="" /><span>1</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="partie" data-version="2.54.0">
+      <p class="sur-titre">Version 2.54 · décembre 2026</p>
+
+      <div class="nouveaute">
+        <h2>Une grande fenêtre pour reformuler une remarque</h2>
+        <div class="pile">
+          <div class="maquette reformulation">
+            <div class="rf-titre">Reformulation de la remarque <span>✕</span></div>
+            <div class="rf-libelle">Texte original</div>
+            <div class="rf-zone court">Les dispositions prévues ont été vérifiées…</div>
+            <div class="rf-libelle">Reformulation</div>
+            <div class="rf-zone haut">Les dispositions constructives relevées sur site sont conformes…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nouveaute">
+        <h2>Le « Nombre par page » est retenu</h2>
+        <div class="pile">
+          <div class="maquette par-page">Nombre par page <span class="pp-menu">100 ▾</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="partie" data-version="2.45.4">
+      <p class="sur-titre">Version 2.45 · décembre 2026</p>
+
+      <div class="nouveaute">
+        <h2>La liste Plans Affaires s'ouvre sur votre filtre</h2>
+        <div class="pile">
+          <div class="maquette filtre-plans">
+            <span class="fp-choix"><span class="fp-radio"></span>Qui me concerne</span>
+            <span class="fp-choix"><span class="fp-radio coche"></span>Mes favoris</span>
+            <span class="fp-boutons"><span class="fp-bouton">⚙</span><span class="fp-bouton">Filtrer</span><span class="fp-bouton">Effacer</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="partie" data-version="2.44.0">
+      <p class="sur-titre">Version 2.44 · décembre 2026</p>
+
+      <div class="nouveaute">
+        <h2>Les icônes du clausier sur d'autres champs</h2>
+        <div class="pile">
+          <div class="maquette champ champ-icones">
+            <div class="champ-libelle">Commentaire de diffusion</div>
+            <div class="ci-ligne">
+              <div class="champ-zone">Veuillez trouver ci-joint…</div>
+              <div class="icones">
+                <span class="ico"><img src="icons/local16.svg" alt="" /></span>
+                <span class="ico"><img src="icons/icon16.png" alt="" /></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nouveaute">
+        <h2>Réforme BUP du 1er janvier 2027 prête</h2>
+        <div class="pile">
+          <div class="maquette aviso">
+            <table>
+              <tbody>
+                <tr>
+                  <td class="ref">R.144-3 - Dégagements</td>
+                  <td class="dispo">
+                    <div class="icones">
+                      <span class="ico"><img src="icons/sitesecurite32.png" alt="" /></span>
+                      <span class="ico"><img src="icons/legifrance32.png" alt="" /></span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="partie" data-version="2.40.0">
+      <p class="sur-titre">Version 2.40 · décembre 2026</p>
+
+      <div class="nouveaute">
+        <h2>Documents provisoires : tout supprimer en une fois</h2>
+        <div class="pile">
+          <div class="maquette boutons-aviso">
+            <span class="ba-bleu">Inclure les documents dans @VISO</span><span class="ba-rouge">Supprimer tous les documents</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="partie" data-version="2.38.4">
+      <p class="sur-titre">Version 2.38 · décembre 2026</p>
+
+      <div class="nouveaute">
+        <h2>Filtrer les lignes d'un rapport par avis</h2>
+        <div class="pile">
+          <div class="maquette filtre-avis">
+            <span style="color:#6b6b6b;border-color:#6b6b6b">Aucun 42</span><span style="color:#2e7d32;border-color:#2e7d32">Fav. 118</span><span class="actif">Obs. 9</span><span style="color:#6b6b6b;border-color:#6b6b6b">S.O. 15</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="partie" data-version="2.37.1">
+      <p class="sur-titre">Version 2.37 · décembre 2026</p>
+
+      <div class="nouveaute">
+        <h2>Ce qu'il reste à relire dans le rapport</h2>
+        <div class="pile">
+          <div class="maquette relecture">
+            <img src="icons/icon16.png" alt="" />
+            <span>42 sans avis ›</span><span>7 à compléter ›</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nouveaute">
+        <h2>Réforme ERP du 1er juin 2027 prête</h2>
+        <div class="pile">
+          <div class="maquette aviso">
+            <table>
+              <tbody>
+                <tr>
+                  <td class="ref">CO 24 - Parois et façades</td>
+                  <td class="dispo">
+                    <div class="icones">
+                      <span class="ico"><img src="icons/icon16.png" alt="" /></span>
+                      <span class="ico actif"><img src="icons/legifrance32.png" alt="" /></span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="partie" data-version="2.36.19">
+      <p class="sur-titre">Version 2.36.19 · décembre 2026</p>
+
+      <div class="nouveaute">
+        <h2>La version installée, en bas du popup</h2>
+        <div class="maquette pied-popup">Version 2.36.19 · <span>Nouveautés</span></div>
+      </div>
+    </section>
+
+    <section class="partie" data-version="2.36.13">
+      <p class="sur-titre">Version 2.36.13 · décembre 2026</p>
+
+      <div class="nouveaute">
+        <h2>« Etendue mission » lisible partout</h2>
+        <div class="pile">
+          <div class="maquette etendue">
+            <span class="em-libelle">Etendue mission:</span>
+            <span class="em-champ">Contrôle technique missions L, S, HAND et PS : solidité des ouvrages, sécurité des personnes, accessibilité.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nouveaute">
+        <h2>Attestations HAND : boutons d'avis en couleur</h2>
+        <div class="pile">
+          <div class="maquette filtre-avis">
+            <span style="color:#6b6b6b;border-color:#6b6b6b">Aucun</span><span style="color:#2e7d32;border-color:#2e7d32">Régl.</span><span style="color:#e67e22;border-color:#e67e22">Non régl.</span><span style="color:#6b6b6b;border-color:#6b6b6b">S.O.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="partie" data-version="2.36.4">
+      <p class="sur-titre">Version 2.36.4 · décembre 2026</p>
+
+      <div class="nouveaute">
+        <h2>Prépare les PDF avant import</h2>
+        <div class="pile">
+          <div class="maquette noms-fichiers">
+            <div class="nf-ligne"><span class="nf-avant">Lot 02 / CCTP lot 02 - reçu le 2026-03-12.pdf</span><span class="nf-apres">CCTP lot 02.pdf</span></div>
+            <div class="nf-ligne"><span class="nf-avant">Lot 05 / CCTP Lot 05 Menuiseries extérieures aluminium et occultations.pdf</span><span class="nf-apres">CCTP Lot 05 Menuiseries extérieures aluminium.pdf</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nouveaute">
+        <h2>Popup redessiné : l'état des clausiers en tête</h2>
+        <div class="maquette etat-popup">Snippets : <strong>312</strong> commun · <strong>24</strong> personnel<br />Clausier Commun synchronisé il y a 5 min</div>
+      </div>
+    </section>
+
+    <div class="fin">
+      <button type="button" class="bouton" id="terminer">Fermer</button>
+    </div>
+  </main>
+
+  <script src="nouveautes.js"></script>
+</body>
+</html>

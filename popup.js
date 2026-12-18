@@ -246,6 +246,24 @@ brancherPartage(
   document.getElementById('share-status')
 );
 
+// Nouveautés (#91) : la pastille rouge d'une mise à jour s'éteint dès l'ouverture du popup, qui
+// ouvre alors la page à sa place, une seule fois. Ensuite, le lien « Nouveautés » seul l'ouvre.
+function ouvrirNouveautes() {
+  chrome.tabs.create({ url: chrome.runtime.getURL('nouveautes.html') });
+  window.close();
+}
+chrome.storage.local.get(['nouveautesNonVues'], ({ nouveautesNonVues }) => {
+  if (!nouveautesNonVues) return;
+  chrome.runtime.sendMessage({ type: 'NOUVEAUTES_VUES' }, () => {
+    void chrome.runtime.lastError;
+    ouvrirNouveautes();
+  });
+});
+document.getElementById('open-nouveautes').addEventListener('click', (e) => {
+  e.preventDefault();
+  ouvrirNouveautes();
+});
+
 document.getElementById('open-tutoriel').addEventListener('click', (e) => {
   e.preventDefault();
   chrome.tabs.create({ url: chrome.runtime.getURL('tutoriel.html') });

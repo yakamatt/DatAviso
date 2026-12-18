@@ -28,11 +28,12 @@ couvrent pas, dis ce que tu as vérifié et comment.
 | `clausier-fichiers.js` | Import/export du Clausier Personnel en `.xlsx` et `.csv`, zip et XML écrits à la main |
 | `sitesecurite-articles.js` | Tables des articles ERP, Habitation et code du travail → URL sitesecurite.com |
 | `legifrance-articles.js` | Tables des articles HAND, ERP, Habitation et code du travail → URL Légifrance (identifiants relevés, contrôlés par empreinte) |
-| `background.js` | Service worker : synchro Sheets, sauvegarde du Clausier Personnel, statistiques d'utilisation, ouverture du tutoriel, alarmes |
+| `background.js` | Service worker (charge `regles.js` par `importScripts`) : synchro Sheets, sauvegarde du Clausier Personnel, statistiques d'utilisation, ouverture du tutoriel, alarmes |
 | `jetons.css` | Jetons communs (couleurs, polices, ombre, mode sombre) des quatre pages de l'extension, chargés avant la feuille de chaque page. Système visuel décrit dans `DESIGN.md` |
 | `options.js/html/css` | Page Paramètres : état du Clausier Commun, Clausier Personnel, DatAviso AI, zone de test, réglages « Dans Aviso » (avis, liens réglementaires, liens d'affaire), paramètres avancés repliés (dont l'activation du mode administrateur) |
 | `statistiques.js/html/css` | Page de statistiques du mode administrateur, graphiques SVG écrits à la main |
 | `popup.js/html/css` | Popup de l'icône : ligne d'état (snippets, synchro), lien du tutoriel, liens vers les deux clausiers, import DatAviso AI, formulaire de retour, partage |
+| `nouveautes.js/html/css` | Nouveautés par version publiée (#91), ouvertes par le popup après une mise à jour (pastille rouge) ou par son lien |
 | `tutoriel.js/html/css` | Tutoriel visuel sur une seule page (clausiers, puis ergonomie Aviso, #120) : maquettes HTML avec les vraies icônes, pas de captures d'écran |
 | `nettoyage.js/html/css` | Nettoyage des fichiers du CCTP avant import Aviso (#139), ouvert seulement depuis Aviso (retiré du popup en v2.36.1) : dossier source lu par `<input webkitdirectory>` (File System Access refuse les fichiers OneDrive en ligne seulement, v2.36.2), copie renommée dans un dossier neuf choisi par `showDirectoryPicker` (aucune permission) |
 | `partage.js` | Lien d'installation du Store à copier ou envoyer, utilisé par le popup |
@@ -254,7 +255,21 @@ Quand tu touches au contrat du POST, prévois toujours le script resté en versi
   popup l'ouvre.
 - **À chaque version destinée au Chrome Web Store, mettre le tutoriel à jour** avec ce qui change
   pour l'utilisateur (étapes, maquettes, icônes), pour les nouveaux utilisateurs et ceux qui le
-  rouvrent. Il n'y a pas de page de notes de mise à jour.
+  rouvrent.
+
+## Nouveautés
+
+- `nouveautes.html` (#91) : une section `data-version` par version publiée sur le Store qui change
+  quelque chose pour l'utilisateur, la plus récente en tête. Chaque nouveauté : un titre et une maquette, **sans texte** (choix du garant), maquettes comme le tutoriel (classes
+  de `tutoriel.css`). Rien du mode administrateur, aucune version sans nouveauté visible.
+- **À chaque « push store » d'une version qui change quelque chose pour l'utilisateur** : proposer
+  sa section au garant, qui valide le texte, et remonter `VERSION_NOUVEAUTES` (regles.js) à cette
+  version (un test vérifie l'accord avec la première section). Sans nouveauté visible, ne toucher
+  ni l'une ni l'autre : la mise à jour n'allume alors rien.
+- Pastille : `onInstalled` (`reason === 'update'`, jamais à l'installation) pose `nouveautesNonVues`
+  si `nouveautesAMontrer(previousVersion)`. Elle partage le badge du mode administrateur
+  (`afficherBadgeAdmin`, compte 1, rouge). L'ouverture du popup l'éteint (`NOUVEAUTES_VUES`) et
+  ouvre la page à sa place, une seule fois.
 
 ## Travailler depuis une issue
 
@@ -287,7 +302,7 @@ et **Version cible**, qui groupe ce qui part dans un même envoi.
     changé, rappeler le redéploiement « Nouvelle version » (section Apps Script).
   - **« push store »** : d'abord « push gh » si le travail n'est pas sur `main`, puis, depuis
     `main`, le zip du paquet seul (`zip -r … manifest.json *.js *.html *.css icons -x '*.DS_Store'`,
-    soit 38 entrées depuis la v2.42.0 (`icons/add-commun16.svg`), dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
+    soit 41 entrées depuis la v2.55.0 (`nouveautes.*`), dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
     `snippet-expander-vX.Y.Z.zip`. Puis, par **Claude in Chrome** dans le Chrome de l'utilisateur
     (déjà connecté au Developer Dashboard) : fiche de l'extension > Package > envoi du zip,
     contrôle que la version affichée est la nouvelle, **Submit for review**. Avant : vérifier que

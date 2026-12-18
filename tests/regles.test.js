@@ -237,3 +237,22 @@ test('filtrePlansAffaire : défaut Aviso, valeur inconnue ignorée', () => {
   assert.equal(ex("filtrePlansAffaire({ filtrePlansAffaire: 'radio_is_ca' })"), 'radio_is_ca');
   assert.equal(ex("filtrePlansAffaire({ filtrePlansAffaire: 'autre' })"), 'radio_last_edited');
 });
+
+// #91 : la pastille des nouveautés ne s'allume que si la mise à jour passe une version listée.
+test('nouveautesAMontrer : comparaison numérique des versions', () => {
+  const v = ex('VERSION_NOUVEAUTES');
+  const [maj, min] = v.split('.').map(Number);
+  const montrer = (p) => ex(`nouveautesAMontrer(${JSON.stringify(p)})`);
+  assert.equal(montrer(v), false);
+  assert.equal(montrer(`${maj}.${min - 1}.99`), true);   // 2.54.99 < 2.55.0 : pas d'ordre alphabétique
+  assert.equal(montrer(`${maj}.${min}.1`), false);
+  assert.equal(montrer(`${maj}.${min + 1}.0`), false);
+  assert.equal(montrer(`${maj}.9.0`), true);             // 2.9.0 < 2.55.0
+});
+
+test('VERSION_NOUVEAUTES est la première version de nouveautes.html', () => {
+  const html = fs.readFileSync(path.join(racine, 'nouveautes.html'), 'utf8');
+  const premiere = /data-version="([\d.]+)"/.exec(html);
+  assert.ok(premiere, 'aucune section data-version dans nouveautes.html');
+  assert.equal(premiere[1], ex('VERSION_NOUVEAUTES'));
+});
