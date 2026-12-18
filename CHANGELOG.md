@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.53.0 — 2026-12-18
+- **Fenêtre « Reformulation de la remarque » : la zone de saisie est agrandie.** Aviso la limite à 100 px (trois ou quatre lignes) ; elle prend maintenant la moitié de la hauteur de la fenêtre, pour relire et reformuler un long texte sans défiler. Rien à recopier dans `Code.gs`
+
 ## v2.52.0 — 2026-12-18
 - **Listes d'Aviso : le « Nombre par page » est retenu.** Le dernier nombre choisi à la main (Plans Affaires, documents provisoires, et toute liste qui a ce menu) est retenu sur ce poste, liste par liste, et remis à l'ouverture de la liste, comme si on le choisissait. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
 

@@ -2336,6 +2336,18 @@ function elargirEtendueMission() {
   });
 }
 
+// Fenêtre « Reformulation de la remarque » (acte d'informations émis) : TinyMCE fige sa zone de
+// saisie à 100 px, quelques lignes pour un texte souvent long. Portée à la moitié de la fenêtre ;
+// jamais réduite (une hauteur plus grande, d'Aviso ou de l'utilisateur, est gardée).
+const REFORMULATION_SELECTEUR = 'iframe[id$="_reformulation_ifr"]';
+
+function agrandirReformulation() {
+  const hauteur = Math.round(window.innerHeight * 0.5);
+  document.querySelectorAll(REFORMULATION_SELECTEUR).forEach(iframe => {
+    if (iframe.offsetHeight < hauteur) iframe.style.height = `${hauteur}px`;
+  });
+}
+
 function scanAvisoTable() {
   lierEditeursRiches();
   scanBoutonNettoyage();
@@ -2384,6 +2396,7 @@ function scanAvisoTable() {
   appliquerFiltrePlansAffaire();
   appliquerParPage();
   elargirEtendueMission();
+  agrandirReformulation();
   scanRelecture();
   scanFiltreAvis();
 }
