@@ -154,8 +154,9 @@ function etatsRelecture(lignes) {
 
 // ---------- Nouveautés (#91) ----------
 // Version de la première section de nouveautes.html : à remonter en même temps qu'on y ajoute une
-// version qui change quelque chose pour l'utilisateur (tests/regles.test.js vérifie l'accord).
-// Une version sans nouveauté visible ne la touche pas : la mise à jour n'allume alors rien.
+// version qui change quelque chose pour l'utilisateur (tests/regles.test.js vérifie qu'elle n'est
+// pas plus ancienne). Une version sans nouveauté visible ne la touche pas : la mise à jour
+// n'allume alors rien. Exception : 2.55.0 apporte la page elle-même, sans y figurer.
 const VERSION_NOUVEAUTES = '2.55.0';
 
 // Une mise à jour depuis `precedente` apporte-t-elle des nouveautés non encore montrées ?
