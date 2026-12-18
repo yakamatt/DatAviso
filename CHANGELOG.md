@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.52.0 — 2026-12-18
+- **Listes d'Aviso : le « Nombre par page » est retenu.** Le dernier nombre choisi à la main (Plans Affaires, documents provisoires, et toute liste qui a ce menu) est retenu sur ce poste, liste par liste, et remis à l'ouverture de la liste, comme si on le choisissait. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
+
 ## v2.51.0 — 2026-12-17
 - **Statistiques, onglet Pilotage : « Snippets du Clausier Commun »**, en bas de l'onglet. Aires empilées sur les mêmes jours (ou semaines) : les snippets modifiés au moins une fois en bas, les autres au-dessus, le haut de la pile donnant le total du Clausier Commun (détail au survol). La courbe est reconstituée depuis l'onglet « Historique » ; une retouche faite à la main dans le tableau n'y figure pas. Les ajouts validés par la revue (Clausier > Appliquer les décisions) y sont désormais inscrits, comme ceux du « + » bleu. Juste en dessous, **« Revues du Clausier Commun »** : histogramme des propositions tranchées par l'administrateur (Clausier > Appliquer les décisions), adoptées ou ignorées, d'après « Revue_Traités ». **Recopier `Code.gs` et redéployer en « Nouvelle version »** : sans cela, les deux blocs disent de redéployer
 

@@ -1997,6 +1997,32 @@ function appliquerFiltrePlansAffaire() {
   if (filtrePlansAffairePose) sessionStorage.setItem('datavisoFiltrePlans', String(Date.now()));
 }
 
+// « Nombre par page » des listes d'Aviso (select#per_page, nom « <liste>_per_page ») : Aviso l'oublie
+// d'une session à l'autre. Le dernier choix fait à la main est retenu par liste (storage.local,
+// clé parPageAviso), puis remis comme à la main (évènement change, qu'Aviso traite en AJAX).
+// La liste rechargée remplace le menu : il est repris s'il revient à une autre valeur, au plus
+// 3 fois par page, pour qu'un Aviso qui ne la garderait pas ne relance pas la liste sans fin.
+let PAR_PAGE_AVISO = {};
+const parPageRemis = new Map();
+function retenirParPage(e) {
+  const select = e.target;
+  if (!e.isTrusted || !select.matches?.('select[name$="_per_page"]')) return;
+  PAR_PAGE_AVISO = { ...PAR_PAGE_AVISO, [select.name]: select.value };
+  chrome.storage.local.set({ parPageAviso: PAR_PAGE_AVISO });
+}
+function appliquerParPage() {
+  document.querySelectorAll('select[name$="_per_page"]').forEach(select => {
+    const voulu = PAR_PAGE_AVISO[select.name];
+    const fois = parPageRemis.get(select.name) || 0;
+    if (!voulu || select.value === voulu || fois >= 3) return;
+    if (![...select.options].some(o => o.value === voulu)) return;
+    parPageRemis.set(select.name, fois + 1);
+    if (!fois) compterUsage('aviso_par_page_remis');
+    select.value = voulu;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+
 function scanLiensAffaire() {
   // Liste Plans Affaires : une affaire par ligne, numéro dans la colonne "N° plan affaire".
   document.querySelectorAll('td[headers="plans_affaires_n_degrees_plan_affaire_th"]').forEach(td => {
@@ -2356,6 +2382,7 @@ function scanAvisoTable() {
 
   scanLiensAffaire();
   appliquerFiltrePlansAffaire();
+  appliquerParPage();
   elargirEtendueMission();
   scanRelecture();
   scanFiltreAvis();
@@ -2375,6 +2402,8 @@ if (isAvisoSite()) {
   new MutationObserver(scheduleAvisoScan).observe(document.body, { childList: true, subtree: true });
   // Un avis choisi ou une disposition saisie ne mutent pas le DOM : le compteur de relecture suit le 'change'.
   document.addEventListener('change', scheduleAvisoScan, true);
+  document.addEventListener('change', retenirParPage, true);
+  chrome.storage.local.get(['parPageAviso'], (r) => { PAR_PAGE_AVISO = r.parPageAviso || {}; scheduleAvisoScan(); });
   // La place des liens de la cellule Remarques dépend de la largeur de la fenêtre.
   window.addEventListener('resize', scheduleAvisoScan);
   scheduleAvisoScan();
