@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.53.2 — 2026-12-18
+- **Correctif : c'est la zone de saisie de la reformulation qui double de largeur, plus la fenêtre.** La v2.53.1 élargissait la fenêtre, mais Aviso fige la zone de saisie à 350 px : elle restait étroite, et la fenêtre passait sous le menu de gauche. La fenêtre garde sa taille d'origine ; la zone passe à 700 px, ou à la place disponible si l'écran est plus petit. Rien à recopier dans `Code.gs`
+
 ## v2.53.1 — 2026-12-18
 - **Fenêtre « Reformulation de la remarque » : deux fois plus large**, et donc sa zone de saisie, dans la limite de l'écran (recentrée). Rien à recopier dans `Code.gs`
 

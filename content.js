@@ -2339,8 +2339,9 @@ function elargirEtendueMission() {
 // Fenêtre « Reformulation de la remarque » (acte d'informations émis) : TinyMCE fige sa zone de
 // saisie à 100 px, quelques lignes pour un texte souvent long. Portée à la moitié de la fenêtre ;
 // jamais réduite (une hauteur plus grande, d'Aviso ou de l'utilisateur, est gardée).
-// Largeur : le champ suit celle de la boîte jQuery UI (50 % de l'écran par Aviso), doublée dans
-// la limite de l'écran, puis recentrée. Largeur d'origine retenue, pour ne pas doubler à chaque scan.
+// Largeur : le bloc `.input-group` est figé à 350 px par Aviso (comme « Etendue mission »), quelle
+// que soit la fenêtre. Doublé, dans la limite de la place laissée par le libellé dans la ligne ;
+// largeur d'origine retenue, pour ne pas doubler à chaque scan.
 const REFORMULATION_SELECTEUR = 'iframe[id$="_reformulation_ifr"]';
 const REFORMULATION_ATTR = 'data-dataviso-largeur-origine';
 
@@ -2348,18 +2349,17 @@ function agrandirReformulation() {
   const hauteur = Math.round(window.innerHeight * 0.5);
   document.querySelectorAll(REFORMULATION_SELECTEUR).forEach(iframe => {
     if (iframe.offsetHeight < hauteur) iframe.style.height = `${hauteur}px`;
-    const boite = iframe.closest('.ui-dialog');
-    if (!boite || !boite.offsetWidth) return;
-    let origine = parseFloat(boite.getAttribute(REFORMULATION_ATTR));
+    const bloc = iframe.closest('.input-group');
+    const ligne = bloc && bloc.closest('.form-group');
+    if (!ligne || !bloc.offsetWidth) return;
+    let origine = parseFloat(bloc.getAttribute(REFORMULATION_ATTR));
     if (!origine) {
-      origine = boite.offsetWidth;
-      boite.setAttribute(REFORMULATION_ATTR, String(origine));
+      origine = bloc.offsetWidth;
+      bloc.setAttribute(REFORMULATION_ATTR, String(origine));
     }
-    const ecran = document.documentElement.clientWidth;
-    const largeur = Math.max(origine, Math.min(origine * 2, ecran - 32));
-    if (Math.abs(boite.offsetWidth - largeur) < 1) return;
-    boite.style.width = `${largeur}px`;
-    boite.style.left = `${Math.max(0, (ecran - largeur) / 2) + window.scrollX}px`;
+    const libelle = ligne.querySelector(':scope > label');
+    const disponible = ligne.clientWidth - (libelle ? libelle.offsetWidth : 0) - 4;
+    bloc.style.width = `${Math.max(origine, Math.min(origine * 2, disponible))}px`;
   });
 }
 
