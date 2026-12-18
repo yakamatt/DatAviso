@@ -2336,31 +2336,54 @@ function elargirEtendueMission() {
   });
 }
 
-// Fenêtre « Reformulation de la remarque » (acte d'informations émis) : TinyMCE fige sa zone de
-// saisie à 100 px, quelques lignes pour un texte souvent long. Portée à la moitié de la fenêtre ;
-// jamais réduite (une hauteur plus grande, d'Aviso ou de l'utilisateur, est gardée).
-// Largeur : le bloc `.input-group` est figé à 350 px par Aviso (comme « Etendue mission »), quelle
-// que soit la fenêtre. Doublé, dans la limite de la place laissée par le libellé dans la ligne ;
-// largeur d'origine retenue, pour ne pas doubler à chaque scan.
+// Fenêtre « Reformulation de la remarque » (acte d'informations émis) : Aviso l'ouvre sur la moitié
+// de l'écran, avec une saisie figée à 350 × 100 px, pour des textes souvent longs. Elle prend
+// l'espace libre à droite du menu fixe d'Aviso (qui passe par-dessus, z-index 1000) et sous sa
+// barre, plafonnée en largeur pour garder des lignes lisibles ; la saisie remplit le reste.
+// Une fois par ouverture (iframe neuve) et au redimensionnement : la fenêtre reste déplaçable.
 const REFORMULATION_SELECTEUR = 'iframe[id$="_reformulation_ifr"]';
-const REFORMULATION_ATTR = 'data-dataviso-largeur-origine';
+const REFORMULATION_MARGE = 16;
+const REFORMULATION_LARGEUR_MAX = 1400;
+const reformulationsAjustees = new WeakSet();
+
+function ajusterReformulation(iframe) {
+  const boite = iframe.closest('.ui-dialog');
+  if (!boite || !boite.offsetWidth) return false;
+  const menu = document.getElementById('main-menu');
+  const barre = document.getElementById('main_bar');
+  const gauche = (menu ? menu.getBoundingClientRect().right : 0) + REFORMULATION_MARGE;
+  const haut = (barre ? barre.getBoundingClientRect().bottom : 0) + REFORMULATION_MARGE;
+  const disponible = document.documentElement.clientWidth - gauche - REFORMULATION_MARGE;
+  const largeur = Math.min(REFORMULATION_LARGEUR_MAX, disponible);
+  Object.assign(boite.style, {
+    width: `${largeur}px`,
+    left: `${window.scrollX + gauche + (disponible - largeur) / 2}px`,
+    top: `${window.scrollY + haut}px`,
+    marginTop: '0px',
+    zIndex: '111' // au-dessus du bouton fixe « Enregistrer » de la page (110), qui masquait la croix
+  });
+  const contenu = boite.querySelector('.ui-dialog-content');
+  if (contenu) contenu.style.maxHeight = 'none'; // jQuery UI la plafonne, d'où un défilement
+  // Texte original et reformulation : le bloc `.input-group` (350 px par Aviso) prend la ligne.
+  boite.querySelectorAll('.form-group').forEach(ligne => {
+    const bloc = ligne.querySelector(':scope > .input-group');
+    const libelle = ligne.querySelector(':scope > label');
+    if (bloc) bloc.style.width = `${ligne.clientWidth - (libelle ? libelle.offsetWidth : 0) - 4}px`;
+  });
+  // La saisie prend la hauteur qui reste, boutons compris, pour que tout tienne dans l'écran.
+  const reste = boite.offsetHeight - iframe.offsetHeight;
+  iframe.style.height = `${Math.max(150, window.innerHeight - haut - REFORMULATION_MARGE - reste)}px`;
+  return true;
+}
 
 function agrandirReformulation() {
-  const hauteur = Math.round(window.innerHeight * 0.5);
   document.querySelectorAll(REFORMULATION_SELECTEUR).forEach(iframe => {
-    if (iframe.offsetHeight < hauteur) iframe.style.height = `${hauteur}px`;
-    const bloc = iframe.closest('.input-group');
-    const ligne = bloc && bloc.closest('.form-group');
-    if (!ligne || !bloc.offsetWidth) return;
-    let origine = parseFloat(bloc.getAttribute(REFORMULATION_ATTR));
-    if (!origine) {
-      origine = bloc.offsetWidth;
-      bloc.setAttribute(REFORMULATION_ATTR, String(origine));
-    }
-    const libelle = ligne.querySelector(':scope > label');
-    const disponible = ligne.clientWidth - (libelle ? libelle.offsetWidth : 0) - 4;
-    bloc.style.width = `${Math.max(origine, Math.min(origine * 2, disponible))}px`;
+    if (!reformulationsAjustees.has(iframe) && ajusterReformulation(iframe)) reformulationsAjustees.add(iframe);
   });
+}
+
+if (isAvisoSite()) {
+  window.addEventListener('resize', () => document.querySelectorAll(REFORMULATION_SELECTEUR).forEach(ajusterReformulation));
 }
 
 function scanAvisoTable() {
