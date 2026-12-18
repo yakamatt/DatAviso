@@ -293,7 +293,7 @@ const STATS_CLES = [
   'nettoyage_aviso', 'nettoyage_source', 'nettoyage_copie',
   'nettoyage_opt_recu', 'nettoyage_opt_longueur', 'nettoyage_opt_regrouper',
   'nettoyage_ouvrir_dossier', 'nettoyage_copier_nom', 'provisoires_tout_supprimer',
-  'parametres_plans_affaires', 'reglage_filtre_plans_favourites',
+  'parametres_plans_affaires', 'reglage_filtre_plans_favourites', 'aviso_par_page_remis',
   'admin_activation', 'admin_desactivation', 'admin_installations_vues', 'admin_revue_tableau', 'admin_reforme_verifier', 'admin_reforme_vue', 'admin_actualiser', 'admin_statistiques',
   'admin_statistiques_jour', 'admin_statistiques_intervalle',
   'admin_statistiques_pilotage', 'admin_statistiques_fonctions', 'admin_statistiques_tableau',
