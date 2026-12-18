@@ -250,9 +250,10 @@ test('nouveautesAMontrer : comparaison numérique des versions', () => {
   assert.equal(montrer(`${maj}.9.0`), true);             // 2.9.0 < 2.55.0
 });
 
-test('VERSION_NOUVEAUTES est la première version de nouveautes.html', () => {
+// Une section ajoutée sans remonter VERSION_NOUVEAUTES n'allumerait jamais la pastille.
+test('VERSION_NOUVEAUTES couvre la première version de nouveautes.html', () => {
   const html = fs.readFileSync(path.join(racine, 'nouveautes.html'), 'utf8');
   const premiere = /data-version="([\d.]+)"/.exec(html);
   assert.ok(premiere, 'aucune section data-version dans nouveautes.html');
-  assert.equal(premiere[1], ex('VERSION_NOUVEAUTES'));
+  assert.equal(ex(`nouveautesAMontrer(${JSON.stringify(premiere[1])})`) || ex('VERSION_NOUVEAUTES') === premiere[1], true);
 });

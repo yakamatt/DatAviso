@@ -264,7 +264,8 @@ Quand tu touches au contrat du POST, prévois toujours le script resté en versi
   de `tutoriel.css`). Rien du mode administrateur, aucune version sans nouveauté visible.
 - **À chaque « push store » d'une version qui change quelque chose pour l'utilisateur** : proposer
   sa section au garant, qui valide le texte, et remonter `VERSION_NOUVEAUTES` (regles.js) à cette
-  version (un test vérifie l'accord avec la première section). Sans nouveauté visible, ne toucher
+  version (un test vérifie qu'elle n'est pas plus ancienne que la première section ; la v2.55.0,
+  qui apporte la page, n'y a pas de section). Sans nouveauté visible, ne toucher
   ni l'une ni l'autre : la mise à jour n'allume alors rien.
 - Pastille : `onInstalled` (`reason === 'update'`, jamais à l'installation) pose `nouveautesNonVues`
   si `nouveautesAMontrer(previousVersion)`. Elle partage le badge du mode administrateur
