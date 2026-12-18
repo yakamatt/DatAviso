@@ -1,0 +1,65 @@
+/* Page des nouveautés : jetons et maquettes de tutoriel.css, chargé avant. Seules la grille et les
+   maquettes propres à cette page sont ici. Une nouveauté = un titre et une maquette, sans texte
+   (choix du garant, #91). */
+.page { gap: 36px; }
+.page > .partie {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.partie > .sur-titre { grid-column: 1 / -1; margin: 0; }
+.nouveaute {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 18px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.nouveaute h2 { margin: 0; font-size: 16px; line-height: 1.35; }
+.nouveaute .pile { flex: 1; justify-content: center; }
+.nouveaute > .maquette { align-self: center; }
+
+/* Icône de l'extension avec sa pastille rouge (badge de Chrome). */
+.icone-pastille { position: relative; width: fit-content; padding: 14px 18px; }
+.icone-pastille img { width: 32px; height: 32px; display: block; }
+.icone-pastille span {
+  position: absolute; right: 8px; bottom: 8px;
+  min-width: 18px; padding: 0 5px; border-radius: 6px;
+  background: #d93025; color: #ffffff; font: 700 11px/16px Arial, sans-serif; text-align: center;
+}
+
+/* Fenêtre « Reformulation de la remarque », agrandie. */
+.reformulation { width: 100%; max-width: 440px; padding: 0 0 14px; color: #222; background: #fff; font-size: 12.5px; overflow: hidden; }
+.rf-titre { display: flex; justify-content: space-between; padding: 8px 12px; margin-bottom: 8px; background: var(--aviso-entete); font-weight: 700; }
+.rf-libelle { padding: 4px 12px 2px; font-weight: 700; }
+.rf-zone { margin: 0 12px; padding: 6px 8px; border: 1px solid var(--aviso-champ); border-radius: 3px; color: #444; }
+.rf-zone.court { background: var(--aviso-entete); }
+.rf-zone.haut { min-height: 90px; }
+
+/* Menu « Nombre par page » d'une liste Aviso. */
+.par-page { padding: 12px 16px; color: #333; background: #fff; font: 600 12px/18px Arial, sans-serif; }
+.pp-menu { margin-left: 6px; padding: 1px 8px; border: 1px solid #8a8a8a; border-radius: 3px; font-weight: 400; }
+
+/* Champ hors rapport avec sa rangée d'icônes à droite. */
+.ci-ligne { display: flex; align-items: center; gap: 8px; }
+.ci-ligne .champ-zone { flex: 1; }
+.ci-ligne .icones { margin: 0; }
+
+/* Barre de boutons des documents provisoires. */
+.boutons-aviso { display: flex; flex-wrap: wrap; gap: 4px; padding: 12px; background: #fff; }
+.boutons-aviso span { padding: 5px 10px; border-radius: 4px; color: #fff; font: 12px/18px Arial, sans-serif; }
+.ba-bleu { background: var(--aviso-bouton); }
+.ba-rouge { background: #d9534f; }
+
+/* Champ « Etendue mission » élargi. */
+.etendue { display: flex; gap: 10px; align-items: flex-start; width: 100%; max-width: 460px; padding: 12px; color: #333; background: #fff; font: 12px/17px Arial, sans-serif; }
+.em-libelle { font-weight: 700; white-space: nowrap; padding-top: 5px; }
+.em-champ { flex: 1; padding: 5px 8px; border: 1px solid var(--aviso-champ); border-radius: 3px; background: #eee; }
+
+/* Pied du popup : version et lien. */
+.pied-popup { padding: 10px 14px; font-size: 12px; color: var(--ink-muted); }
+.pied-popup span { color: var(--accent-hover); font-weight: 600; text-decoration: underline; }
+
+/* Ligne d'état du popup. */
+.etat-popup { padding: 12px 14px; font-size: 12.5px; line-height: 1.5; color: var(--ink-muted); }
+.etat-popup strong { color: var(--ink); }
