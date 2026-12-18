@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.53.1 — 2026-12-18
+- **Fenêtre « Reformulation de la remarque » : deux fois plus large**, et donc sa zone de saisie, dans la limite de l'écran (recentrée). Rien à recopier dans `Code.gs`
+
 ## v2.53.0 — 2026-12-18
 - **Fenêtre « Reformulation de la remarque » : la zone de saisie est agrandie.** Aviso la limite à 100 px (trois ou quatre lignes) ; elle prend maintenant la moitié de la hauteur de la fenêtre, pour relire et reformuler un long texte sans défiler. Rien à recopier dans `Code.gs`
 
