@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.56.0 — 2026-12-22
+- **Mode administrateur : « DatAviso : créer une issue GitHub… » au clic droit**, partout sur une page (champ, texte, image, lien ou fond). Un onglet s'ouvre sur le formulaire GitHub, rattaché au Project et prérempli avec l'adresse de la page, l'emplacement de l'élément cliqué (sélecteur, balise, libellé d'un champ, taille en pixels) et la version de l'extension : il reste à donner un titre, décrire la modification et valider. Le dépôt étant public, l'adresse est reprise sans ses paramètres et le contenu du champ n'est jamais repris. Rien n'est créé sans la validation dans GitHub, avec le compte qui y est connecté : aucun jeton GitHub dans l'extension. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
+
 ## v2.55.0 — 2026-12-18
 - **Page « Nouveautés » et pastille rouge après une mise à jour** (#91). Quand une mise à jour du Chrome Web Store change quelque chose pour l'utilisateur, une pastille rouge s'allume sur l'icône de l'extension (pour tous, mode administrateur compris : elle s'ajoute à son compteur). Le clic sur l'icône l'éteint et ouvre la page des nouveautés : une section par version publiée depuis début octobre (v2.20.4 à v2.54.0), la plus récente en tête, chaque nouveauté réduite à un titre et une maquette, comme celles du tutoriel. Rien du mode administrateur n'y figure. Le lien **Nouveautés**, en bas du popup à côté de la version, la rouvre. Rien à l'installation : le tutoriel s'ouvre déjà. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur `nouveautes`)
 

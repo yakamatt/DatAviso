@@ -225,6 +225,9 @@ code **refusé** est oublié (`refuse`), jamais un blocage temporaire (10 essais
   accessible » à tous les sites laisserait toute page détecter l'extension. Shadow DOM sur `<body>`, position absolue,
   jamais dans la mise en page du site ; un clic **ajoute** à la fin (`ajouterAuChamp`), jamais de
   remplacement. Observateur et minuterie seulement sur une page qui a des champs retenus.
+- Issue GitHub au clic droit (`urlNouvelleIssue`, regles.js) : ouvre le formulaire prérempli, jamais
+  d'appel à l'API ni de jeton GitHub dans l'extension. Le dépôt est public : adresse sans paramètres,
+  jamais la valeur ni le texte de l'élément cliqué.
 - Revue en attente (`propositionsEnAttente_`) : même filtre que `preparerRevue`, moins ce qui est
   déjà dans l'onglet `Revue`.
 

@@ -8,7 +8,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const racine = path.join(__dirname, '..');
-const contexte = vm.createContext({});
+const contexte = vm.createContext({ URL, URLSearchParams });
 for (const f of ['regles.js', 'imported-data.js', 'legifrance-articles.js', 'google-apps-script/Code.gs']) {
   vm.runInContext(fs.readFileSync(path.join(racine, f), 'utf8'), contexte, { filename: f });
 }
@@ -256,4 +256,17 @@ test('VERSION_NOUVEAUTES couvre la première version de nouveautes.html', () => 
   const premiere = /data-version="([\d.]+)"/.exec(html);
   assert.ok(premiere, 'aucune section data-version dans nouveautes.html');
   assert.equal(ex(`nouveautesAMontrer(${JSON.stringify(premiere[1])})`) || ex('VERSION_NOUVEAUTES') === premiere[1], true);
+});
+
+test('issue GitHub : adresse sans paramètres, références neutralisées, valeurs vides omises', () => {
+  assert.equal(ex('adresseSansParametres("https://x.fr/a/b?affaire=12#n")'), 'https://x.fr/a/b');
+  assert.equal(ex('adresseSansParametres("file:///Users/nom/a.html")'), 'fichier local');
+  assert.equal(ex('adresseSansParametres(undefined)'), '');
+  assert.equal(ex('adresseSansParametres("about:blank")'), '');
+  const u = new URL(ex('urlNouvelleIssue([["Page", "https://x.fr/a"], ["Champ", "#a`b\\n## c"], ["Libellé", null]])'));
+  assert.equal(u.origin + u.pathname, 'https://github.com/yakamatt/DatAviso/issues/new');
+  assert.equal(u.searchParams.get('projects'), 'yakamatt/1');
+  const corps = u.searchParams.get('body');
+  assert.match(corps, /- Page : `https:\/\/x\.fr\/a`\n- Champ : `#a b ## c`\n/);
+  assert.doesNotMatch(corps, /Libellé/);
 });
