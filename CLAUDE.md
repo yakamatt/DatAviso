@@ -23,6 +23,7 @@ couvrent pas, dis ce que tu as vérifié et comment.
 | `manifest.json` | MV3. La version y est la source de vérité, à monter avec le CHANGELOG |
 | `content.js` | Sur toute page : expansion de texte, fenêtre d'édition d'un snippet (`ouvrirFenetreSnippet`, la seule, un mode par usage dans `FENETRE_MODES`), clic droit et champs désignés |
 | `aviso.js` | Toute l'intégration Aviso (~2 000 lignes), chargée après content.js sur `aviso2.bureauveritas.com` seulement, dans la même portée. content.js ne l'appelle que par `surMajSource` : rien de propre à Aviso n'y retourne |
+| `sgo.js` | Hauteur du champ « Commentaire » de la RMP de SGO (#224), chargé sur cette seule page |
 | `regles.js` | Règles pures partagées par content.js, aviso.js, options.js et popup.js, chargé en premier partout : codes de Référentiel (`extractRefCode`, `triggerToRefCode`), réglages « Modifications des pages web » (`MODIFICATIONS`, `modificationsActives`, `sourcesReglementaires`, `modeAvis`, `delaiExpansion`), expansion (`resolveContent`, `positionCurseur`, `snippetsActifs`, `trouverSnippet`), dates (`jourLocal`, `depuis`). Sans `chrome.*` : les tests le chargent sous Node |
 | `imported-data.js` | Parseur des données « DatAviso AI » (fichier `.txt`) et import commun au popup et aux Paramètres (`enregistrerImportDataviso`) |
 | `tests/regles.test.js` | Tests Node des règles pures (invariant 6 compris), hors du paquet du Store |
@@ -313,7 +314,7 @@ et **Version cible**, qui groupe ce qui part dans un même envoi.
     changé, rappeler le redéploiement « Nouvelle version » (section Apps Script).
   - **« push store »** : d'abord « push gh » si le travail n'est pas sur `main`, puis, depuis
     `main`, le zip du paquet seul (`zip -r … manifest.json *.js *.html *.css icons -x '*.DS_Store'`,
-    soit 42 entrées depuis la v2.57.0 (`aviso.js`), dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
+    soit 43 entrées depuis la v2.59.0 (`sgo.js`), dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
     `snippet-expander-vX.Y.Z.zip`. Puis, par **Claude in Chrome** dans le Chrome de l'utilisateur
     (déjà connecté au Developer Dashboard) : fiche de l'extension > Package > envoi du zip,
     contrôle que la version affichée est la nouvelle, **Submit for review**. Avant : vérifier que

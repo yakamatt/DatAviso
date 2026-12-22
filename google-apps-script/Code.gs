@@ -847,6 +847,8 @@ const STATS_LIBELLES = {
   reglage_modif_etendue_mission_on: 'Paramètres : réactivé, « Etendue mission » agrandie',
   reglage_modif_reformulation_off: 'Paramètres : désactivé, « Reformulation » agrandie',
   reglage_modif_reformulation_on: 'Paramètres : réactivé, « Reformulation » agrandie',
+  reglage_modif_commentaire_sgo_off: 'Paramètres : désactivé, « Commentaire » de SGO agrandi',
+  reglage_modif_commentaire_sgo_on: 'Paramètres : réactivé, « Commentaire » de SGO agrandi',
   lien_sgo: 'Lien SGO',
   lien_sharepoint: 'Lien SharePoint',
   lien_explorateur: 'Lien Explorateur',
