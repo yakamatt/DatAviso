@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.60.1 — 2026-12-22
+- **Nouveautés et tutoriel à jour pour l'envoi sur le Store** : la page Nouveautés présente le champ « Commentaire » de la RMP dans SGO et les modifications des pages web désactivables ; la pastille rouge s'allumera à la mise à jour. Le tutoriel mentionne le champ de SGO et indique le bon chemin vers les liens réglementaires, déplacés en v2.58.0. Rien à recopier dans `Code.gs`
+
 ## v2.60.0 — 2026-12-22
 - **Paramètres : la carte « Modifications des pages web » tient en sept lignes** (#225). Chaque rubrique se déplie d'un clic et indique, repliée, « Tout actif » ou le nombre de réglages désactivés. Les listes d'Aviso passent en tête, dépliées : la roue crantée des Plans Affaires mène directement au filtre. Les avis rejoignent « Saisie d'un rapport », et tous les agrandissements, SGO compris, sont réunis. Aucun réglage n'est perdu. Rien à recopier dans `Code.gs`
 

@@ -40,6 +40,13 @@
 .par-page { padding: 12px 16px; color: #333; background: #fff; font: 600 12px/18px Arial, sans-serif; }
 .pp-menu { margin-left: 6px; padding: 1px 8px; border: 1px solid #8a8a8a; border-radius: 3px; font-weight: 400; }
 
+/* Rubriques repliées de la carte « Modifications des pages web ». */
+.reglages-pages { width: 100%; max-width: 440px; padding: 4px 14px; font-size: 13px; }
+.rp-ligne { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font-weight: 600; }
+.rp-ligne + .rp-ligne { border-top: 1px solid var(--border); }
+.rp-ligne span { color: var(--ink-muted); font-weight: 400; }
+.rp-ligne .off { color: var(--accent); }
+
 /* Champ hors rapport avec sa rangée d'icônes à droite. */
 .ci-ligne { display: flex; align-items: center; gap: 8px; }
 .ci-ligne .champ-zone { flex: 1; }
