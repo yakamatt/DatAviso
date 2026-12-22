@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.59.0 — 2026-12-22
+- **SGO, revue de mise en place (RMP) : le champ « Commentaire » est agrandi** (#224). Il fait 150 px de haut au moins, au lieu de 54, et grandit avec son contenu : le texte est toujours visible en entier, sans défiler. Se désactive dans les Paramètres, carte « Modifications des pages web » (effet au prochain chargement de la page). **Recopier `Code.gs` et enregistrer** (libellés des deux nouveaux compteurs)
+
 ## v2.58.0 — 2026-12-22
 - **Paramètres : chaque modification des pages web se désactive** (#225). La carte « Dans Aviso » devient « Modifications des pages web » et réunit tout ce que l'extension ajoute ou change dans une page, avec une case chacun : expansion au clavier, champs désignés, icônes de chaque clausier et de DatAviso AI, corbeille, agrandissements, compteur de relecture, filtre par avis, titre copiable, recherche automatique, roue crantée, « Nombre par page », boutons des documents. Les réglages existants (avis, liens réglementaires, liens d'affaire, filtre) y restent, inchangés. Tout est actif par défaut. Icônes et boutons disparaissent aussitôt des onglets ouverts, les agrandissements au prochain chargement de la page. **Recopier `Code.gs` et enregistrer** (libellés des nouveaux compteurs)
 

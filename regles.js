@@ -44,7 +44,8 @@ function triggerToRefCode(trigger) {
 const MODIFICATIONS = ['modifExpansion', 'modifChampsDesignes',
   'modifIconesPerso', 'modifIconesCommun', 'modifIconesDataviso', 'modifCorbeille', 'modifHauteurChamps',
   'modifRelecture', 'modifFiltreAvis', 'modifTitreAffaire', 'modifRechercheAuto', 'modifRoueParametres',
-  'modifParPage', 'modifNettoyage', 'modifSuppression', 'modifEtendueMission', 'modifReformulation'];
+  'modifParPage', 'modifNettoyage', 'modifSuppression', 'modifEtendueMission', 'modifReformulation',
+  'modifCommentaireSgo'];
 
 function modificationsActives(s) {
   return Object.fromEntries(MODIFICATIONS.map(m => [m, !s || s[m] !== false]));

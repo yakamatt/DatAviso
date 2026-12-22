@@ -55,6 +55,8 @@ Remplace automatiquement un texte court (ex: `;sig`) par un texte prédéfini, d
 - **Champ « Etendue mission »** : partout dans Aviso (onglet « Détail du Plan d'Affaire » d'une affaire, onglet « Renseignements Généraux » d'un acte d'informations émis…), modifiable ou non, le champ est affiché trois fois plus large qu'Aviso ne le prévoit (dans la limite de la fenêtre), et assez haut pour montrer tout le texte déjà saisi, pour le lire sans défiler.
 - **Fenêtre « Reformulation de la remarque »** (acte d'informations émis) : la fenêtre prend l'espace libre de l'écran, à droite du menu et sous la barre d'Aviso (1 400 px de large au plus, centrée), et la zone de saisie en occupe toute la largeur et la hauteur restante. Elle reste déplaçable.
 
+- **SGO, champ « Commentaire » de la revue de mise en place (RMP)** : il fait 150 px de haut au moins et grandit avec son contenu, pour que le texte soit toujours visible en entier.
+
 - **Compteur de relecture** : dans un rapport, une pastille en bas à gauche compte les lignes **sans avis** (menu sur « [Aucun] ») et **à compléter** (avis donné, « Dispositions réalisées » vide) ; un clic fait défiler jusqu'à la ligne suivante concernée, en boucle. Ne sont pas comptés : un titre de chapitre dont les lignes ont leur propre menu d'avis, une ligne d'un chapitre en « Sans objet » ou « Hors mission », et les dispositions vides de ces deux avis. Une ligne d'un chapitre replié mène au titre visible qui la précède. Lecture seule, rien n'est écrit dans Aviso.
 - **Filtre par avis** : dans la barre du haut d'un rapport, un bouton par avis donné (« Fav. 118 », aux couleurs des boutons d'avis), aligné sur les boutons d'avis des lignes quand la largeur le permet. Un clic n'affiche que les lignes de cet avis, plusieurs boutons s'additionnent, un second clic relâche le bouton. Pendant le filtre, les titres de chapitre sans avis sont masqués. Rien n'est écrit dans Aviso, le filtre disparaît au rechargement.
 
@@ -189,6 +191,7 @@ Les onglets `Local_Snippets_Backup`, `Statistiques`, `Historique` et `Revue_Trai
 - **Documents** : boutons « Prépare les PDF avant import Aviso » et « Supprimer tous les documents »
 - **Zones de texte agrandies** : « Etendue mission », « Reformulation de la remarque »
 - **Titre de l'affaire** : sélectionnable, numéro copié d'un clic
+- **SGO** : agrandissement du champ « Commentaire » de la RMP
 - **Avis et conformité** : deux choix exclusifs pour les menus d'avis et de conformité d'Aviso, « Boutons colorés » (par défaut, le menu est masqué) ou « Menu déroulant d'origine » (sans bouton)
 - **Liens réglementaires** : une grille, une ligne par trame et une colonne par source. sitesecurite.com et Légifrance pour ERP, Habitation, BUP incendie et BUP accessibilité ; Légifrance seul pour les trois parties de HAND (ERP neufs, habitation neuve, lieux de travail). Tout est coché par défaut
 - **Liens vers l'affaire** : une case par lien (SGO, SharePoint, Explorateur Windows), tous activés par défaut
