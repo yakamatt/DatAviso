@@ -39,6 +39,7 @@ function load(ouverture = false) {
     Object.entries(sourcesReglementaires(s)).forEach(([nom, actif]) => {
       document.getElementById('source' + nom).checked = actif;
     });
+    majEtatsGroupes();
     document.getElementById('sauvegarde-clausier').checked = s.sauvegardeClausier !== false;
     document.getElementById('statistiques-utilisation').checked = s.statistiquesUtilisation !== false;
     document.getElementById('sheet-url').value = s.sheetUrl || '';
@@ -683,6 +684,18 @@ MODIFICATIONS.forEach(nom => {
     compterUsage(`reglage_${cleStatistique(nom)}_${e.target.checked ? 'on' : 'off'}`);
   });
 });
+
+// État de chaque rubrique, lisible sans l'ouvrir. Le menu d'avis d'origine compte comme une
+// modification désactivée.
+function majEtatsGroupes() {
+  document.querySelectorAll('#reglages-aviso .groupe').forEach(groupe => {
+    const n = groupe.querySelectorAll('input[type=checkbox]:not(:checked), #mode-avis-menu:checked').length;
+    const etat = groupe.querySelector('.groupe-etat');
+    etat.textContent = n ? `${n} désactivé${n > 1 ? 's' : ''}` : 'Tout actif';
+    etat.classList.toggle('modifie', n > 0);
+  });
+}
+document.getElementById('reglages-aviso').addEventListener('change', majEtatsGroupes);
 
 // Boutons d'avis : deux choix exclusifs (boutons radio), une seule clé. Même lecture que
 // aviso.js, qui applique le choix aussitôt sur les onglets Aviso ouverts. Chaque choix a son
