@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.58.0 — 2026-12-22
+- **Paramètres : chaque modification des pages web se désactive** (#225). La carte « Dans Aviso » devient « Modifications des pages web » et réunit tout ce que l'extension ajoute ou change dans une page, avec une case chacun : expansion au clavier, champs désignés, icônes de chaque clausier et de DatAviso AI, corbeille, agrandissements, compteur de relecture, filtre par avis, titre copiable, recherche automatique, roue crantée, « Nombre par page », boutons des documents. Les réglages existants (avis, liens réglementaires, liens d'affaire, filtre) y restent, inchangés. Tout est actif par défaut. Icônes et boutons disparaissent aussitôt des onglets ouverts, les agrandissements au prochain chargement de la page. **Recopier `Code.gs` et enregistrer** (libellés des nouveaux compteurs)
+
 ## v2.57.0 — 2026-12-22
 Corrections de l'audit qualité du 22 décembre. **Recopier `Code.gs` et le redéployer en « Nouvelle version »** (les limites et les compteurs passent par l'adresse publique).
 - **Préparer la revue ne peut plus effacer la revue en cours.** L'onglet était vidé avant d'être réécrit, et une cellule de plus de 50 000 caractères faisait échouer l'écriture : décisions et retouches perdues. Les variantes trop longues restent dans la sauvegarde, et le message de fin les nomme

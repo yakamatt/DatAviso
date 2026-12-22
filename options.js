@@ -33,6 +33,9 @@ function load(ouverture = false) {
     document.getElementById('lien-explorateur').checked = s.lienExplorateur !== false;
     document.getElementById(`mode-avis-${modeAvis(s)}`).checked = true;
     document.getElementById('filtre-plans-affaire').value = filtrePlansAffaire(s);
+    Object.entries(modificationsActives(s)).forEach(([nom, actif]) => {
+      document.getElementById(nom).checked = actif;
+    });
     Object.entries(sourcesReglementaires(s)).forEach(([nom, actif]) => {
       document.getElementById('source' + nom).checked = actif;
     });
@@ -671,6 +674,15 @@ Object.entries(SOURCES_PAR_TRAME).forEach(([trame, noms]) => noms.forEach(source
     compterUsage(`reglage_source_${cleStatistique(trame)}_${cleStatistique(source)}_${e.target.checked ? 'on' : 'off'}`);
   });
 }));
+
+// Modifications des pages : une case par nom de MODIFICATIONS (regles.js), id et clé identiques,
+// comptée dans ses deux sens (reglage_modif_corbeille_off / _on).
+MODIFICATIONS.forEach(nom => {
+  document.getElementById(nom).addEventListener('change', (e) => {
+    updateSyncSettings({ [nom]: e.target.checked });
+    compterUsage(`reglage_${cleStatistique(nom)}_${e.target.checked ? 'on' : 'off'}`);
+  });
+});
 
 // Boutons d'avis : deux choix exclusifs (boutons radio), une seule clé. Même lecture que
 // aviso.js, qui applique le choix aussitôt sur les onglets Aviso ouverts. Chaque choix a son

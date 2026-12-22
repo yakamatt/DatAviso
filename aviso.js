@@ -31,16 +31,16 @@ const AVISO_ORDER = [
 // Code de Référentiel -> article DatAviso AI (premier trouvé).
 let ARTICLES_PAR_CODE = new Map();
 // Liens SGO / SharePoint / Explorateur posés sur les affaires dans Aviso, un réglage par lien
-// (Paramètres, carte « Dans Aviso »). Actifs par défaut : un réglage absent vaut "activé".
+// (Paramètres, carte « Modifications des pages web »). Actifs par défaut : un réglage absent vaut "activé".
 let LIENS_AFFAIRE = { sgo: true, sharepoint: true, explorateur: true };
-// Menus d'avis et de conformité d'Aviso (Paramètres, « Dans Aviso » > Avis et conformité) : remplacés par des
+// Menus d'avis et de conformité d'Aviso (Paramètres, Avis et conformité) : remplacés par des
 // boutons, le menu étant alors masqué (par défaut), ou laissés d'origine, sans bouton. Deux choix
 // exclusifs : un menu n'est jamais masqué sans boutons pour le remplacer.
 let BOUTONS_AVIS = true;
-// Sources réglementaires (Paramètres, « Dans Aviso ») : clés source<Trame><Source>, lues par
+// Sources réglementaires (Paramètres) : clés source<Trame><Source>, lues par
 // sourcesReglementaires() (regles.js, partagé avec options.js).
 let SOURCES_REGLEMENTAIRES = sourcesReglementaires({});
-// Filtre de la liste Plans Affaires (Paramètres, « Dans Aviso », #201) : null tant que les
+// Filtre de la liste Plans Affaires (Paramètres, #201) : null tant que les
 // réglages ne sont pas lus, pour ne pas cocher le défaut avant de connaître le choix.
 let FILTRE_PLANS_AFFAIRE = null;
 
@@ -70,6 +70,7 @@ function appliquerReglages(s) {
 
 function reglagesModifies(s) {
   const aRetirer = appliquerReglages(s || {});
+  scheduleAvisoScan(); // applique MODIFS, que content.js vient de lire
   if (!aRetirer.length) return;
   // Les menus masqués réapparaissent d'abord ; le scan qui suit remasque ceux qui doivent l'être.
   if (aRetirer.includes(AVISO_AVIS_CLASS)) {
@@ -224,8 +225,8 @@ const AVISO_HAUTEUR_MAX = 0.6;
 
 function ajusterHauteurAviso(el) {
   // Masqué (le <div> de lecture et le <textarea> d'édition alternent) : rien à mesurer. Le
-  // <textarea> est réajusté quand il reprend le focus, voir insertAvisoClearButton.
-  if (!el || !el.offsetParent) return;
+  // <textarea> est réajusté quand il reprend le focus, voir l'écouteur ci-dessous.
+  if (!MODIFS?.modifHauteurChamps || !el || !el.offsetParent) return;
   if (el.scrollHeight <= el.clientHeight) return;
   // Plancher de 200 px : une fenêtre très basse (ou un cadre encore en cours de mise en page)
   // donnerait sinon un plafond dérisoire.
@@ -240,6 +241,12 @@ function ajusterHauteurAviso(el) {
   el.style.maxHeight = Math.max(actuelle, max) + 'px';
   el.style.overflowY = 'auto';
 }
+
+// Le <textarea> était masqué quand un snippet a été inséré en mode lecture : il prend la bonne
+// hauteur au moment où on le rouvre pour l'éditer.
+document.addEventListener('focus', (e) => {
+  if (e.target.matches?.('td.dispositions textarea.verification')) ajusterHauteurAviso(e.target);
+}, true);
 
 const AVISO_BTN_STYLE = 'all:unset;cursor:pointer;display:inline-flex;vertical-align:middle;margin:0 6px 4px 0;';
 const AVISO_IMG_STYLE = 'width:16px;height:16px;display:block;';
@@ -666,6 +673,8 @@ const AVISO_SVG_ANNULER = '<svg viewBox="0 0 16 16" width="16" height="16" aria-
 const AVISO_COULEUR_CORBEILLE = '#5b6a8f';
 const AVISO_COULEUR_CORBEILLE_SURVOL = '#b3261e';
 const AVISO_COULEUR_ANNULER = '#1f3d8f';
+// Marque une corbeille qui garde un texte effacé : la désactiver alors le perdrait.
+const AVISO_ANNULATION_ATTR = 'data-dataviso-annulation';
 
 function insertAvisoClearButton(container, dispoCell) {
   if (container.querySelector('.' + AVISO_CLEAR_CLASS)) return;
@@ -689,6 +698,7 @@ function insertAvisoClearButton(container, dispoCell) {
     if (modeAffiche !== enAnnulation) {
       btn.innerHTML = enAnnulation ? AVISO_SVG_ANNULER : AVISO_SVG_CORBEILLE;
       modeAffiche = enAnnulation;
+      btn.toggleAttribute(AVISO_ANNULATION_ATTR, enAnnulation);
     }
     btn.style.color = enAnnulation ? AVISO_COULEUR_ANNULER : AVISO_COULEUR_CORBEILLE;
     btn.title = enAnnulation ? "Annuler l'effacement : remettre le texte effacé" : 'Effacer le contenu de ce champ';
@@ -724,9 +734,6 @@ function insertAvisoClearButton(container, dispoCell) {
   };
   textarea.addEventListener('input', surModification);
   textarea.addEventListener('change', surModification);
-  // Le <textarea> était masqué quand un snippet a été inséré en mode lecture : il prend la bonne
-  // hauteur au moment où on le rouvre pour l'éditer.
-  textarea.addEventListener('focus', () => ajusterHauteurAviso(textarea));
 
   majAffichage();
   container.insertBefore(btn, container.firstChild);
@@ -1080,7 +1087,7 @@ function scanRelecture() {
   relectureLignes = lignesARelire();
   let hote = document.getElementById(RELECTURE_HOTE_ID);
   const total = relectureLignes.sansAvis.length + relectureLignes.aCompleter.length;
-  if (!relectureLignes.vues) {
+  if (!relectureLignes.vues || !MODIFS.modifRelecture) {
     if (hote) hote.remove();
     return;
   }
@@ -1145,8 +1152,9 @@ function scanFiltreAvis() {
   let hote = document.getElementById(FILTRE_AVIS_HOTE_ID);
   const ancre = document.getElementById('radio3');
   const ancreLabel = ancre && ancre.closest('label');
-  if (!relectureLignes.vues || !ancreLabel) {
+  if (!relectureLignes.vues || !ancreLabel || !MODIFS.modifFiltreAvis) {
     if (hote) hote.remove();
+    if (!MODIFS.modifFiltreAvis) avisAffiches.clear();
     document.querySelectorAll(`[${FILTRE_AVIS_ATTR}]`).forEach(tr => tr.removeAttribute(FILTRE_AVIS_ATTR));
     return;
   }
@@ -1223,7 +1231,7 @@ function scanFiltreAvis() {
 
 // ---------- Liens d'affaire : SGO, SharePoint, Explorateur Windows ----------
 // À partir du numéro d'affaire (8 chiffres en général, parfois 7 : utilisé tel quel), trois
-// liens discrets, monochromes, chacun désactivable dans les Paramètres (« Dans Aviso ») :
+// liens discrets, monochromes, chacun désactivable dans les Paramètres :
 // - sur la liste Plans Affaires, à côté de la loupe "Consulter" de chaque ligne ;
 // - dans la barre bleue d'une affaire ouverte, à gauche du sélecteur de métier "BTS".
 // De simples liens dans la page : aucune permission supplémentaire n'est nécessaire.
@@ -1398,7 +1406,7 @@ window.addEventListener('resize', () => {
 // sélection résiste encore, chercher un handler `selectstart` annulé côté Aviso.
 // Le même titre copie aussi le numéro d'affaire au clic (#87).
 function preparerTitreAffaire(titre) {
-  if (titre.dataset.seSelectionnable) return;
+  if (!MODIFS.modifTitreAffaire || titre.dataset.seSelectionnable) return;
   titre.dataset.seSelectionnable = '1';
 
   // `user-select` s'hérite, mais un descendant peut imposer sa propre valeur : le reste de la
@@ -1419,6 +1427,7 @@ function preparerTitreAffaire(titre) {
   // double-clic sur le numéro reste une sélection, et ne doit pas remplacer le presse-papiers
   // par le seul numéro sans que l'utilisateur l'ait demandé.
   titre.addEventListener('click', (e) => {
+    if (!MODIFS.modifTitreAffaire) return;
     // Le titre est lui-même un <a> dans Aviso : seul un lien contenu dans le titre laisse le clic
     // passer. Un `closest('a')` seul renverrait le titre et bloquerait la copie.
     const lien = e.target.closest('a');
@@ -1492,10 +1501,13 @@ function lancerFiltrePlansAffaire() {
 
 const ICONE_ROUE_CRANTEE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#333"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>';
 
-// Bouton « Paramètres » à gauche de « Filtrer » : ouvre les Paramètres sur la carte « Dans Aviso ».
+// Bouton « Paramètres » à gauche de « Filtrer » : ouvre les Paramètres sur la carte « Modifications des
+// pages web ».
 function poserBoutonParametresPlans() {
   const filtrer = document.getElementById('filter_bar_filtrer_form_submit');
-  if (!filtrer || document.getElementById('dataviso-parametres-plans')) return;
+  const present = document.getElementById('dataviso-parametres-plans');
+  if (present && !MODIFS.modifRoueParametres) present.remove();
+  if (!filtrer || present || !MODIFS.modifRoueParametres) return;
   const bouton = document.createElement('input');
   bouton.type = 'button'; // jamais « submit » : il est dans le formulaire de filtre
   bouton.id = 'dataviso-parametres-plans';
@@ -1523,7 +1535,7 @@ function poserBoutonParametresPlans() {
 }
 
 function appliquerFiltrePlansAffaire() {
-  if (!document.getElementById('plans_affaires_filter_form')) return;
+  if (!MODIFS || !document.getElementById('plans_affaires_filter_form')) return;
   poserBoutonParametresPlans();
   const form = document.getElementById('plans_affaires_filter_form');
   if (!form.dataset.datavisoFiltreAuto) {
@@ -1531,10 +1543,10 @@ function appliquerFiltrePlansAffaire() {
     // Filtre choisi à la main (bouton radio, ou icône « Mes favoris » / « Derniers consultés ») :
     // la recherche part aussitôt. Nos propres clics la lancent déjà (cocherFiltrePlansAffaire).
     form.addEventListener('change', (e) => {
-      if (!filtreCocheParDataviso && e.target.name === 'radioGroupplans_affaire') lancerFiltrePlansAffaire();
+      if (MODIFS.modifRechercheAuto && !filtreCocheParDataviso && e.target.name === 'radioGroupplans_affaire') lancerFiltrePlansAffaire();
     });
     form.addEventListener('click', (e) => {
-      if (e.isTrusted && e.target.closest('.focus_btn')) setTimeout(lancerFiltrePlansAffaire, 0);
+      if (MODIFS.modifRechercheAuto && e.isTrusted && e.target.closest('.focus_btn')) setTimeout(lancerFiltrePlansAffaire, 0);
     });
   }
   if (!FILTRE_PLANS_AFFAIRE) return;
@@ -1562,11 +1574,12 @@ let PAR_PAGE_AVISO = {};
 const parPageRemis = new Map();
 function retenirParPage(e) {
   const select = e.target;
-  if (!e.isTrusted || !select.matches?.('select[name$="_per_page"]')) return;
+  if (!MODIFS?.modifParPage || !e.isTrusted || !select.matches?.('select[name$="_per_page"]')) return;
   PAR_PAGE_AVISO = { ...PAR_PAGE_AVISO, [select.name]: select.value };
   chrome.storage.local.set({ parPageAviso: PAR_PAGE_AVISO });
 }
 function appliquerParPage() {
+  if (!MODIFS.modifParPage) return;
   document.querySelectorAll('select[name$="_per_page"]').forEach(select => {
     const voulu = PAR_PAGE_AVISO[select.name];
     const fois = parPageRemis.get(select.name) || 0;
@@ -1690,6 +1703,10 @@ function creerBoutonNettoyage() {
 function scanBoutonNettoyage() {
   const page = pageNettoyage();
   if (!page || !document.body) return;
+  if (!MODIFS.modifNettoyage) {
+    document.querySelectorAll(`.${NETTOYAGE_CLASS}, #${NETTOYAGE_HOTE_ID}`).forEach(el => el.remove());
+    return;
+  }
   let ancres = [];
   for (const selecteur of page.ancres) {
     ancres = [...document.querySelectorAll(selecteur)];
@@ -1785,7 +1802,7 @@ async function supprimerDocumentsProvisoires(e) {
 
 function scanBoutonSuppressionProvisoires() {
   if (window.top !== window || !location.pathname.startsWith('/documents_provisoires')) return;
-  const avecDocuments = liensSuppressionProvisoires().length > 0;
+  const avecDocuments = MODIFS.modifSuppression && liensSuppressionProvisoires().length > 0;
   document.querySelectorAll('button#import_to_aviso_btn_prov').forEach(ancre => {
     const barre = ancre.parentElement;
     const present = barre.querySelector(':scope > .' + SUPPRESSION_PROVISOIRES_CLASS);
@@ -1838,6 +1855,7 @@ function blocsEtendueMission() {
 }
 
 function ajusterEtendueMission(bloc) {
+  if (!MODIFS.modifEtendueMission) return;
   // Le texte : le champ de saisie, ou en lecture seule le `.form-control` d'Aviso, sinon le bloc.
   const champ = bloc.matches('textarea, input') ? bloc : (bloc.querySelector('textarea, .form-control') || bloc);
   let origine = parseFloat(bloc.getAttribute(ETENDUE_MISSION_ATTR));
@@ -1903,6 +1921,7 @@ const REFORMULATION_LARGEUR_MAX = 1400;
 const reformulationsAjustees = new WeakSet();
 
 function ajusterReformulation(iframe) {
+  if (!MODIFS?.modifReformulation) return false;
   const boite = iframe.closest('.ui-dialog');
   if (!boite || !boite.offsetWidth) return false;
   const menu = document.getElementById('main-menu');
@@ -1940,8 +1959,21 @@ function agrandirReformulation() {
 
 window.addEventListener('resize', () => document.querySelectorAll(REFORMULATION_SELECTEUR).forEach(ajusterReformulation));
 
+// Icônes de la cellule « Dispositions réalisées » dont la modification est désactivée.
+function retirerIconesDesactivees() {
+  const classes = Object.entries({
+    modifIconesPerso: [AVISO_ADD_CLASS, AVISO_LOCAL_CLASS, AVISO_EDIT_CLASS],
+    modifIconesCommun: [AVISO_ICON_CLASS, AVISO_EDIT_COMMUN_CLASS, AVISO_ADD_COMMUN_CLASS],
+    modifIconesDataviso: [AVISO_IMPORT_CLASS],
+    modifCorbeille: [`${AVISO_CLEAR_CLASS}:not([${AVISO_ANNULATION_ATTR}])`]
+  }).flatMap(([modif, liste]) => MODIFS[modif] ? [] : liste);
+  if (classes.length) document.querySelectorAll(classes.map(c => '.' + c).join(', ')).forEach(el => el.remove());
+}
+
 function scanAvisoTable() {
+  if (!MODIFS) return; // réglages pas encore lus : reglagesModifies relancera le scan
   lierEditeursRiches();
+  retirerIconesDesactivees();
   scanBoutonNettoyage();
   scanBoutonSuppressionProvisoires();
   scanSelecteursAvis();
@@ -1956,23 +1988,27 @@ function scanAvisoTable() {
     if (!container) return;
 
     // Sur toutes les lignes, y compris celles dont le Référentiel n'a pas de code.
-    insertAvisoClearButton(container, dispoCell);
+    if (MODIFS.modifCorbeille) insertAvisoClearButton(container, dispoCell);
 
     const refCode = extractRefCode(refCell.textContent);
     if (!refCode) return;
 
-    const local = LOCAUX_PAR_CODE.get(refCode);
-    if (local) {
-      insertAvisoLocalIcon(container, dispoCell, local);
-      insertAvisoEditIcon(container, local);
-    } else {
-      insertAvisoAddIcon(container, dispoCell, refCode);
+    if (MODIFS.modifIconesPerso) {
+      const local = LOCAUX_PAR_CODE.get(refCode);
+      if (local) {
+        insertAvisoLocalIcon(container, dispoCell, local);
+        insertAvisoEditIcon(container, local);
+      } else {
+        insertAvisoAddIcon(container, dispoCell, refCode);
+      }
     }
 
-    const match = SNIPPETS_PAR_CODE.get(refCode);
-    if (match) insertAvisoIcon(container, dispoCell, match);
-    if (match && MODE_ADMIN) insertAvisoEditCommunIcon(container, match);
-    if (!match && MODE_ADMIN) insertAvisoAddCommunIcon(container, dispoCell, refCode);
+    if (MODIFS.modifIconesCommun) {
+      const match = SNIPPETS_PAR_CODE.get(refCode);
+      if (match) insertAvisoIcon(container, dispoCell, match);
+      if (match && MODE_ADMIN) insertAvisoEditCommunIcon(container, match);
+      if (!match && MODE_ADMIN) insertAvisoAddCommunIcon(container, dispoCell, refCode);
+    }
 
     liensReglementairesLigne(refCell.textContent, refCode, articlesHab.get(tr))
       .forEach(lien => insertAvisoLawLink(container, lien));
@@ -1981,7 +2017,7 @@ function scanAvisoTable() {
     if (lienHand) insertAvisoLawLink(container, lienHand);
 
     const article = ARTICLES_PAR_CODE.get(refCode);
-    if (article) insertAvisoImportIcon(container, dispoCell, article);
+    if (article && MODIFS.modifIconesDataviso) insertAvisoImportIcon(container, dispoCell, article);
   });
 
   scanLiensAffaire();

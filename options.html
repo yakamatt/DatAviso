@@ -134,28 +134,36 @@
       <textarea id="test-area" aria-label="Zone de test : tapez un déclencheur" placeholder="Tapez un déclencheur ici pour le tester…" rows="3" spellcheck="false"></textarea>
     </section>
 
-    <!-- ---------- Réglages de l'intégration Aviso ----------
-         Visibles sans dépliage : ce sont les choix qu'un contrôleur fait le plus souvent, et ils
-         s'appliquent aussitôt aux onglets Aviso ouverts (content.js écoute syncSettings). -->
+    <!-- ---------- Modifications des pages web (#225) ----------
+         Tout ce que l'extension change dans une page, une case par modification (MODIFICATIONS,
+         regles.js). Visible sans dépliage. L'ancre #reglages-aviso sert à la roue crantée d'Aviso. -->
     <section class="card" id="reglages-aviso" aria-labelledby="titre-aviso">
-      <h2 id="titre-aviso">Dans Aviso</h2>
+      <h2 id="titre-aviso">Modifications des pages web</h2>
+      <p class="hint">Tout ce que DatAviso ajoute ou change dans les pages que vous ouvrez. Décochez ce qui vous gêne : les icônes et les boutons disparaissent aussitôt des onglets ouverts, les agrandissements au prochain chargement de la page.</p>
 
       <div class="reglage">
-        <h3>Liste Plans Affaires</h3>
-        <p class="hint">Filtre coché à l'ouverture de la liste et après « Effacer ».</p>
-        <select id="filtre-plans-affaire" aria-label="Filtre coché sur la liste Plans Affaires">
-          <option value="radio_last_edited">Derniers consultés (choix d'Aviso)</option>
-          <option value="radio_concern_collab">Qui me concerne</option>
-          <option value="radio_is_ca">Dont je suis Chargé d'Affaire</option>
-          <option value="radio_cb_in">Où mon CB intervient</option>
-          <option value="radio_cb_manages">Que mon CB gère</option>
-          <option value="radio_accompagnant">Dont je suis accompagnant</option>
-          <option value="radio_favourites">Mes favoris</option>
-        </select>
+        <h3>Tous les sites</h3>
+        <div class="choix">
+          <label class="case"><input type="checkbox" id="modifExpansion" checked /><span>Remplacer les déclencheurs tapés au clavier <small class="hint"><code>/GN4</code> devient son texte, Aviso compris</small></span></label>
+          <label class="case"><input type="checkbox" id="modifChampsDesignes" checked /><span>Icônes de snippets à côté de certains champs <small class="hint">ceux que le garant du Clausier Commun a désignés</small></span></label>
+        </div>
       </div>
 
       <div class="reglage">
-        <h3>Avis et conformité</h3>
+        <h3>Aviso : saisie d'un rapport</h3>
+        <div class="choix">
+          <label class="case"><input type="checkbox" id="modifIconesPerso" checked /><span>Icônes du Clausier Personnel <small class="hint">« + » gris, icône jaune et crayon jaune</small></span></label>
+          <label class="case"><input type="checkbox" id="modifIconesCommun" checked /><span>Icône bleue du Clausier Commun</span></label>
+          <label class="case"><input type="checkbox" id="modifIconesDataviso" checked /><span>Icône verte de DatAviso AI</span></label>
+          <label class="case"><input type="checkbox" id="modifCorbeille" checked /><span>Corbeille <small class="hint">vide « Dispositions réalisées » d'un clic, avec annulation</small></span></label>
+          <label class="case"><input type="checkbox" id="modifHauteurChamps" checked /><span>Agrandir « Dispositions réalisées » à la hauteur de son texte</span></label>
+          <label class="case"><input type="checkbox" id="modifRelecture" checked /><span>Compteur de relecture <small class="hint">en bas à gauche : lignes sans avis et à compléter</small></span></label>
+          <label class="case"><input type="checkbox" id="modifFiltreAvis" checked /><span>Filtre des lignes par avis <small class="hint">dans la barre du rapport</small></span></label>
+        </div>
+      </div>
+
+      <div class="reglage">
+        <h3>Aviso : avis et conformité</h3>
         <p class="hint">Les menus déroulants d'avis (Favorable, Observations…) et de conformité (Conforme, Non conforme…) peuvent devenir une rangée de boutons colorés, qui choisit d'un clic.</p>
         <div class="choix">
           <label class="case"><input type="radio" name="mode-avis" id="mode-avis-boutons" value="boutons" checked /><span>Boutons colorés <small class="hint">le menu reste en place, masqué : l'avis est enregistré comme avant</small></span></label>
@@ -164,7 +172,7 @@
       </div>
 
       <div class="reglage">
-        <h3>Liens réglementaires</h3>
+        <h3>Aviso : liens réglementaires</h3>
         <p class="hint">À côté des icônes d'insertion, une icône ouvre l'article de la ligne dans un nouvel onglet. Choisissez les sources de chaque trame.</p>
         <table class="grille-sources">
           <thead>
@@ -215,12 +223,48 @@
       </div>
 
       <div class="reglage">
-        <h3>Liens vers l'affaire</h3>
+        <h3>Aviso : liens vers l'affaire</h3>
         <p class="hint">Sur la liste Plans Affaires, à côté de la loupe, et dans la barre bleue d'une affaire ouverte, à gauche de « BTS » : de petits liens ouvrent l'affaire à partir de son numéro.</p>
         <div class="choix">
           <label class="case"><input type="checkbox" id="lien-sgo" checked /><span>Fiche de l'affaire dans SGO</span></label>
           <label class="case"><input type="checkbox" id="lien-sharepoint" checked /><span>Recherche du numéro dans SharePoint</span></label>
           <label class="case"><input type="checkbox" id="lien-explorateur" checked /><span>Recherche du numéro dans l'Explorateur Windows <small class="hint">dans <code>C:\Users</code>, qui contient votre dossier « Bureau Veritas ». Chrome demande d'abord « Ouvrir Explorateur Windows ? », ce que l'on peut autoriser une fois pour toutes ; la recherche prend quelques secondes</small></span></label>
+          <label class="case"><input type="checkbox" id="modifTitreAffaire" checked /><span>Titre de l'affaire sélectionnable, numéro copié d'un clic <small class="hint">dans la barre bleue</small></span></label>
+        </div>
+      </div>
+
+      <div class="reglage">
+        <h3>Aviso : listes</h3>
+        <p class="hint">Liste Plans Affaires : filtre coché à l'ouverture et après « Effacer ».</p>
+        <select id="filtre-plans-affaire" aria-label="Filtre coché sur la liste Plans Affaires">
+          <option value="radio_last_edited">Derniers consultés (choix d'Aviso)</option>
+          <option value="radio_concern_collab">Qui me concerne</option>
+          <option value="radio_is_ca">Dont je suis Chargé d'Affaire</option>
+          <option value="radio_cb_in">Où mon CB intervient</option>
+          <option value="radio_cb_manages">Que mon CB gère</option>
+          <option value="radio_accompagnant">Dont je suis accompagnant</option>
+          <option value="radio_favourites">Mes favoris</option>
+        </select>
+        <div class="choix">
+          <label class="case"><input type="checkbox" id="modifRechercheAuto" checked /><span>Lancer la recherche dès qu'un filtre est choisi <small class="hint">liste Plans Affaires, sans cliquer « Filtrer »</small></span></label>
+          <label class="case"><input type="checkbox" id="modifRoueParametres" checked /><span>Roue crantée à gauche de « Filtrer » <small class="hint">ouvre ces réglages</small></span></label>
+          <label class="case"><input type="checkbox" id="modifParPage" checked /><span>Retenir le « Nombre par page » <small class="hint">de chaque liste, et le remettre à sa prochaine ouverture</small></span></label>
+        </div>
+      </div>
+
+      <div class="reglage">
+        <h3>Aviso : documents</h3>
+        <div class="choix">
+          <label class="case"><input type="checkbox" id="modifNettoyage" checked /><span>Bouton « Prépare les PDF avant import Aviso »</span></label>
+          <label class="case"><input type="checkbox" id="modifSuppression" checked /><span>Bouton « Supprimer tous les documents » <small class="hint">sur les documents provisoires</small></span></label>
+        </div>
+      </div>
+
+      <div class="reglage">
+        <h3>Aviso : zones de texte agrandies</h3>
+        <div class="choix">
+          <label class="case"><input type="checkbox" id="modifEtendueMission" checked /><span>Champ « Etendue mission »</span></label>
+          <label class="case"><input type="checkbox" id="modifReformulation" checked /><span>Fenêtre « Reformulation de la remarque »</span></label>
         </div>
       </div>
     </section>
