@@ -281,3 +281,18 @@ test('issue GitHub : adresse sans paramètres, références neutralisées, valeu
   assert.match(corps, /- Page : `https:\/\/x\.fr\/a`\n- Champ : `#a b ## c`\n/);
   assert.doesNotMatch(corps, /Libellé/);
 });
+
+test('modifications des pages (#225) : actives par défaut, chacune a sa case et ses deux compteurs', () => {
+  const lire = (f) => fs.readFileSync(path.join(racine, f), 'utf8');
+  const html = lire('options.html');
+  const fond = lire('background.js');
+  const noms = ex('MODIFICATIONS.join()').split(',');
+  assert.ok(noms.every(n => ex(`modificationsActives(undefined).${n} && modificationsActives({}).${n}`)));
+  assert.equal(ex('modificationsActives({ modifCorbeille: false }).modifCorbeille'), false);
+  for (const n of noms) {
+    assert.ok(html.includes(`<input type="checkbox" id="${n}" `), n);
+    const cle = 'reglage_' + n.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
+    assert.ok(fond.includes(`'${cle}_off', '${cle}_on'`), cle);
+  }
+  assert.deepEqual([...html.matchAll(/id="(modif[A-Z]\w*)"/g)].map(m => m[1]).sort(), noms.sort());
+});

@@ -36,7 +36,19 @@ function triggerToRefCode(trigger) {
   return normalizeRefCode(String(trigger || '').replace(/^[/;:!]+/, ''));
 }
 
-// ---------- Réglages « Dans Aviso » ----------
+// ---------- Réglages « Modifications des pages web » ----------
+
+// Une case par modification apportée aux pages (#225) : même nom pour la clé de syncSettings et
+// l'id de la case (options.html). Actives par défaut : un réglage absent vaut "activé". Les liens,
+// les avis et le filtre de la liste Plans Affaires, plus anciens, gardent leurs propres clés.
+const MODIFICATIONS = ['modifExpansion', 'modifChampsDesignes',
+  'modifIconesPerso', 'modifIconesCommun', 'modifIconesDataviso', 'modifCorbeille', 'modifHauteurChamps',
+  'modifRelecture', 'modifFiltreAvis', 'modifTitreAffaire', 'modifRechercheAuto', 'modifRoueParametres',
+  'modifParPage', 'modifNettoyage', 'modifSuppression', 'modifEtendueMission', 'modifReformulation'];
+
+function modificationsActives(s) {
+  return Object.fromEntries(MODIFICATIONS.map(m => [m, !s || s[m] !== false]));
+}
 
 // Sources réglementaires : pour chaque trame, sitesecurite.com et Légifrance se règlent
 // séparément, tous actifs par défaut (HAND : Légifrance seul — l'arrêté du 20 avril 2017 n'est

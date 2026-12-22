@@ -16,6 +16,9 @@ let EXPANSION_DELAY_MS = EXPANSION_DELAI_DEFAUT_MS;
 let SNIPPETS_PAR_CODE = new Map();
 let LOCAUX_PAR_CODE = new Map();
 let pendingTimeoutId = null;
+// Modifications des pages activées dans les Paramètres (regles.js). null tant que les réglages ne
+// sont pas lus : rien n'est modifié d'ici là, sinon une modification désactivée apparaîtrait.
+let MODIFS = null;
 
 // Remplacé par aviso.js sur Aviso : prévenu quand une source des icônes change ('snippets',
 // 'localSnippets' ou 'admin'). Sans effet sur tout autre site.
@@ -56,7 +59,12 @@ function loadSnippets() {
   });
 }
 function loadSettings() {
-  chrome.storage.sync.get(['syncSettings'], (res) => { EXPANSION_DELAY_MS = delaiExpansion(res.syncSettings); });
+  chrome.storage.sync.get(['syncSettings'], (res) => appliquerReglagesPage(res && res.syncSettings));
+}
+function appliquerReglagesPage(s) {
+  EXPANSION_DELAY_MS = delaiExpansion(s);
+  MODIFS = modificationsActives(s);
+  if (document.body) majSuiviChamps();
 }
 loadSnippets();
 loadSettings();
@@ -73,7 +81,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     surMajSource('localSnippets');
   }
   if (area === 'sync' && changes.syncSettings) {
-    EXPANSION_DELAY_MS = delaiExpansion(changes.syncSettings.newValue);
+    appliquerReglagesPage(changes.syncSettings.newValue);
   }
 });
 
@@ -266,7 +274,7 @@ function saisieAuClavier(e, doc) {
 }
 
 function surSaisie(e, doc) {
-  if (!ACTIVE_SNIPPETS.length) return;
+  if (!MODIFS?.modifExpansion || !ACTIVE_SNIPPETS.length) return;
   if (!saisieAuClavier(e, doc)) return;
   const el = e.target;
 
@@ -934,7 +942,7 @@ function placerRangees() {
 
 function scanChampsRetenus() {
   const page = cleDePage();
-  const entrees = !CADRE_MEME_ORIGINE ? CHAMPS_RETENUS.filter(c => pageCorrespond(c.page, page)) : [];
+  const entrees = MODIFS?.modifChampsDesignes && !CADRE_MEME_ORIGINE ? CHAMPS_RETENUS.filter(c => pageCorrespond(c.page, page)) : [];
   const vus = new Set();
   entrees.forEach(entree => {
     let champ = null;
@@ -960,7 +968,7 @@ function scheduleScanChamps() {
 // N'observe la page (MutationObserver, contrôle régulier de la position) que si elle a des champs
 // désignés : sur toute autre page, rien ne tourne.
 function majSuiviChamps() {
-  const actif = CHAMPS_RETENUS.some(c => pageCorrespond(c.page, cleDePage()));
+  const actif = !!MODIFS?.modifChampsDesignes && CHAMPS_RETENUS.some(c => pageCorrespond(c.page, cleDePage()));
   if (actif && !champsObservateur) {
     champsObservateur = new MutationObserver((mutations) => {
       // Nos propres rangées ne relancent pas le scan.

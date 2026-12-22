@@ -23,7 +23,7 @@ couvrent pas, dis ce que tu as vérifié et comment.
 | `manifest.json` | MV3. La version y est la source de vérité, à monter avec le CHANGELOG |
 | `content.js` | Sur toute page : expansion de texte, fenêtre d'édition d'un snippet (`ouvrirFenetreSnippet`, la seule, un mode par usage dans `FENETRE_MODES`), clic droit et champs désignés |
 | `aviso.js` | Toute l'intégration Aviso (~2 000 lignes), chargée après content.js sur `aviso2.bureauveritas.com` seulement, dans la même portée. content.js ne l'appelle que par `surMajSource` : rien de propre à Aviso n'y retourne |
-| `regles.js` | Règles pures partagées par content.js, aviso.js, options.js et popup.js, chargé en premier partout : codes de Référentiel (`extractRefCode`, `triggerToRefCode`), réglages « Dans Aviso » (`sourcesReglementaires`, `modeAvis`, `delaiExpansion`), expansion (`resolveContent`, `positionCurseur`, `snippetsActifs`, `trouverSnippet`), dates (`jourLocal`, `depuis`). Sans `chrome.*` : les tests le chargent sous Node |
+| `regles.js` | Règles pures partagées par content.js, aviso.js, options.js et popup.js, chargé en premier partout : codes de Référentiel (`extractRefCode`, `triggerToRefCode`), réglages « Modifications des pages web » (`MODIFICATIONS`, `modificationsActives`, `sourcesReglementaires`, `modeAvis`, `delaiExpansion`), expansion (`resolveContent`, `positionCurseur`, `snippetsActifs`, `trouverSnippet`), dates (`jourLocal`, `depuis`). Sans `chrome.*` : les tests le chargent sous Node |
 | `imported-data.js` | Parseur des données « DatAviso AI » (fichier `.txt`) et import commun au popup et aux Paramètres (`enregistrerImportDataviso`) |
 | `tests/regles.test.js` | Tests Node des règles pures (invariant 6 compris), hors du paquet du Store |
 | `tests/donnees.test.js` | Tests Node de ce qui peut faire perdre des données : revue, sauvegarde et statistiques de `Code.gs` (faux onglet Sheets, limite de 50 000 caractères comprise), jeton administrateur, fichiers du Clausier Personnel, noms du nettoyage du CCTP |
@@ -32,7 +32,7 @@ couvrent pas, dis ce que tu as vérifié et comment.
 | `legifrance-articles.js` | Tables des articles HAND, ERP, Habitation et code du travail → URL Légifrance (identifiants relevés, contrôlés par empreinte) |
 | `background.js` | Service worker (charge `regles.js` par `importScripts`) : synchro Sheets, sauvegarde du Clausier Personnel, statistiques d'utilisation, ouverture du tutoriel, alarmes |
 | `jetons.css` | Jetons communs (couleurs, polices, ombre, mode sombre) des quatre pages de l'extension, chargés avant la feuille de chaque page. Système visuel décrit dans `DESIGN.md` |
-| `options.js/html/css` | Page Paramètres : état du Clausier Commun, Clausier Personnel, DatAviso AI, zone de test, réglages « Dans Aviso » (avis, liens réglementaires, liens d'affaire), paramètres avancés repliés (dont l'activation du mode administrateur) |
+| `options.js/html/css` | Page Paramètres : état du Clausier Commun, Clausier Personnel, DatAviso AI, zone de test, carte « Modifications des pages web » (une case par modification, avis, liens), paramètres avancés repliés (dont l'activation du mode administrateur) |
 | `statistiques.js/html/css` | Page de statistiques du mode administrateur, graphiques SVG écrits à la main |
 | `popup.js/html/css` | Popup de l'icône : ligne d'état (snippets, synchro), lien du tutoriel, liens vers les deux clausiers, import DatAviso AI, formulaire de retour, partage |
 | `nouveautes.js/html/css` | Nouveautés par version publiée (#91), ouvertes par le popup après une mise à jour (pastille rouge) ou par son lien |
@@ -204,8 +204,12 @@ snippet commun, comme le « + » gris) **ou** `AVISO_ICON_CLASS` (bleue, Clausie
 - **Champ « Etendue mission »** (`elargirEtendueMission`, appelé par chaque scan, toute page d'Aviso, modifiable ou non : champ reconnu à la fin de son nom `[etendue_mission]` ou bloc qui suit le libellé « Etendue mission: » (`ETENDUE_MISSION_LIBELLE`, texte entier, pour ne pas prendre l'alerte de l'acte, #154) ; hauteur sur le `textarea` ou le `.form-control` du bloc) : bloc `.input-group` triplé (largeur d'origine lue au style calculé, retenue dans `data-dataviso-largeur-origine`), plafonné au bord droit de la fenêtre, puis hauteur portée à celle du texte (jamais réduite, sans plafond). La `.form-group` prend une marge droite négative du dépassement, sans quoi le bloc passe sous son libellé. Mesure reprise par `IntersectionObserver` (l'onglet s'ouvre sans mutation du DOM) et au `resize`.
 - **Fenêtre « Reformulation de la remarque »** (`agrandirReformulation`, appelé par chaque scan, une fois par iframe `…_reformulation_ifr`, puis au `resize`) : la boîte `.ui-dialog` prend l'espace à droite de `#main-menu` (fixe, z-index 1000, passerait par-dessus) et sous `#main_bar`, 1 400 px au plus, centrée, z-index 111 (au-dessus du bouton fixe « Enregistrer » de la page, 110, qui masquait la croix) ; `max-height` du contenu levé ; chaque `.input-group` (350 px par Aviso) prend la ligne moins le libellé ; l'iframe (100 px par Aviso) la hauteur qui reste dans l'écran. Une seule fois par ouverture : la fenêtre reste déplaçable.
 - **Compteur de relecture** (`scanRelecture`, appelé par chaque scan, #171) : pastille flottante en bas à gauche (Shadow DOM), cadre principal seulement, hors `PAGES_SANS_BOUTONS_AVIS`. États par `etatsRelecture` (regles.js, testé) : rattachement par `data-ref-id` et `data-level1…3`, un titre qui a des lignes filles n'est jamais « sans avis », un ancêtre en Sans objet / Hors mission couvre ses lignes. Lecture seule ; le surlignage passe par `animate()`, aucun style laissé. Un avis ou une saisie ne mutent pas le DOM : un écouteur `change` (capture, document) relance le scan.
-- L'intégration est toujours active sur Aviso (le réglage « Intégration Aviso » a été retiré en
-  v2.18.0) et sans effet ailleurs (`isAvisoSite`).
+- **Toute modification d'une page se désactive** (#225) : une nouvelle modification = un nom dans
+  `MODIFICATIONS` (regles.js), sa case de même id dans la carte « Modifications des pages web »
+  (options.html), ses clés `reglage_modif_…_off` / `_on` et leurs libellés. Le code lit `MODIFS`
+  (content.js, `null` tant que les réglages ne sont pas lus : rien n'est modifié avant). Désactivée,
+  une icône ou un bouton est retiré par le scan suivant ; un style posé sur un élément d'Aviso
+  reste jusqu'au rechargement. Une corbeille en attente d'annulation n'est jamais retirée.
 
 ## Mode administrateur
 
