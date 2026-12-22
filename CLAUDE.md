@@ -23,7 +23,7 @@ couvrent pas, dis ce que tu as vérifié et comment.
 | `manifest.json` | MV3. La version y est la source de vérité, à monter avec le CHANGELOG |
 | `content.js` | Sur toute page : expansion de texte, fenêtre d'édition d'un snippet (`ouvrirFenetreSnippet`, la seule, un mode par usage dans `FENETRE_MODES`), clic droit et champs désignés |
 | `aviso.js` | Toute l'intégration Aviso (~2 000 lignes), chargée après content.js sur `aviso2.bureauveritas.com` seulement, dans la même portée. content.js ne l'appelle que par `surMajSource` : rien de propre à Aviso n'y retourne |
-| `sgo.js` | Hauteur du champ « Commentaire » de la RMP de SGO (#224), chargé sur cette seule page |
+| `sgo.js` | Hauteur du champ « Commentaire » de la RMP de SGO (#224), chargé sur cette seule page. AngularJS : le champ arrive après le chargement, d'où le `MutationObserver` |
 | `regles.js` | Règles pures partagées par content.js, aviso.js, options.js et popup.js, chargé en premier partout : codes de Référentiel (`extractRefCode`, `triggerToRefCode`), réglages « Modifications des pages web » (`MODIFICATIONS`, `modificationsActives`, `sourcesReglementaires`, `modeAvis`, `delaiExpansion`), expansion (`resolveContent`, `positionCurseur`, `snippetsActifs`, `trouverSnippet`), dates (`jourLocal`, `depuis`). Sans `chrome.*` : les tests le chargent sous Node |
 | `imported-data.js` | Parseur des données « DatAviso AI » (fichier `.txt`) et import commun au popup et aux Paramètres (`enregistrerImportDataviso`) |
 | `tests/regles.test.js` | Tests Node des règles pures (invariant 6 compris), hors du paquet du Store |
