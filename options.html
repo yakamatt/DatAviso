@@ -136,13 +136,13 @@
 
     <!-- ---------- Modifications des pages web (#225) ----------
          Tout ce que l'extension change dans une page, une case par modification (MODIFICATIONS,
-         regles.js). Visible sans dépliage. L'ancre #reglages-aviso sert à la roue crantée d'Aviso. -->
+         regles.js), en rubriques repliables qui disent ce qui y est désactivé. L'ancre #reglages-aviso sert à la roue crantée d'Aviso. -->
     <section class="card" id="reglages-aviso" aria-labelledby="titre-aviso">
       <h2 id="titre-aviso">Modifications des pages web</h2>
       <p class="hint">Tout ce que DatAviso ajoute ou change dans les pages que vous ouvrez. Décochez ce qui vous gêne : les icônes et les boutons disparaissent aussitôt des onglets ouverts, les agrandissements au prochain chargement de la page.</p>
 
-      <div class="reglage">
-        <h3>Aviso : listes</h3>
+      <details class="groupe" open>
+        <summary><h3>Listes d'Aviso <small>filtre des Plans Affaires, nombre par page</small></h3><span class="groupe-etat"></span><svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
         <p class="hint">Liste Plans Affaires : filtre coché à l'ouverture et après « Effacer ».</p>
         <select id="filtre-plans-affaire" aria-label="Filtre coché sur la liste Plans Affaires">
           <option value="radio_last_edited">Derniers consultés (choix d'Aviso)</option>
@@ -158,40 +158,33 @@
           <label class="case"><input type="checkbox" id="modifRoueParametres" checked /><span>Roue crantée à gauche de « Filtrer » <small class="hint">ouvre ces réglages</small></span></label>
           <label class="case"><input type="checkbox" id="modifParPage" checked /><span>Retenir le « Nombre par page » <small class="hint">de chaque liste, et le remettre à sa prochaine ouverture</small></span></label>
         </div>
-      </div>
-
-      <div class="reglage">
-        <h3>Tous les sites</h3>
+      </details>
+      <details class="groupe">
+        <summary><h3>Snippets sur tous les sites <small>remplacement au clavier, icônes à côté de certains champs</small></h3><span class="groupe-etat"></span><svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
         <div class="choix">
           <label class="case"><input type="checkbox" id="modifExpansion" checked /><span>Remplacer les déclencheurs tapés au clavier <small class="hint"><code>/GN4</code> devient son texte, Aviso compris</small></span></label>
           <label class="case"><input type="checkbox" id="modifChampsDesignes" checked /><span>Icônes de snippets à côté de certains champs <small class="hint">ceux que le garant du Clausier Commun a désignés</small></span></label>
         </div>
-      </div>
-
-      <div class="reglage">
-        <h3>Aviso : saisie d'un rapport</h3>
+      </details>
+      <details class="groupe">
+        <summary><h3>Saisie d'un rapport <small>icônes d'insertion, corbeille, relecture, boutons d'avis</small></h3><span class="groupe-etat"></span><svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
         <div class="choix">
           <label class="case"><input type="checkbox" id="modifIconesPerso" checked /><span>Icônes du Clausier Personnel <small class="hint">« + » gris, icône jaune et crayon jaune</small></span></label>
           <label class="case"><input type="checkbox" id="modifIconesCommun" checked /><span>Icône bleue du Clausier Commun</span></label>
           <label class="case"><input type="checkbox" id="modifIconesDataviso" checked /><span>Icône verte de DatAviso AI</span></label>
           <label class="case"><input type="checkbox" id="modifCorbeille" checked /><span>Corbeille <small class="hint">vide « Dispositions réalisées » d'un clic, avec annulation</small></span></label>
-          <label class="case"><input type="checkbox" id="modifHauteurChamps" checked /><span>Agrandir « Dispositions réalisées » à la hauteur de son texte</span></label>
           <label class="case"><input type="checkbox" id="modifRelecture" checked /><span>Compteur de relecture <small class="hint">en bas à gauche : lignes sans avis et à compléter</small></span></label>
           <label class="case"><input type="checkbox" id="modifFiltreAvis" checked /><span>Filtre des lignes par avis <small class="hint">dans la barre du rapport</small></span></label>
         </div>
-      </div>
-
-      <div class="reglage">
-        <h3>Aviso : avis et conformité</h3>
+        <h4>Avis et conformité</h4>
         <p class="hint">Les menus déroulants d'avis (Favorable, Observations…) et de conformité (Conforme, Non conforme…) peuvent devenir une rangée de boutons colorés, qui choisit d'un clic.</p>
         <div class="choix">
           <label class="case"><input type="radio" name="mode-avis" id="mode-avis-boutons" value="boutons" checked /><span>Boutons colorés <small class="hint">le menu reste en place, masqué : l'avis est enregistré comme avant</small></span></label>
           <label class="case"><input type="radio" name="mode-avis" id="mode-avis-menu" value="menu" /><span>Menu déroulant d'origine <small class="hint">aucun bouton</small></span></label>
         </div>
-      </div>
-
-      <div class="reglage">
-        <h3>Aviso : liens réglementaires</h3>
+      </details>
+      <details class="groupe">
+        <summary><h3>Liens réglementaires <small>sitesecurite et Légifrance, trame par trame</small></h3><span class="groupe-etat"></span><svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
         <p class="hint">À côté des icônes d'insertion, une icône ouvre l'article de la ligne dans un nouvel onglet. Choisissez les sources de chaque trame.</p>
         <table class="grille-sources">
           <thead>
@@ -239,10 +232,9 @@
             </tr>
           </tbody>
         </table>
-      </div>
-
-      <div class="reglage">
-        <h3>Aviso : liens vers l'affaire</h3>
+      </details>
+      <details class="groupe">
+        <summary><h3>Liens vers l'affaire <small>SGO, SharePoint, Explorateur, copie du numéro</small></h3><span class="groupe-etat"></span><svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
         <p class="hint">Sur la liste Plans Affaires, à côté de la loupe, et dans la barre bleue d'une affaire ouverte, à gauche de « BTS » : de petits liens ouvrent l'affaire à partir de son numéro.</p>
         <div class="choix">
           <label class="case"><input type="checkbox" id="lien-sgo" checked /><span>Fiche de l'affaire dans SGO</span></label>
@@ -250,30 +242,23 @@
           <label class="case"><input type="checkbox" id="lien-explorateur" checked /><span>Recherche du numéro dans l'Explorateur Windows <small class="hint">dans <code>C:\Users</code>, qui contient votre dossier « Bureau Veritas ». Chrome demande d'abord « Ouvrir Explorateur Windows ? », ce que l'on peut autoriser une fois pour toutes ; la recherche prend quelques secondes</small></span></label>
           <label class="case"><input type="checkbox" id="modifTitreAffaire" checked /><span>Titre de l'affaire sélectionnable, numéro copié d'un clic <small class="hint">dans la barre bleue</small></span></label>
         </div>
-      </div>
-
-      <div class="reglage">
-        <h3>Aviso : documents</h3>
+      </details>
+      <details class="groupe">
+        <summary><h3>Documents <small>préparation des PDF, suppression groupée</small></h3><span class="groupe-etat"></span><svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
         <div class="choix">
           <label class="case"><input type="checkbox" id="modifNettoyage" checked /><span>Bouton « Prépare les PDF avant import Aviso »</span></label>
           <label class="case"><input type="checkbox" id="modifSuppression" checked /><span>Bouton « Supprimer tous les documents » <small class="hint">sur les documents provisoires</small></span></label>
         </div>
-      </div>
-
-      <div class="reglage">
-        <h3>Aviso : zones de texte agrandies</h3>
+      </details>
+      <details class="groupe">
+        <summary><h3>Zones de texte agrandies <small>dispositions, étendue de mission, reformulation, SGO</small></h3><span class="groupe-etat"></span><svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
         <div class="choix">
+          <label class="case"><input type="checkbox" id="modifHauteurChamps" checked /><span>« Dispositions réalisées » d'un rapport <small class="hint">à la hauteur de son texte</small></span></label>
           <label class="case"><input type="checkbox" id="modifEtendueMission" checked /><span>Champ « Etendue mission »</span></label>
           <label class="case"><input type="checkbox" id="modifReformulation" checked /><span>Fenêtre « Reformulation de la remarque »</span></label>
+          <label class="case"><input type="checkbox" id="modifCommentaireSgo" checked /><span>Champ « Commentaire » de la RMP dans SGO <small class="hint">à la hauteur de son texte</small></span></label>
         </div>
-      </div>
-
-      <div class="reglage">
-        <h3>SGO</h3>
-        <div class="choix">
-          <label class="case"><input type="checkbox" id="modifCommentaireSgo" checked /><span>Agrandir le champ « Commentaire » de la RMP à la hauteur de son texte</span></label>
-        </div>
-      </div>
+      </details>
     </section>
 
     <!-- ---------- Paramètres avancés (repliés) ---------- -->

@@ -276,6 +276,26 @@ details > summary:hover { text-decoration: underline; text-underline-offset: 2px
 .table-details { margin-top: 12px; }
 .table-details[open] > summary { margin-bottom: 6px; }
 
+/* Rubriques de « Modifications des pages web » : une ligne chacune, repliée, avec son état. */
+.groupe { border-top: 1px solid var(--border); }
+.groupe > summary {
+  display: flex; align-items: center; gap: 12px; width: auto; padding: 11px 0;
+  color: var(--ink); list-style: none;
+}
+.groupe > summary::-webkit-details-marker { display: none; }
+.groupe > summary:hover { text-decoration: none; }
+.groupe > summary:hover h3, .groupe > summary:hover .chevron { color: var(--accent-hover); }
+.groupe h3 { flex: 1; margin: 0; font-size: 14px; font-weight: 600; }
+.groupe h3 small { display: block; color: var(--ink-muted); font-size: 12px; font-weight: 400; }
+.groupe h4 { margin: 18px 0 4px; font-size: 13px; font-weight: 600; }
+.groupe-etat { color: var(--ink-muted); font-size: 12px; font-weight: 400; white-space: nowrap; }
+.groupe-etat.modifie { color: var(--accent-hover); font-weight: 600; }
+.groupe .chevron { flex-shrink: 0; color: var(--ink-muted); transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.groupe[open] > summary .chevron { transform: rotate(180deg); }
+.groupe[open] { padding-bottom: 18px; }
+.groupe .choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+@media (prefers-reduced-motion: reduce) { .groupe .chevron { transition: none; } }
+
 /* Liens réglementaires : une ligne par trame, une colonne par source. Les cases étaient
    en vrac au bout de chaque ligne, sans alignement de colonne d'une trame à l'autre. */
 .grille-sources { margin-top: 8px; table-layout: auto; }
@@ -361,6 +381,7 @@ details > summary:hover { text-decoration: underline; text-underline-offset: 2px
   .carte-tete, .champ-ligne { flex-wrap: wrap; }
   .carte-tete input[type=search] { width: 100%; }
   .pin-banner { flex-direction: column; align-items: stretch; }
+  .groupe .choix { grid-template-columns: 1fr; }
   .local-add-grille { grid-template-columns: 1fr; gap: 4px; }
   .local-add-grille label { padding-top: 4px; }
   .local-add .button-row { margin-left: 0; }
