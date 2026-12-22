@@ -152,6 +152,31 @@ function etatsRelecture(lignes) {
   });
 }
 
+// ---------- Issue GitHub depuis le clic droit (mode administrateur) ----------
+// Formulaire « New issue » prérempli, rattaché au Project : c'est le garant qui relit et envoie,
+// avec son compte GitHub. Aucun jeton GitHub dans l'extension, dont le code est public.
+// Le dépôt aussi est public : adresse sans paramètres, et jamais le contenu d'un champ.
+function adresseSansParametres(adresse) {
+  try {
+    const u = new URL(adresse);
+    // Le chemin d'un fichier local contient le nom de l'utilisateur du poste.
+    if (u.protocol === 'file:') return 'fichier local';
+    return u.host ? `${u.protocol}//${u.host}${u.pathname}` : ''; // about:blank d'un éditeur riche
+  } catch { return ''; }
+}
+
+// references : [[libellé, valeur]…], une valeur vide est omise.
+function urlNouvelleIssue(references) {
+  const code = (v) => '`' + String(v).replace(/[`\s]+/g, ' ').trim().slice(0, 300) + '`';
+  const body = [
+    '## Modification souhaitée', '', '', '',
+    '## Où', '',
+    ...references.filter(([, v]) => v).map(([libelle, v]) => `- ${libelle} : ${code(v)}`), '',
+    '<!-- Dépôt public : ni numéro d\'affaire, ni nom, ni capture d\'une affaire réelle. -->'
+  ].join('\n');
+  return 'https://github.com/yakamatt/DatAviso/issues/new?' + new URLSearchParams({ projects: 'yakamatt/1', body });
+}
+
 // ---------- Nouveautés (#91) ----------
 // Version de la première section de nouveautes.html : à remonter en même temps qu'on y ajoute une
 // version qui change quelque chose pour l'utilisateur (tests/regles.test.js vérifie qu'elle n'est

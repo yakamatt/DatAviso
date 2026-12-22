@@ -1,7 +1,7 @@
 // background.js — récupération du Clausier Commun, sauvegarde du Clausier Personnel, statistiques
 // d'utilisation, tutoriel
 
-importScripts('regles.js'); // VERSION_NOUVEAUTES, nouveautesAMontrer
+importScripts('regles.js'); // VERSION_NOUVEAUTES, nouveautesAMontrer, urlNouvelleIssue
 
 const SYNC_ALARM = 'snippet-sync';
 // Alarme de l'ancienne vérification de mise à jour GitHub (mode développeur), retirée en v2.23.0 :
@@ -308,7 +308,7 @@ const STATS_CLES = [
   'admin_statistiques_bloc_on', 'admin_statistiques_bloc_off', 'admin_statistiques_dispo_matin', 'admin_statistiques_dispo_mois',
   'admin_statistiques_dispo_tout', 'admin_statistiques_objectif', 'admin_statistiques_sans_admin_on', 'admin_statistiques_sans_admin_off',
   'admin_statistiques_deplacer', 'admin_statistiques_redimensionner', 'admin_statistiques_largeur', 'admin_statistiques_disposition_origine',
-  'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_clic_droit_champ', 'admin_champ_plus', 'admin_champ_plus_commun', 'admin_champ_crayon', 'admin_champ_crayon_commun', 'admin_supprimer_commun', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
+  'admin_clic_droit_perso', 'admin_clic_droit_commun', 'admin_clic_droit_champ', 'admin_clic_droit_issue', 'admin_champ_plus', 'admin_champ_plus_commun', 'admin_champ_crayon', 'admin_champ_crayon_commun', 'admin_supprimer_commun', 'admin_champ_perso', 'admin_champ_commun', 'admin_champ_oubli'
 ];
 let fileStats = Promise.resolve();
 
@@ -568,6 +568,7 @@ async function marquerReformeVue(id) {
 const MENU_ADMIN_PERSO = 'dataviso-admin-perso';
 const MENU_ADMIN_COMMUN = 'dataviso-admin-commun';
 const MENU_ADMIN_CHAMP = 'dataviso-admin-champ';
+const MENU_ADMIN_ISSUE = 'dataviso-admin-issue';
 const JETON_DUREE_MS = 30 * 60 * 1000;
 
 async function majMenusAdmin() {
@@ -577,6 +578,7 @@ async function majMenusAdmin() {
   chrome.contextMenus.create({ id: MENU_ADMIN_PERSO, title: 'DatAviso : créer un snippet personnel…', contexts: ['editable', 'selection'] });
   chrome.contextMenus.create({ id: MENU_ADMIN_COMMUN, title: 'DatAviso : proposer au Clausier Commun…', contexts: ['editable', 'selection'] });
   chrome.contextMenus.create({ id: MENU_ADMIN_CHAMP, title: 'DatAviso : activer le clausier sur ce champ', contexts: ['editable'] });
+  chrome.contextMenus.create({ id: MENU_ADMIN_ISSUE, title: 'DatAviso : créer une issue GitHub…', contexts: ['page', 'frame', 'editable', 'selection', 'link', 'image'] });
 }
 
 // Jeton de proposition : remis au clic droit « proposer », ou au clic (réel, vérifié par le script
@@ -589,7 +591,7 @@ async function nouveauJeton() {
 }
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  const mode = { [MENU_ADMIN_PERSO]: 'perso', [MENU_ADMIN_COMMUN]: 'commun', [MENU_ADMIN_CHAMP]: 'champ' }[info.menuItemId];
+  const mode = { [MENU_ADMIN_PERSO]: 'perso', [MENU_ADMIN_COMMUN]: 'commun', [MENU_ADMIN_CHAMP]: 'champ', [MENU_ADMIN_ISSUE]: 'issue' }[info.menuItemId];
   if (!tab || !mode) return;
   compterUsage('admin_clic_droit_' + mode);
   const jeton = mode === 'commun' ? await nouveauJeton() : null;
@@ -597,10 +599,20 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   // Pas de script de contenu (page chrome://, onglet ouvert avant l'installation) : rien à faire.
   const envoyer = (frameId, m, suite) => chrome.tabs.sendMessage(tab.id, m, { frameId },
     (r) => { void chrome.runtime.lastError; if (suite) suite(r); });
-  if (!info.frameId) return envoyer(0, msg);
+  // Sans réponse du script de contenu, l'issue s'ouvre quand même, avec la page seule.
+  const suite = mode !== 'issue' ? undefined : (r) => chrome.tabs.create({ index: tab.index + 1, url: urlNouvelleIssue([
+    ['Page', adresseSansParametres(info.pageUrl)],
+    ['Cadre', adresseSansParametres(info.frameUrl)],
+    ...((r && r.references) || []),
+    ['Version', 'DatAviso v' + chrome.runtime.getManifest().version]
+  ]) });
+  if (!info.frameId) return envoyer(0, msg, suite);
   // Champ dans un cadre (éditeur riche TinyMCE…) : la page principale le prend en charge, pour
   // que fenêtre et icônes s'affichent hors du cadre ; sinon (cadre d'une autre origine), le cadre.
-  envoyer(0, { ...msg, cadre: true }, (r) => { if (!r || !r.ok) envoyer(info.frameId, msg); });
+  envoyer(0, { ...msg, cadre: true }, (r) => {
+    if (!r || !r.ok) envoyer(info.frameId, msg, suite);
+    else if (suite) suite(r);
+  });
 });
 
 async function consommerJeton(jeton) {

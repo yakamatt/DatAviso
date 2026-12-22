@@ -833,6 +833,7 @@ const STATS_LIBELLES = {
   admin_clic_droit_perso: 'Administration : clic droit, snippet personnel',
   admin_clic_droit_commun: 'Administration : clic droit, proposition au Clausier Commun',
   admin_clic_droit_champ: 'Administration : clic droit, clausier activé sur un champ',
+  admin_clic_droit_issue: 'Administration : clic droit, issue GitHub',
   admin_champ_plus: 'Champ désigné : « + » gris (création personnelle)',
   admin_champ_plus_commun: 'Champ désigné : « + » bleu (ajout au Clausier Commun, garant)',
   admin_champ_crayon: 'Champ désigné : crayon jaune (modifier le Clausier Personnel)',
