@@ -11,7 +11,7 @@
 
 const CLAUSIER_ENTETES = ['declencheur', 'contenu'];
 
-// Préfixe usuel d'un déclencheur, le même que celui que triggerToRefCode (content.js) retire
+// Préfixe usuel d'un déclencheur, le même que celui que triggerToRefCode (regles.js) retire
 // pour rapprocher un snippet d'un Référentiel Aviso.
 const CLAUSIER_PREFIXE_RE = /^[/;:!]/;
 

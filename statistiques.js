@@ -33,7 +33,7 @@ function el(nom, attributs = {}, parent) {
   return e;
 }
 
-// Date locale « AAAA-MM-JJ », comme jourLocal() de background.js.
+// Date locale « AAAA-MM-JJ », comme jourLocal() de regles.js.
 function jourLocal(d) {
   const n = (x) => String(x).padStart(2, '0');
   return `${d.getFullYear()}-${n(d.getMonth() + 1)}-${n(d.getDate())}`;

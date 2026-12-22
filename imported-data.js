@@ -20,7 +20,7 @@ const IMPORT_HEADER_RE = /^\s*([A-Za-z]{1,4})\s*(\d+(?:-\d+)?)\s*[—–-]\s*(.+
 
 // Certains référentiels Aviso n'ont pas de code d'article : les missions solidité listent des
 // rubriques nommées ("Reconnaissance des sols", "Fondations profondes"). Aviso construit alors
-// son code depuis le libellé entier (extractRefCode dans content.js retombe sur le texte complet
+// son code depuis le libellé entier (extractRefCode dans regles.js retombe sur le texte complet
 // quand il n'y a pas de " - "). L'en-tête d'un tel bloc est donc le libellé seul.
 //
 // On le reconnaît à sa position : dans un fichier d'import, un en-tête est en colonne 0 et les
@@ -60,12 +60,15 @@ function importedHeader(rawLine) {
 
   // En-tête « libellé seul » : colonne 0, pas une ligne de champ, pas une séparation.
   if (IMPORT_LABEL_HEADER_EXCLUDE_RE.test(rawLine)) return null;
+  // Une rubrique commence toujours par une majuscule (relevé sur les trames Aviso) : une ligne en
+  // minuscule est la suite d'une valeur, collée à gauche par erreur.
+  if (/^\p{Ll}/u.test(rawLine)) return null;
   if (splitImportedField(rawLine)) return null;
 
   // Le libellé entier fait le code, y compris s'il contient " - " : un en-tête à code d'article
   // a déjà été capté par IMPORT_HEADER_RE plus haut, et couper ici confondrait deux rubriques
   // d'un même groupe ("Dallage - données relatives au sol support" et "Dallage - Exigences
-  // d'utilisation et conception"). Même règle que extractRefCode dans content.js.
+  // d'utilisation et conception"). Même règle que extractRefCode dans regles.js.
   const text = rawLine.trim();
   if (!text) return null;
   const code = normalizeRefCode(text);
@@ -73,7 +76,8 @@ function importedHeader(rawLine) {
   return { code, titre: text };
 }
 
-function parseImportedData(text) {
+// Tous les blocs du texte, y compris ceux sans champ (voir parseImportedData).
+function lireBlocsImportes(text) {
   const articles = [];
   let current = null;
 
@@ -104,9 +108,13 @@ function parseImportedData(text) {
     }
   }
 
-  // Un bloc sans aucun champ n'apporte rien à insérer : on l'écarte plutôt que de proposer
-  // dans Aviso une icône qui n'ajouterait rien.
-  return articles.filter(a => a.champs.length > 0);
+  return articles;
+}
+
+// Un bloc sans aucun champ n'apporte rien à insérer : on l'écarte plutôt que de proposer dans
+// Aviso une icône qui n'ajouterait rien.
+function parseImportedData(text) {
+  return lireBlocsImportes(text).filter(a => a.champs.length > 0);
 }
 
 // Texte inséré dans Aviso : uniquement les champs, jamais la ligne de titre de l'article —
@@ -119,23 +127,30 @@ function importedArticleToText(article) {
 
 // Import d'un fichier DatAviso AI, commun au popup et aux Paramètres : chaque import REMPLACE
 // entièrement les données précédentes, le fichier faisant foi pour le dossier en cours. Rend
-// { articles, ancien } (ancien : les métadonnées remplacées, ou null), ou articles vide si le
+// { articles, ancien, vides } (ancien : les métadonnées remplacées, ou null ; vides : les titres
+// sans contenu, écartés, que le bilan signale), ou articles vide si le
 // texte ne contient aucun article (rien n'est alors écrit).
 async function enregistrerImportDataviso(texte, source) {
-  const articles = parseImportedData(texte);
-  if (!articles.length) return { articles, ancien: null };
+  const blocs = lireBlocsImportes(texte);
+  const articles = blocs.filter(a => a.champs.length > 0);
+  const vides = blocs.filter(a => !a.champs.length).map(a => a.titre);
+  if (!articles.length) return { articles, ancien: null, vides };
   const { importedMeta } = await chrome.storage.local.get(['importedMeta']);
   const meta = { importedAt: new Date().toISOString(), source, count: articles.length };
   await chrome.storage.local.set({ importedArticles: articles, importedMeta: meta });
-  return { articles, meta, ancien: importedMeta && importedMeta.count ? importedMeta : null };
+  return { articles, meta, vides, ancien: importedMeta && importedMeta.count ? importedMeta : null };
 }
 
 // « ✅ 12 articles importés (GN4, GN5, CO24…). Remplace les 9 articles de x.txt. »
-function bilanImportDataviso({ articles, ancien }) {
+function bilanImportDataviso({ articles, ancien, vides = [] }) {
   const pl = articles.length > 1 ? 's' : '';
   const codes = articles.slice(0, 3).map(a => a.code).join(', ');
   const remplace = ancien
     ? ` Remplace les ${ancien.count} article${ancien.count > 1 ? 's' : ''}${ancien.source ? ` de ${ancien.source}` : ''}.`
     : '';
-  return `✅ ${articles.length} article${pl} importé${pl} (${codes}${articles.length > 3 ? '…' : ''}).` + remplace;
+  const extrait = vides.slice(0, 3).map(t => `« ${t.length > 60 ? t.slice(0, 60) + '…' : t} »`).join(', ');
+  const alerte = vides.length
+    ? ` ⚠️ ${vides.length} titre${vides.length > 1 ? 's' : ''} sans contenu dans le fichier, à vérifier : ${extrait}${vides.length > 3 ? '…' : ''}.`
+    : '';
+  return `✅ ${articles.length} article${pl} importé${pl} (${codes}${articles.length > 3 ? '…' : ''}).` + remplace + alerte;
 }

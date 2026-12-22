@@ -1,5 +1,18 @@
 # Changelog — DatAviso
 
+## v2.56.0 — 2026-12-22
+Corrections de l'audit qualité du 22 décembre. **Recopier `Code.gs` et le redéployer en « Nouvelle version »** (les limites et les compteurs passent par l'adresse publique).
+- **Préparer la revue ne peut plus effacer la revue en cours.** L'onglet était vidé avant d'être réécrit, et une cellule de plus de 50 000 caractères faisait échouer l'écriture : décisions et retouches perdues. Les variantes trop longues restent dans la sauvegarde, et le message de fin les nomme
+- **Statistiques : limites et rapidité.** L'adresse étant publique, des envois inventés pouvaient remplir le classeur, donc bloquer le Clausier Commun : 40 colonnes inconnues au plus, 800 jours par poste, 8 millions de cellules. Un envoi ne relit plus que deux colonnes au lieu de tout l'onglet
+- **Sept compteurs de réglages enfin enregistrés** (liens réglementaires BUP et HAND code du travail) : leur nom dépassait la limite de 40 caractères du script, qui les ignorait en silence
+- **Fenêtres bleues du garant : un second essai aboutit** après une coupure réseau ou un tableau occupé, au lieu de « Demande expirée : recommencez »
+- **Paramètres : le texte en cours de modification n'est plus perdu** quand le Clausier Personnel change ailleurs ou qu'on tape dans la recherche
+- **Import DatAviso AI** : une ligne en minuscule collée à gauche est rattachée à la phrase précédente au lieu d'être prise pour un titre, et le bilan signale les titres sans contenu
+- **Une seule fenêtre d'édition** pour les crayons, les « + » et le clic droit. Le déclencheur y est toujours affiché, non modifiable sur une ligne d'Aviso
+- **Le code d'Aviso ne se charge plus que sur Aviso** (`aviso.js`) : les autres sites ne reçoivent plus que le remplacement de texte et les champs désignés
+- Pied de page des Paramètres sans date de build périmée ; un export fait juste après minuit porte la date du jour
+- Compteur `nettoyage_ouvrir_dossier` retiré (bouton supprimé en v2.36.15) ; capture d'écran retirée du dépôt
+
 ## v2.55.0 — 2026-12-18
 - **Page « Nouveautés » et pastille rouge après une mise à jour** (#91). Quand une mise à jour du Chrome Web Store change quelque chose pour l'utilisateur, une pastille rouge s'allume sur l'icône de l'extension (pour tous, mode administrateur compris : elle s'ajoute à son compteur). Le clic sur l'icône l'éteint et ouvre la page des nouveautés : une section par version publiée depuis début octobre (v2.20.4 à v2.54.0), la plus récente en tête, chaque nouveauté réduite à un titre et une maquette, comme celles du tutoriel. Rien du mode administrateur n'y figure. Le lien **Nouveautés**, en bas du popup à côté de la version, la rouvre. Rien à l'installation : le tutoriel s'ouvre déjà. **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur `nouveautes`)
 

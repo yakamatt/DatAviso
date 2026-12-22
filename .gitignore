@@ -6,3 +6,5 @@ dist/
 .claude/settings.local.json
 .impeccable/config.local.json
 .impeccable/hook.cache.json
+# Captures de travail : le dépôt est public, une page Aviso montre des données réelles.
+/*.png
