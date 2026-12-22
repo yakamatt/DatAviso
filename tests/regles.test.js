@@ -64,6 +64,17 @@ test('parseImportedData : champs, suites de valeur, lignes sans libellé, blocs 
   assert.equal(ex(`importedArticleToText(${JSON.stringify(articles[1])})`), 'Sondages réalisés par Fondasol.');
 });
 
+test('import DatAviso AI : suite de phrase collée à gauche rattachée, titres sans contenu signalés', async () => {
+  const texte = 'GN 4 — Titre\n  Exigence : début\nsuite collée à gauche\n  Source : p. 4\nPhrase orpheline\nCO 24 — T\n  A : fin\n';
+  const articles = JSON.parse(JSON.stringify(ex(`parseImportedData(${JSON.stringify(texte)})`)));
+  assert.deepEqual(articles.map(a => a.code), ['GN4', 'CO24']);
+  assert.deepEqual(articles[0].champs, [{ label: 'Exigence', valeur: 'début suite collée à gauche' }, { label: 'Source', valeur: 'p. 4' }]);
+  contexte.chrome = { storage: { local: { get: async () => ({}), set: async () => {} } } };
+  const resultat = await ex(`enregistrerImportDataviso(${JSON.stringify(texte)}, 'x.txt')`);
+  contexte.resultatTest = resultat;
+  assert.match(ex('bilanImportDataviso(resultatTest)'), /2 articles importés.*1 titre sans contenu.*« Phrase orpheline »/);
+});
+
 test('positionCurseur compte {date} résolu, pas le texte brut', () => {
   const date = ex('new Date().toLocaleDateString()');
   assert.equal(ex('positionCurseur("Le {date}, {cursor}fin")'), `Le ${date}, `.length);

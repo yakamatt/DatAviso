@@ -1,7 +1,7 @@
 // background.js — récupération du Clausier Commun, sauvegarde du Clausier Personnel, statistiques
 // d'utilisation, tutoriel
 
-importScripts('regles.js'); // VERSION_NOUVEAUTES, nouveautesAMontrer, urlNouvelleIssue
+importScripts('regles.js'); // VERSION_NOUVEAUTES, nouveautesAMontrer, jourLocal, urlNouvelleIssue
 
 const SYNC_ALARM = 'snippet-sync';
 // Alarme de l'ancienne vérification de mise à jour GitHub (mode développeur), retirée en v2.23.0 :
@@ -299,7 +299,7 @@ const STATS_CLES = [
   'popup', 'parametres', 'tutoriel', 'nouveautes',
   'nettoyage_aviso', 'nettoyage_source', 'nettoyage_copie',
   'nettoyage_opt_recu', 'nettoyage_opt_longueur', 'nettoyage_opt_regrouper',
-  'nettoyage_ouvrir_dossier', 'nettoyage_copier_nom', 'provisoires_tout_supprimer',
+  'nettoyage_copier_nom', 'provisoires_tout_supprimer',
   'parametres_plans_affaires', 'reglage_filtre_plans_favourites', 'aviso_par_page_remis',
   'admin_activation', 'admin_desactivation', 'admin_installations_vues', 'admin_revue_tableau', 'admin_reforme_verifier', 'admin_reforme_vue', 'admin_actualiser', 'admin_statistiques',
   'admin_statistiques_jour', 'admin_statistiques_intervalle',
@@ -316,12 +316,6 @@ function aLaFileStats(tache) {
   const suite = fileStats.then(tache);
   fileStats = suite.catch(() => {});
   return suite;
-}
-
-// Date locale (et non UTC) : une journée de travail ne doit pas se couper à 1 h du matin.
-function jourLocal(d = new Date()) {
-  const n = (x) => String(x).padStart(2, '0');
-  return `${d.getFullYear()}-${n(d.getMonth() + 1)}-${n(d.getDate())}`;
 }
 
 async function statistiquesActives() {
@@ -615,11 +609,20 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   });
 });
 
+// Rend le jeton consommé, à remettre par rendreJeton si la demande échoue, ou null s'il n'est pas valable.
 async function consommerJeton(jeton) {
   const { jetonProposition } = await chrome.storage.session.get(['jetonProposition']);
   const valide = !!jeton && !!jetonProposition && jetonProposition.jeton === jeton && jetonProposition.expire > Date.now();
-  if (valide) await chrome.storage.session.remove(['jetonProposition']);
-  return valide;
+  if (!valide) return null;
+  await chrome.storage.session.remove(['jetonProposition']);
+  return jetonProposition;
+}
+
+// Demande échouée (réseau coupé, verrou du tableau occupé) : la fenêtre reste ouverte, le clic
+// suivant doit pouvoir aboutir. Sauf si une autre fenêtre a reçu son jeton entre-temps.
+async function rendreJeton(jeton) {
+  const { jetonProposition } = await chrome.storage.session.get(['jetonProposition']);
+  if (!jetonProposition) await chrome.storage.session.set({ jetonProposition: jeton });
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -670,12 +673,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (['proposer', 'modifier', 'ajouter', 'supprimer', 'champ', 'oublier-champ'].includes(msg.demande)) {
       // Seules demandes ouvertes au script de contenu, et seulement avec le jeton d'un vrai clic
       // (clic droit, « + » d'un champ retenu, crayon bleu d'Aviso).
-      (sender.id === chrome.runtime.id ? consommerJeton(msg.jeton) : Promise.resolve(false))
-        .then(valide => {
-          if (!valide) throw new Error('Demande expirée : recommencez');
+      (sender.id === chrome.runtime.id ? consommerJeton(msg.jeton) : Promise.resolve(null))
+        .then(jeton => {
+          if (!jeton) throw new Error('Demande expirée : recommencez');
           return demandeAdmin(msg.demande, { params: {
             trigger: String(msg.trigger || ''), content: String(msg.content || ''), ancien: String(msg.ancien || ''),
-            page: String(msg.page || ''), selecteur: String(msg.selecteur || ''), siNouveau: !!msg.siNouveau } });
+            page: String(msg.page || ''), selecteur: String(msg.selecteur || ''), siNouveau: !!msg.siNouveau } })
+            .catch(async e => { await rendreJeton(jeton); throw e; });
         })
         // Écriture directe : le Clausier Commun de ce poste suit tout de suite.
         .then(data => msg.demande !== 'proposer' ? pullFromSheet().catch(() => {}).then(() => data) : data)

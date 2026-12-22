@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DatAviso",
-  "version": "2.56.0",
+  "version": "2.57.0",
   "description": "Remplacement automatique de texte par des snippets prédéfinis — gratuit et open-source.",
   "permissions": ["storage", "unlimitedStorage", "alarms", "contextMenus"],
   "host_permissions": [
@@ -14,7 +14,13 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["regles.js", "sitesecurite-articles.js", "legifrance-articles.js", "imported-data.js", "content.js"],
+      "js": ["regles.js", "content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": ["*://aviso2.bureauveritas.com/*"],
+      "js": ["sitesecurite-articles.js", "legifrance-articles.js", "imported-data.js", "aviso.js"],
       "run_at": "document_idle",
       "all_frames": true
     }

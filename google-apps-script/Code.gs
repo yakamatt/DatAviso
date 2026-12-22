@@ -308,6 +308,8 @@ const TRAITES_SHEET_NAME = 'Revue_Traités';
 // reporte (une revue préparée avec un autre en-tête est refusée, voir plus bas).
 const REVUE_HEADER = ['Type', 'Déclencheur', 'Texte commun actuel', 'Proposition',
   'Utilisateurs', 'Autres variantes', 'Décision', 'Texte final', 'Clé', 'Variantes (JSON)'];
+// Google Sheets refuse plus de 50 000 caractères par cellule ; marge pour l'apostrophe de texteBrut_.
+const CELLULE_MAX = 49000;
 const DECISION_ADOPTER = 'Adopter';
 const DECISION_IGNORER = 'Ignorer';
 // Ajoutées à la colonne Type quand « Préparer la revue » reporte le travail de la revue précédente.
@@ -358,6 +360,26 @@ function cumulTexteFinal_(commun, variantes) {
   return [String(commun || '')].concat((variantes || []).map(v => String(v || '')))
     .filter(bloc => texteNormalise_(bloc))
     .reduce((acc, bloc) => !acc ? bloc : acc + (acc.slice(-1) === '\n' ? '' : '\n') + bloc, '');
+}
+
+// Colonne « Autres variantes » : toutes sauf la première, déjà dans « Proposition ».
+function autresVariantes_(variantes) {
+  return variantes.slice(1)
+    .map(v => `(${v.nb} utilisateur${v.nb > 1 ? 's' : ''})\n${v.texte}`).join('\n\n———\n\n');
+}
+
+// Les variantes qui tiennent ensemble dans les cellules d'une ligne de revue, les plus partagées
+// d'abord. Une seule cellule trop longue ferait échouer toute l'écriture de la revue. Les autres
+// ne sont pas perdues : absentes de la revue, elles ne sont pas traitées et reviennent à la suivante.
+function variantesQuiTiennent_(commun, variantes) {
+  const retenues = [];
+  variantes.forEach(v => {
+    const essai = retenues.concat(v);
+    const textes = essai.map(x => x.texte);
+    if ([cumulTexteFinal_(commun, textes), JSON.stringify(textes), autresVariantes_(essai)]
+      .every(t => t.length <= CELLULE_MAX)) retenues.push(v);
+  });
+  return retenues;
 }
 
 // Les variantes d'une ligne de revue, telles que la préparation les a écrites dans sa colonne
@@ -480,7 +502,7 @@ function preparerRevue() {
   const traites = lireTraites_();
   const sauvegardes = getBackupSheet_().getDataRange().getValues().slice(1);
 
-  const bilan = { retouches: 0, decisions: 0, changees: 0 };
+  const bilan = { retouches: 0, decisions: 0, changees: 0, tropLongues: [] };
 
   // cle -> { trigger, variantes: { texteNormalise -> { texte, users:Set, date } } }
   const groupes = {};
@@ -500,14 +522,15 @@ function preparerRevue() {
   const lignes = Object.keys(groupes).map(cle => {
     const g = groupes[cle];
     const commun = communs[cle];
-    const variantes = Object.values(g.variantes)
+    const toutes = Object.values(g.variantes)
       .map(v => ({ texte: v.texte, nb: Object.keys(v.users).length, date: v.date }))
       .sort((a, b) => b.nb - a.nb || (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
+    const variantes = variantesQuiTiennent_(commun ? commun.content : '', toutes);
+    if (variantes.length < toutes.length) bilan.tropLongues.push(`${g.trigger} (${toutes.length - variantes.length})`);
+    if (!variantes.length) return null;
     const total = {};
     Object.values(g.variantes).forEach(v => Object.keys(v.users).forEach(u => { total[u] = true; }));
     const nbTotal = Object.keys(total).length;
-    const autres = variantes.slice(1)
-      .map(v => `(${v.nb} utilisateur${v.nb > 1 ? 's' : ''})\n${v.texte}`).join('\n\n———\n\n');
     let type = commun ? '✏️ Variante' : '🆕 Nouveau';
     if (Object.values(g.variantes).some(v => v.users[REF_GARANT])) type += '\n' + MARQUE_GARANT;
     let decision = '';
@@ -531,13 +554,13 @@ function preparerRevue() {
       commun ? commun.content : '',
       variantes[0].texte,
       variantes.length > 1 ? `${variantes[0].nb} sur ${nbTotal}` : String(nbTotal),
-      autres,
+      autresVariantes_(variantes),
       decision,
       texteFinal,
       cle,
       JSON.stringify(variantes.map(v => v.texte))
     ];
-  }).sort((a, b) => (String(b[0]).indexOf(MARQUE_GARANT) >= 0) - (String(a[0]).indexOf(MARQUE_GARANT) >= 0) ||
+  }).filter(Boolean).sort((a, b) => (String(b[0]).indexOf(MARQUE_GARANT) >= 0) - (String(a[0]).indexOf(MARQUE_GARANT) >= 0) ||
     parseInt(b[4], 10) - parseInt(a[4], 10) || String(a[1]).localeCompare(String(b[1])));
 
   // Ce qui ne se reporte pas serait perdu en silence : une ligne travaillée qui n'est plus à revoir
@@ -575,7 +598,7 @@ function preparerRevue() {
   revue.showSheet();
   ss.setActiveSheet(revue);
   ui.alert('Revue prête',
-    lignes.length
+    (lignes.length
       ? `${lignes.length} proposition(s), les plus partagées en premier.\n\n` +
         (bilan.retouches || bilan.decisions || bilan.changees
           ? `Reprises de la revue précédente : ${bilan.retouches} retouche(s) du Texte final, ${bilan.decisions} décision(s).` +
@@ -584,7 +607,10 @@ function preparerRevue() {
           : '') +
         `Pour chacune, choisissez « ${DECISION_ADOPTER} » ou « ${DECISION_IGNORER} » dans la colonne Décision. ` +
         `« ${DECISION_ADOPTER} » enregistre la colonne Texte final, pré-remplie avec le texte commun actuel suivi de toutes les variantes proposées : élaguez ce que vous ne retenez pas.\n\nPuis : Clausier > Appliquer les décisions.`
-      : 'Aucune nouvelle proposition dans les sauvegardes.',
+      : 'Aucune nouvelle proposition dans les sauvegardes.') +
+      (bilan.tropLongues.length
+        ? `\n\nVariantes trop longues pour tenir dans la revue, laissées dans « ${BACKUP_SHEET_NAME} » : ${bilan.tropLongues.join(', ')}.`
+        : ''),
     ui.ButtonSet.OK);
 }
 
@@ -627,7 +653,7 @@ function appliquerDecisions() {
       if (!decision) return;
       const trigger = String(r[1]).trim();
       const cle = String(r[8]);
-      const variantes = JSON.parse(String(r[9] || '[]'));
+      const variantes = variantesLigne_(r[9], r[3]);
 
       if (decision === DECISION_ADOPTER) {
         const texte = String(r[7] || '').trim();
@@ -688,7 +714,8 @@ function appliquerDecisions() {
 // colonnes fixes disent l'installation (version, taille du Clausier Personnel, articles DatAviso
 // AI importés), les suivantes comptent les usages, une colonne par fonction. L'extension envoie
 // les totaux du jour, que la ligne reçoit en remplacement : un envoi répété ne compte rien deux
-// fois. Une fonction ajoutée à l'extension crée sa colonne au premier envoi, sans changer ce script.
+// fois. Une fonction ajoutée à l'extension crée sa colonne au premier envoi ; sans libellé dans
+// STATS_LIBELLES, dans la limite de STATS_COLONNES_INCONNUES_MAX.
 // Conservation : 24 mois, purgés au plus une fois par jour au fil des envois.
 
 const STATS_SHEET_NAME = 'Statistiques';
@@ -711,6 +738,11 @@ const STATS_REGROUPEMENTS = [
 ];
 const STATS_COLONNES_FIXES = ['Ref_User', 'Date', 'Version', 'Snippets personnels', 'Articles DatAviso'];
 const STATS_CONSERVATION_MOIS = 24;
+// L'adresse du script est publique : sans plafonds, des envois inventés (Ref_User et compteurs au
+// hasard) rempliraient le classeur, qui porte aussi "Snippets" (10 millions de cellules au plus).
+const STATS_COLONNES_INCONNUES_MAX = 40;
+const STATS_LIGNES_PAR_UTILISATEUR_MAX = 800; // 24 mois de jours, et une marge
+const STATS_CELLULES_MAX = 8000000;
 // Libellés de la synthèse ; une clé absente d'ici s'affiche telle quelle.
 const STATS_LIBELLES = {
   clavier_commun: 'Expansions au clavier, Clausier Commun',
@@ -797,7 +829,6 @@ const STATS_LIBELLES = {
   nettoyage_opt_recu: 'Nettoyage CCTP : … avec retrait de « reçu le »',
   nettoyage_opt_longueur: 'Nettoyage CCTP : … avec limite à 50 caractères',
   nettoyage_opt_regrouper: 'Nettoyage CCTP : … avec regroupement des sous-dossiers',
-  nettoyage_ouvrir_dossier: 'Nettoyage CCTP : dossier créé ouvert dans l\'Explorateur',
   nettoyage_copier_nom: 'Nettoyage CCTP : nom du dossier créé copié',
   // Documents provisoires d'Aviso (v2.40.0, #183).
   provisoires_tout_supprimer: 'Documents provisoires : tous supprimés en une fois',
@@ -865,36 +896,51 @@ function entier_(v) {
 function enregistrerStatistiques_(body) {
   const refUser = String(body.refUser || '').trim();
   if (!/^[A-Za-z0-9-]{8,64}$/.test(refUser)) return { ok: false, error: 'Ref_User invalide' };
+  // Un jour hors de la période conservée (ou à venir, à un fuseau près) n'a rien à faire ici : la
+  // purge effacerait le premier, et ne passerait jamais sur le second.
+  const demain = decalerJour_(Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'), 1);
+  const seuil = seuilStatistiques_();
   const jours = (Array.isArray(body.jours) ? body.jours : []).slice(0, 400)
-    .filter(j => j && /^\d{4}-\d{2}-\d{2}$/.test(String(j.date)));
+    .filter(j => j && /^\d{4}-\d{2}-\d{2}$/.test(String(j.date)) && String(j.date) >= seuil && String(j.date) <= demain);
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const sheet = getStatsSheet_();
-    const valeurs = sheet.getDataRange().getValues();
-    const entete = valeurs[0].map(String);
-    // Seules des clés de la forme attendue deviennent des colonnes : un envoi malformé ne doit
-    // pas fabriquer des centaines de colonnes.
-    jours.forEach(j => Object.keys(j.compteurs || {}).slice(0, 60).forEach(cle => {
-      if (/^[a-z0-9_]{1,40}$/.test(cle) && entier_(j.compteurs[cle]) !== null && entete.indexOf(cle) < 0) entete.push(cle);
+    // Deux colonnes suffisent à retrouver les lignes : l'onglet entier (une centaine de colonnes),
+    // relu à chaque envoi sous le verrou commun, ferait attendre tous les autres postes.
+    const largeur = sheet.getLastColumn();
+    const entete = sheet.getRange(1, 1, 1, largeur).getValues()[0].map(String);
+    const reperes = sheet.getRange(1, 1, sheet.getLastRow(), 2).getValues();
+
+    const connue = cle => Object.prototype.hasOwnProperty.call(STATS_LIBELLES, cle);
+    let inconnues = entete.slice(STATS_COLONNES_FIXES.length).filter(cle => !connue(cle)).length;
+    jours.forEach(j => Object.keys(j.compteurs || {}).slice(0, 300).forEach(cle => {
+      if (!/^[a-z0-9_]{1,60}$/.test(cle) || entier_(j.compteurs[cle]) === null || entete.indexOf(cle) >= 0) return;
+      if (!connue(cle) && ++inconnues > STATS_COLONNES_INCONNUES_MAX) return;
+      entete.push(cle);
     }));
-    if (entete.length > valeurs[0].length) {
+    if (entete.length > largeur) {
       sheet.getRange(1, 1, 1, entete.length).setValues([entete]);
     }
 
-    const index = {};
-    for (let i = 1; i < valeurs.length; i++) index[valeurs[i][0] + '\u0000' + valeurs[i][1]] = i;
+    const index = {}; // date -> numéro de ligne, pour ce Ref_User
+    for (let i = 1; i < reperes.length; i++) if (String(reperes[i][0]) === refUser) index[String(reperes[i][1])] = i + 1;
+    let placesLibres = Math.min(STATS_LIGNES_PAR_UTILISATEUR_MAX - Object.keys(index).length,
+      Math.floor(STATS_CELLULES_MAX / entete.length) - reperes.length);
 
-    const ajouts = [];
-    let maj = 0;
+    const ajouts = {}; // par date : un jour répété dans l'envoi ne fait qu'une ligne
+    let maj = 0, refuses = 0;
     jours.forEach(j => {
-      const existante = index[refUser + '\u0000' + j.date];
+      const date = String(j.date);
+      const existante = index[date];
+      if (!existante && !ajouts[date] && placesLibres-- <= 0) { refuses++; return; }
       // Une ligne existante garde ce que l'envoi ne redonne pas (l'état d'un jour passé, une
       // colonne qu'une version plus ancienne de l'extension ne connaît pas).
-      const ligne = entete.map((_, c) => existante !== undefined ? (valeurs[existante][c] ?? '') : '');
+      const ligne = existante ? sheet.getRange(existante, 1, 1, entete.length).getValues()[0]
+        : ajouts[date] || entete.map(() => '');
       ligne[0] = refUser;
-      ligne[1] = String(j.date);
+      ligne[1] = date;
       if (j.version !== undefined) ligne[2] = String(j.version).slice(0, 20);
       if (entier_(j.snippetsPerso) !== null) ligne[3] = entier_(j.snippetsPerso);
       if (entier_(j.articlesDataviso) !== null) ligne[4] = entier_(j.articlesDataviso);
@@ -903,21 +949,30 @@ function enregistrerStatistiques_(body) {
         const n = entier_(j.compteurs[cle]);
         if (c >= STATS_COLONNES_FIXES.length && n !== null) ligne[c] = n;
       });
-      if (existante !== undefined) {
-        sheet.getRange(existante + 1, 1, 1, entete.length).setValues([ligne]);
+      if (existante) {
+        sheet.getRange(existante, 1, 1, entete.length).setValues([ligne]);
         maj++;
       } else {
-        ajouts.push(ligne);
+        ajouts[date] = ligne;
       }
     });
-    if (ajouts.length) {
-      sheet.getRange(sheet.getLastRow() + 1, 1, ajouts.length, entete.length).setValues(ajouts);
+    const nouvelles = Object.values(ajouts);
+    if (nouvelles.length) {
+      sheet.getRange(sheet.getLastRow() + 1, 1, nouvelles.length, entete.length).setValues(nouvelles);
     }
     purgerStatistiques_(sheet);
-    return { ok: true, api: 'stats', updated: maj, added: ajouts.length };
+    // Comme pour la sauvegarde : un refus n'est pas une erreur, l'extension renverrait sans fin.
+    return { ok: true, api: 'stats', updated: maj, added: nouvelles.length, refused: refuses };
   } finally {
     lock.releaseLock();
   }
+}
+
+// Plus ancien jour conservé, « AAAA-MM-JJ ».
+function seuilStatistiques_() {
+  const limite = new Date();
+  limite.setMonth(limite.getMonth() - STATS_CONSERVATION_MOIS);
+  return Utilities.formatDate(limite, Session.getScriptTimeZone(), 'yyyy-MM-dd');
 }
 
 // Supprime les lignes de plus de 24 mois, au plus une fois par jour (le premier envoi du jour).
@@ -927,9 +982,9 @@ function purgerStatistiques_(sheet) {
   if (props.getProperty('statsPurge') === aujourdhui) return;
   props.setProperty('statsPurge', aujourdhui);
 
-  const limite = new Date();
-  limite.setMonth(limite.getMonth() - STATS_CONSERVATION_MOIS);
-  const seuil = Utilities.formatDate(limite, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  const seuil = seuilStatistiques_();
+  // La colonne des dates d'abord : la plupart des jours, il n'y a rien à purger.
+  if (sheet.getRange(1, 2, sheet.getLastRow(), 1).getValues().slice(1).every(r => String(r[0]) >= seuil)) return;
   const valeurs = sheet.getDataRange().getValues();
   const garder = valeurs.slice(1).filter(r => String(r[1]) >= seuil);
   if (garder.length === valeurs.length - 1) return;

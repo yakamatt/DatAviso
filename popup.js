@@ -21,19 +21,6 @@ chrome.storage.sync.get(['syncSettings'], (res) => {
 // synchronisé. Elle répond sans ouvrir les Paramètres à « pourquoi je ne vois pas d'icônes ? ».
 // Une synchro qui a échoué (syncWarning, voir pullFromSheet) passe en alerte, avec un lien vers
 // les Paramètres où le bandeau détaille le problème.
-function depuis(iso) {
-  const t = Date.parse(iso);
-  if (!t) return '';
-  const min = Math.round((Date.now() - t) / 60000);
-  if (min < 1) return "à l'instant";
-  if (min < 60) return `il y a ${min} min`;
-  const h = Math.round(min / 60);
-  if (h < 24) return `il y a ${h} h`;
-  return `le ${new Date(t).toLocaleDateString('fr-FR')}`;
-}
-
-function pluriel(n, mot) { return `${n} ${mot}${n > 1 ? 's' : ''}`; }
-
 function renderEtat() {
   chrome.storage.local.get(['snippets', 'localSnippets', 'lastSync', 'syncWarning'], (res) => {
     const el = document.getElementById('etat-clausiers');

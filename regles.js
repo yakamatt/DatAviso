@@ -193,3 +193,23 @@ function nouveautesAMontrer(precedente) {
   }
   return false;
 }
+
+// ---------- Dates ----------
+
+// Date locale (et non UTC) : une journée de travail ne doit pas se couper à 1 h du matin.
+function jourLocal(d = new Date()) {
+  const n = (x) => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${n(d.getMonth() + 1)}-${n(d.getDate())}`;
+}
+
+// « il y a 5 min », pour une date ISO ou un horodatage ; vide si elle est illisible.
+function depuis(iso) {
+  const t = typeof iso === 'number' ? iso : Date.parse(iso);
+  if (!t) return '';
+  const min = Math.round((Date.now() - t) / 60000);
+  if (min < 1) return "à l'instant";
+  if (min < 60) return `il y a ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `il y a ${h} h`;
+  return `le ${new Date(t).toLocaleDateString('fr-FR')}`;
+}

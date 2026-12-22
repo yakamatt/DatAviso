@@ -222,7 +222,7 @@ function legifranceUrlForArticleCdt(chapitre, numero) {
 // ouverte par une ligne de titre de niveau 1 (« ACCESSIBILITE DES ERP ET DES IOP… NEUFS »,
 // « …DES BATIMENTS D'HABITATION COLLECTIFS ET DES MAISONS INDIVIDUELLES… », « …DES LOGEMENTS
 // DESTINES A L'OCCUPATION TEMPORAIRE OU SAISONNIERE », « …CODE DU TRAVAIL »). Les « Art. N » de
-// chaque partie renvoient à son propre texte : content.js choisit la table selon la partie.
+// chaque partie renvoient à son propre texte : aviso.js choisit la table selon la partie.
 //
 // Articles consolidés (LEGIARTI, version en vigueur), relevés le 2026-11-25 sur Légifrance, depuis
 // la page de chaque arrêté. Contrôle : l'objet de chaque article relevé (« Dispositions relatives

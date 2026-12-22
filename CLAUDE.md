@@ -21,10 +21,12 @@ couvrent pas, dis ce que tu as vérifié et comment.
 | Fichier | Rôle |
 |---|---|
 | `manifest.json` | MV3. La version y est la source de vérité, à monter avec le CHANGELOG |
-| `content.js` | Expansion de texte sur toute page **et** toute l'intégration Aviso, fenêtre d'édition du Clausier Personnel comprise (le plus gros fichier : ~1 150 lignes) |
-| `regles.js` | Règles pures partagées par content.js, options.js et popup.js, chargé en premier partout : codes de Référentiel (`extractRefCode`, `triggerToRefCode`), réglages « Dans Aviso » (`sourcesReglementaires`, `modeAvis`, `delaiExpansion`), expansion (`resolveContent`, `positionCurseur`, `snippetsActifs`, `trouverSnippet`). Sans `chrome.*` : les tests le chargent sous Node |
+| `content.js` | Sur toute page : expansion de texte, fenêtre d'édition d'un snippet (`ouvrirFenetreSnippet`, la seule, un mode par usage dans `FENETRE_MODES`), clic droit et champs désignés |
+| `aviso.js` | Toute l'intégration Aviso (~2 000 lignes), chargée après content.js sur `aviso2.bureauveritas.com` seulement, dans la même portée. content.js ne l'appelle que par `surMajSource` : rien de propre à Aviso n'y retourne |
+| `regles.js` | Règles pures partagées par content.js, aviso.js, options.js et popup.js, chargé en premier partout : codes de Référentiel (`extractRefCode`, `triggerToRefCode`), réglages « Dans Aviso » (`sourcesReglementaires`, `modeAvis`, `delaiExpansion`), expansion (`resolveContent`, `positionCurseur`, `snippetsActifs`, `trouverSnippet`), dates (`jourLocal`, `depuis`). Sans `chrome.*` : les tests le chargent sous Node |
 | `imported-data.js` | Parseur des données « DatAviso AI » (fichier `.txt`) et import commun au popup et aux Paramètres (`enregistrerImportDataviso`) |
 | `tests/regles.test.js` | Tests Node des règles pures (invariant 6 compris), hors du paquet du Store |
+| `tests/donnees.test.js` | Tests Node de ce qui peut faire perdre des données : revue, sauvegarde et statistiques de `Code.gs` (faux onglet Sheets, limite de 50 000 caractères comprise), jeton administrateur, fichiers du Clausier Personnel, noms du nettoyage du CCTP |
 | `clausier-fichiers.js` | Import/export du Clausier Personnel en `.xlsx` et `.csv`, zip et XML écrits à la main |
 | `sitesecurite-articles.js` | Tables des articles ERP, Habitation et code du travail → URL sitesecurite.com |
 | `legifrance-articles.js` | Tables des articles HAND, ERP, Habitation et code du travail → URL Légifrance (identifiants relevés, contrôlés par empreinte) |
@@ -127,7 +129,7 @@ snippet commun, comme le « + » gris) **ou** `AVISO_ICON_CLASS` (bleue, Clausie
   précédente déjà présente, jamais à une position absolue : les données arrivent dans un ordre
   quelconque. Une nouvelle icône s'ajoute dans `AVISO_ORDER`, pas par un enchaînement à la main.
 - **Liens réglementaires** (`liensReglementairesLigne`) : une icône par source, chacune réglable par
-  trame (`source<Trame><Source>`, `sourcesReglementaires()`, regles.js, lu par content.js et
+  trame (`source<Trame><Source>`, `sourcesReglementaires()`, regles.js, lu par aviso.js et
   options.js). BUP reconnu au numéro « R.42xx-n » quelle que soit la trame, ERP au code, Habitation
   aux lignes « Art. N » d'une trame `SH-…` (`articlesHabParLigne`, arrêtée au premier titre
   « TRAVAUX », qui relève d'autres textes). HAND : Légifrance seul, un texte par partie de la trame (ligne de titre `data-level="1"`, rattachement par
@@ -170,7 +172,7 @@ snippet commun, comme le « + » gris) **ou** `AVISO_ICON_CLASS` (bleue, Clausie
   « Observation » a laissé la v2.28.0 sans aucun bouton), `Hors mission` (5), `A préciser` (28),
   `Sans Objet` (29). Familles dans `MENUS_AVIS`, reconnues à deux options propres comparées par
   `cleAvis` (sans accents, ponctuation ni pluriel). Réglage unique `modeAvis` (`modeAvis()`, regles.js,
-  lu par content.js et options.js) : `'boutons'` par défaut (rangée posée, menu masqué) ou
+  lu par aviso.js et options.js) : `'boutons'` par défaut (rangée posée, menu masqué) ou
   `'menu'` (menu d'origine, aucun bouton) — jamais de menu masqué sans boutons. Les anciennes clés
   `boutonsAvis` / `masquerMenusAvis` (v2.29–2.31) ne servent plus qu'à reprendre un ancien
   réglage. Aucune rangée sur les chemins de `PAGES_SANS_BOUTONS_AVIS` (validation de plan,
@@ -242,7 +244,8 @@ Le menu **Clausier** (`onOpen`, `preparerRevue`, `appliquerDecisions`) s'exécut
 avec le code enregistré, sans redéploiement. Il rapproche les déclencheurs par `cleDeclencheur_`
 (casse, espaces et préfixe ignorés) ; les onglets du garant (`Local_Snippets_Backup`,
 `Statistiques`, `Historique`, `Revue_Traités`) restent masqués — masquer n'est pas protéger.
-Régénérer la revue reporte décisions et « Texte final » retouchés (`lireRevueEnCours_`, colonnes
+Une variante qui ferait dépasser une cellule est écartée de la revue et signalée (`variantesQuiTiennent_`) :
+jamais de `clear()` avant d'être sûr que l'écriture passera. Régénérer la revue reporte décisions et « Texte final » retouchés (`lireRevueEnCours_`, colonnes
 lues par nom) : le travail du garant ne se perd jamais sans confirmation.
 Les synthèses hebdomadaire et mensuelle (`syntheseStatistiques_`, totaux de
 `STATS_REGROUPEMENTS` en tête) lisent `Statistiques`, dont les lignes de plus de 24 mois sont
@@ -306,7 +309,7 @@ et **Version cible**, qui groupe ce qui part dans un même envoi.
     changé, rappeler le redéploiement « Nouvelle version » (section Apps Script).
   - **« push store »** : d'abord « push gh » si le travail n'est pas sur `main`, puis, depuis
     `main`, le zip du paquet seul (`zip -r … manifest.json *.js *.html *.css icons -x '*.DS_Store'`,
-    soit 41 entrées depuis la v2.55.0 (`nouveautes.*`), dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
+    soit 42 entrées depuis la v2.57.0 (`aviso.js`), dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
     `snippet-expander-vX.Y.Z.zip`. Puis, par **Claude in Chrome** dans le Chrome de l'utilisateur
     (déjà connecté au Developer Dashboard) : fiche de l'extension > Package > envoi du zip,
     contrôle que la version affichée est la nouvelle, **Submit for review**. Avant : vérifier que
@@ -326,9 +329,10 @@ et **Version cible**, qui groupe ce qui part dans un même envoi.
   garant, édition du tableau). Une action sans compteur ne se mesure jamais : on ne sait pas si
   elle sert. Pour chacune, sous l'invariant 9 (la nature de l'usage, jamais une donnée — ni
   l'avis choisi, ni un texte, ni la valeur d'un réglage autre que son sens) :
-  - l'appel `compterUsage('<cle>')` au moment de l'action (content.js, options.js, popup.js) ;
+  - l'appel `compterUsage('<cle>')` au moment de l'action (content.js, aviso.js, options.js, popup.js) ;
   - la clé dans `STATS_CLES` (background.js), sans quoi elle est ignorée en silence ;
-  - son libellé dans `STATS_LIBELLES` (Code.gs), et dans `STATS_REGROUPEMENTS` si elle mérite
+  - son libellé dans `STATS_LIBELLES` (Code.gs ; un test le vérifie : les clés sans libellé sont
+    plafonnées à 40, `STATS_COLONNES_INCONNUES_MAX`), et dans `STATS_REGROUPEMENTS` si elle mérite
     une colonne en tête de synthèse ;
   - le rappel « recopier `Code.gs` et enregistrer » dans le CHANGELOG et au « push gh » ;
   - PRIVACY.md si la nature des données comptées change.

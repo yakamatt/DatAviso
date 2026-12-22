@@ -262,7 +262,8 @@ Dans l'onglet **"Privacy practices"** du dashboard :
 snippet-expander/
 ├── manifest.json          # Configuration de l'extension (Manifest V3)
 ├── background.js          # Récupération Google Sheets, sauvegarde du Clausier Personnel, statistiques, tutoriel, alarmes
-├── content.js              # Détection, temporisation et remplacement du texte + intégration Aviso
+├── content.js              # Toutes les pages : remplacement du texte, fenêtre d'édition, champs désignés
+├── aviso.js                # Intégration Aviso, chargée sur ce site seulement
 ├── sitesecurite-articles.js # Tables article ERP, Habitation, code du travail -> page sitesecurite.com (générées, cf. en-tête)
 ├── legifrance-articles.js # Tables article HAND, ERP, Habitation, code du travail -> article sur Légifrance (relevées, cf. en-tête)
 ├── imported-data.js         # Analyse du texte importé (données de dossier par article)

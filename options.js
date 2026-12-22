@@ -1,4 +1,3 @@
-const BUILD_DATE = '2026-11-07'; // v2.23.1
 const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1H2rBzMQzZk74Bk2Z_Mo8lXAdYea7Mi7WfzVruBahd_I/edit';
 
 // Clausier Commun (Google Sheets) : plus affiché sur cette page depuis la v2.18.0, mais
@@ -115,6 +114,8 @@ const localStatusEl = document.getElementById('local-status');
 // Déclencheur en cours de modification dans le tableau : la ligne s'affiche alors en édition, et
 // le reste jusqu'à Enregistrer ou Annuler, même si la liste est redessinée entre-temps.
 let localEnEdition = null;
+// La ligne elle-même, reprise telle quelle à chaque rendu : la recréer perdrait le texte tapé.
+let localLigneEdition = null;
 
 // Déclencheur dont le bouton « Modifier » reprend le focus au prochain rendu. Le tableau est
 // reconstruit à chaque changement : sans cela, après Enregistrer, Annuler ou Supprimer, le
@@ -130,10 +131,14 @@ function renderLocal() {
   document.getElementById('local-count').textContent = localSnippets.length;
   document.getElementById('local-count-list').textContent = localSnippets.length;
   document.getElementById('local-clear').hidden = !localSnippets.length;
+  // Lu avant de vider le tableau : retirée du document, la ligne en édition perd le focus.
+  const focus = localLigneEdition && localLigneEdition.contains(document.activeElement) ? document.activeElement : null;
   localBodyEl.innerHTML = '';
 
-  const lignes = localSnippets
-    .filter(s => !filtre || s.trigger.toLowerCase().includes(filtre) || s.content.toLowerCase().includes(filtre))
+  // Le snippet en cours d'édition reste affiché, même hors du filtre ou supprimé ailleurs.
+  const orphelin = localEnEdition !== null && !localSnippets.some(s => s.trigger === localEnEdition);
+  const lignes = localSnippets.concat(orphelin ? { trigger: localEnEdition, content: '' } : [])
+    .filter(s => s.trigger === localEnEdition || !filtre || s.trigger.toLowerCase().includes(filtre) || s.content.toLowerCase().includes(filtre))
     .sort((a, b) => a.trigger.localeCompare(b.trigger, 'fr', { numeric: true }));
 
   if (!lignes.length) {
@@ -149,7 +154,10 @@ function renderLocal() {
     return;
   }
 
-  lignes.forEach(s => localBodyEl.appendChild(s.trigger === localEnEdition ? ligneEdition(s) : ligneLecture(s)));
+  if (localEnEdition === null) localLigneEdition = null;
+  lignes.forEach(s => localBodyEl.appendChild(s.trigger === localEnEdition
+    ? localLigneEdition || (localLigneEdition = ligneEdition(s)) : ligneLecture(s)));
+  if (focus) focus.focus();
 
   if (localFocusApresRendu !== null && localEnEdition === null) {
     const boutons = [...localBodyEl.querySelectorAll('button[data-modifier]')];
@@ -175,6 +183,7 @@ function ligneLecture(s) {
   modifier.setAttribute('aria-label', `Modifier ${s.trigger}`);
   modifier.addEventListener('click', () => {
     localEnEdition = s.trigger;
+    localLigneEdition = null;
     renderLocal();
   });
 
@@ -222,7 +231,10 @@ function ligneEdition(s) {
     }
     localEnEdition = null;
     localFocusApresRendu = s.trigger;
-    sauverLocal(localSnippets.map(x => x.trigger === s.trigger ? { ...x, content: normaliserContenu(textarea.value) } : x));
+    const content = normaliserContenu(textarea.value);
+    const actuel = localSnippets.find(x => x.trigger === s.trigger);
+    if (actuel && actuel.content === content) return renderLocal(); // rien à écrire, donc aucun onChanged
+    sauverLocal(actuel ? localSnippets.map(x => x === actuel ? { ...x, content } : x) : [...localSnippets, { trigger: s.trigger, content }]);
   });
   const annuler = document.createElement('button');
   annuler.className = 'btn btn-secondaire';
@@ -383,8 +395,7 @@ document.getElementById('local-import-file').addEventListener('change', (e) => {
 // --- Export ---
 
 function nomFichierExport(extension) {
-  const jour = new Date().toISOString().slice(0, 10);
-  return `clausier-personnel-${jour}.${extension}`;
+  return `clausier-personnel-${jourLocal()}.${extension}`;
 }
 
 function exporterClausier(format) {
@@ -639,7 +650,7 @@ document.getElementById('admin-desactiver').addEventListener('click', () => {
   });
 });
 
-// Liens vers l'affaire (SGO, SharePoint, Explorateur) : content.js écoute syncSettings et pose
+// Liens vers l'affaire (SGO, SharePoint, Explorateur) : aviso.js écoute syncSettings et pose
 // ou retire les icônes aussitôt, sans recharger Aviso.
 [['lien-sgo', 'lienSgo'], ['lien-sharepoint', 'lienSharepoint'], ['lien-explorateur', 'lienExplorateur']]
   .forEach(([id, cle]) => {
@@ -647,7 +658,7 @@ document.getElementById('admin-desactiver').addEventListener('click', () => {
   });
 
 // Sources réglementaires : pour chaque trame, sitesecurite.com et Légifrance, chacune sa case et
-// sa clé (sourceErpLegifrance…), actives par défaut. Même lecture que content.js, qui retire et
+// sa clé (sourceErpLegifrance…), actives par défaut. Même lecture que aviso.js, qui retire et
 // repose aussitôt les icônes des onglets Aviso ouverts. Chaque case est comptée dans ses deux
 // sens (reglage_source_<trame>_<source>_off / _on, voir STATS_CLES) : seul le sens part.
 // SOURCES_PAR_TRAME et sourcesReglementaires : regles.js.
@@ -662,7 +673,7 @@ Object.entries(SOURCES_PAR_TRAME).forEach(([trame, noms]) => noms.forEach(source
 }));
 
 // Boutons d'avis : deux choix exclusifs (boutons radio), une seule clé. Même lecture que
-// content.js, qui applique le choix aussitôt sur les onglets Aviso ouverts. Chaque choix a son
+// aviso.js, qui applique le choix aussitôt sur les onglets Aviso ouverts. Chaque choix a son
 // compteur. modeAvis : regles.js.
 document.querySelectorAll('input[name="mode-avis"]').forEach(radio => {
   radio.addEventListener('change', (e) => {
@@ -757,24 +768,13 @@ function renderSyncWarning(warning) {
 
 function renderVersionFooter() {
   const version = chrome.runtime.getManifest().version;
-  document.getElementById('version-footer').textContent = `DatAviso v${version}, build du ${BUILD_DATE}`;
+  document.getElementById('version-footer').textContent = `DatAviso v${version}`;
 }
 
 // État du Clausier Commun en tête de page, comme la ligne d'état du popup : combien de snippets
 // sont chargés et depuis quand. C'est la première chose à vérifier quand une icône manque dans
 // Aviso. La date de synchro était auparavant reléguée au pied de page.
 const etatCommun = { nombre: null, lastSync: null, minutes: null };
-
-function depuis(iso) {
-  const t = typeof iso === 'number' ? iso : Date.parse(iso);
-  if (!t) return '';
-  const min = Math.round((Date.now() - t) / 60000);
-  if (min < 1) return "à l'instant";
-  if (min < 60) return `il y a ${min} min`;
-  const h = Math.round(min / 60);
-  if (h < 24) return `il y a ${h} h`;
-  return `le ${new Date(t).toLocaleDateString('fr-FR')}`;
-}
 
 function renderEtatCommun() {
   const el = document.getElementById('etat-commun');
