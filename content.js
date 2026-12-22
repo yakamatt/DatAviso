@@ -541,8 +541,10 @@ function ouvrirEcritureCommun(mode, contenu, trigger) {
 // écrit dans le champ : la fenêtre ne fait que lire la page.
 
 let champClicDroit = null;
+let elementClicDroit = null; // élément exact, champ ou non (issue GitHub)
 document.addEventListener('contextmenu', (e) => {
   const cible = e.target instanceof Element ? e.target : null;
+  elementClicDroit = cible;
   champClicDroit = cible && cible.closest('textarea, input, [contenteditable]:not([contenteditable="false"])');
 }, true);
 
@@ -566,8 +568,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.cadre) {
     // Le clic droit a eu lieu dans un cadre : c'est lui qui a le focus dans cette page.
     if (!corpsEditeurCadre(document.activeElement)) { sendResponse({ ok: false }); return; }
-    champClicDroit = document.activeElement;
+    champClicDroit = elementClicDroit = document.activeElement;
   }
+  if (msg.mode === 'issue') { sendResponse({ ok: true, references: referencesClicDroit() }); return; }
   if (msg.mode === 'champ') activerClausierChamp();
   else {
     ouvrirFenetreSnippet({ mode: msg.mode === 'commun' ? 'commun' : 'creer', jeton: msg.jeton, champ: champClicDroit,
@@ -637,6 +640,24 @@ function selecteurDuChamp(champ) {
   if (!etapes[0] || !etapes[0].startsWith('#')) etapes.unshift('body');
   const sel = etapes.join(' > ');
   return unique(sel) ? sel : null;
+}
+
+// Ce qui situe l'élément cliqué dans une issue GitHub (dépôt public) : jamais sa valeur ni son texte.
+function referencesClicDroit() {
+  const el = champClicDroit || elementClicDroit;
+  if (!el || !el.isConnected) return [];
+  const { width, height } = el.getBoundingClientRect();
+  const type = el.tagName === 'INPUT' ? ` type="${el.type}"` : '';
+  // Un <label> qui entoure le champ aurait la saisie d'origine d'un <textarea> dans son texte.
+  const etiquette = [...(el.labels || [])].find(l => !l.contains(el));
+  const libelle = champClicDroit && ((etiquette && etiquette.textContent) ||
+    el.getAttribute('aria-label') || el.getAttribute('placeholder'));
+  return [
+    [champClicDroit ? 'Champ' : 'Élément', selecteurDuChamp(el)],
+    ['Balise', `<${el.tagName.toLowerCase()}${type}>`],
+    ['Libellé', libelle],
+    ['Taille', `${Math.round(width)} × ${Math.round(height)} px`]
+  ];
 }
 
 // Demande admin du script de contenu : toujours avec un jeton (voir background.js).

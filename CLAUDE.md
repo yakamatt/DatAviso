@@ -227,6 +227,9 @@ code **refusé** est oublié (`refuse`), jamais un blocage temporaire (10 essais
   accessible » à tous les sites laisserait toute page détecter l'extension. Shadow DOM sur `<body>`, position absolue,
   jamais dans la mise en page du site ; un clic **ajoute** à la fin (`ajouterAuChamp`), jamais de
   remplacement. Observateur et minuterie seulement sur une page qui a des champs retenus.
+- Issue GitHub au clic droit (`urlNouvelleIssue`, regles.js) : ouvre le formulaire prérempli, jamais
+  d'appel à l'API ni de jeton GitHub dans l'extension. Le dépôt est public : adresse sans paramètres,
+  jamais la valeur ni le texte de l'élément cliqué.
 - Revue en attente (`propositionsEnAttente_`) : même filtre que `preparerRevue`, moins ce qui est
   déjà dans l'onglet `Revue`.
 
@@ -306,7 +309,7 @@ et **Version cible**, qui groupe ce qui part dans un même envoi.
     changé, rappeler le redéploiement « Nouvelle version » (section Apps Script).
   - **« push store »** : d'abord « push gh » si le travail n'est pas sur `main`, puis, depuis
     `main`, le zip du paquet seul (`zip -r … manifest.json *.js *.html *.css icons -x '*.DS_Store'`,
-    soit 42 entrées depuis la v2.56.0 (`aviso.js`), dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
+    soit 42 entrées depuis la v2.57.0 (`aviso.js`), dossier `icons/` compris) dans `dist/` et le dossier `../Chrome store/`, nommé
     `snippet-expander-vX.Y.Z.zip`. Puis, par **Claude in Chrome** dans le Chrome de l'utilisateur
     (déjà connecté au Developer Dashboard) : fiche de l'extension > Package > envoi du zip,
     contrôle que la version affichée est la nouvelle, **Submit for review**. Avant : vérifier que

@@ -1,6 +1,6 @@
 # Politique de confidentialité — DatAviso
 
-*Dernière mise à jour : 4 décembre 2026 (version 2.36.16)*
+*Dernière mise à jour : 22 décembre 2026 (version 2.56.0)*
 
 DatAviso est une extension Chrome gratuite qui remplace un raccourci court (un « déclencheur », par exemple `/GN4`) par un texte complet, dans les champs de texte du navigateur, et ajoute des raccourcis à l'application Aviso. Cette page explique quelles données l'extension utilise, où elles vont, et comment garder la main dessus.
 
@@ -43,7 +43,7 @@ Réservé au garant du Clausier Commun et activé par un code qu'il définit dan
 | `storage`, `unlimitedStorage` | Enregistrer les snippets, les données DatAviso AI et les réglages dans le navigateur |
 | `alarms` | Actualiser le Clausier Commun et envoyer la sauvegarde et les statistiques anonymes à intervalle régulier |
 | `script.google.com`, `script.googleusercontent.com` | Lire le Clausier Commun et y envoyer la sauvegarde et les statistiques anonymes |
-| `contextMenus` | En mode administrateur seulement (réservé au garant du Clausier Commun, activé par un code) : créer un snippet ou le proposer au Clausier Commun depuis le clic droit. Aucune entrée n'est ajoutée au clic droit sans ce mode |
+| `contextMenus` | En mode administrateur seulement (réservé au garant du Clausier Commun, activé par un code) : créer un snippet ou le proposer au Clausier Commun depuis le clic droit, ou ouvrir un formulaire GitHub prérempli (adresse de la page sans paramètres, emplacement de l'élément cliqué, jamais son contenu), que le garant relit et envoie lui-même. Aucune entrée n'est ajoutée au clic droit sans ce mode |
 
 ## Vos choix
 
