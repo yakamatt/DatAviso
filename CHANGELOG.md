@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.59.1 — 2026-12-22
+- **Paramètres : « Aviso : listes » passe en tête de la carte « Modifications des pages web »** (#225). La roue crantée de la liste Plans Affaires y mène donc directement au filtre. Rien à recopier dans `Code.gs`
+
 ## v2.59.0 — 2026-12-22
 - **SGO, revue de mise en place (RMP) : le champ « Commentaire » est agrandi** (#224). Il fait 150 px de haut au moins, au lieu de 54, et grandit avec son contenu : le texte est toujours visible en entier, sans défiler. Se désactive dans les Paramètres, carte « Modifications des pages web » (effet au prochain chargement de la page). **Recopier `Code.gs` et enregistrer** (libellés des deux nouveaux compteurs)
 

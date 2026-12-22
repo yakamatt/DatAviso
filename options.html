@@ -142,6 +142,25 @@
       <p class="hint">Tout ce que DatAviso ajoute ou change dans les pages que vous ouvrez. Décochez ce qui vous gêne : les icônes et les boutons disparaissent aussitôt des onglets ouverts, les agrandissements au prochain chargement de la page.</p>
 
       <div class="reglage">
+        <h3>Aviso : listes</h3>
+        <p class="hint">Liste Plans Affaires : filtre coché à l'ouverture et après « Effacer ».</p>
+        <select id="filtre-plans-affaire" aria-label="Filtre coché sur la liste Plans Affaires">
+          <option value="radio_last_edited">Derniers consultés (choix d'Aviso)</option>
+          <option value="radio_concern_collab">Qui me concerne</option>
+          <option value="radio_is_ca">Dont je suis Chargé d'Affaire</option>
+          <option value="radio_cb_in">Où mon CB intervient</option>
+          <option value="radio_cb_manages">Que mon CB gère</option>
+          <option value="radio_accompagnant">Dont je suis accompagnant</option>
+          <option value="radio_favourites">Mes favoris</option>
+        </select>
+        <div class="choix">
+          <label class="case"><input type="checkbox" id="modifRechercheAuto" checked /><span>Lancer la recherche dès qu'un filtre est choisi <small class="hint">liste Plans Affaires, sans cliquer « Filtrer »</small></span></label>
+          <label class="case"><input type="checkbox" id="modifRoueParametres" checked /><span>Roue crantée à gauche de « Filtrer » <small class="hint">ouvre ces réglages</small></span></label>
+          <label class="case"><input type="checkbox" id="modifParPage" checked /><span>Retenir le « Nombre par page » <small class="hint">de chaque liste, et le remettre à sa prochaine ouverture</small></span></label>
+        </div>
+      </div>
+
+      <div class="reglage">
         <h3>Tous les sites</h3>
         <div class="choix">
           <label class="case"><input type="checkbox" id="modifExpansion" checked /><span>Remplacer les déclencheurs tapés au clavier <small class="hint"><code>/GN4</code> devient son texte, Aviso compris</small></span></label>
@@ -230,25 +249,6 @@
           <label class="case"><input type="checkbox" id="lien-sharepoint" checked /><span>Recherche du numéro dans SharePoint</span></label>
           <label class="case"><input type="checkbox" id="lien-explorateur" checked /><span>Recherche du numéro dans l'Explorateur Windows <small class="hint">dans <code>C:\Users</code>, qui contient votre dossier « Bureau Veritas ». Chrome demande d'abord « Ouvrir Explorateur Windows ? », ce que l'on peut autoriser une fois pour toutes ; la recherche prend quelques secondes</small></span></label>
           <label class="case"><input type="checkbox" id="modifTitreAffaire" checked /><span>Titre de l'affaire sélectionnable, numéro copié d'un clic <small class="hint">dans la barre bleue</small></span></label>
-        </div>
-      </div>
-
-      <div class="reglage">
-        <h3>Aviso : listes</h3>
-        <p class="hint">Liste Plans Affaires : filtre coché à l'ouverture et après « Effacer ».</p>
-        <select id="filtre-plans-affaire" aria-label="Filtre coché sur la liste Plans Affaires">
-          <option value="radio_last_edited">Derniers consultés (choix d'Aviso)</option>
-          <option value="radio_concern_collab">Qui me concerne</option>
-          <option value="radio_is_ca">Dont je suis Chargé d'Affaire</option>
-          <option value="radio_cb_in">Où mon CB intervient</option>
-          <option value="radio_cb_manages">Que mon CB gère</option>
-          <option value="radio_accompagnant">Dont je suis accompagnant</option>
-          <option value="radio_favourites">Mes favoris</option>
-        </select>
-        <div class="choix">
-          <label class="case"><input type="checkbox" id="modifRechercheAuto" checked /><span>Lancer la recherche dès qu'un filtre est choisi <small class="hint">liste Plans Affaires, sans cliquer « Filtrer »</small></span></label>
-          <label class="case"><input type="checkbox" id="modifRoueParametres" checked /><span>Roue crantée à gauche de « Filtrer » <small class="hint">ouvre ces réglages</small></span></label>
-          <label class="case"><input type="checkbox" id="modifParPage" checked /><span>Retenir le « Nombre par page » <small class="hint">de chaque liste, et le remettre à sa prochaine ouverture</small></span></label>
         </div>
       </div>
 

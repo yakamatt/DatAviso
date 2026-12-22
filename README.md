@@ -185,9 +185,10 @@ Les onglets `Local_Snippets_Backup`, `Statistiques`, `Historique` et `Revue_Trai
 ## 4. Réglages de la page Paramètres
 
 **Carte « Modifications des pages web »**, toujours visible : tout ce que l'extension ajoute ou change dans une page, désactivable un par un, tout étant actif par défaut. Icônes et boutons disparaissent aussitôt des onglets ouverts, les agrandissements au prochain chargement de la page :
+- **Liste Plans Affaires** : le filtre coché à l'ouverture de la liste et après « Effacer » (Derniers consultés, choix d'Aviso, par défaut ; Qui me concerne ; Dont je suis Chargé d'Affaire ; Où mon CB intervient ; Que mon CB gère ; Dont je suis accompagnant ; Mes favoris). Sur la liste, une roue crantée ⚙ à gauche de « Filtrer » ouvre directement cette carte. Choisir un filtre sur la liste lance aussitôt la recherche, sans cliquer « Filtrer »
+- **Listes** : recherche lancée au choix d'un filtre, roue crantée, « Nombre par page » retenu
 - **Tous les sites** : expansion au clavier, icônes à côté des champs désignés par le garant
 - **Saisie d'un rapport** : icônes du Clausier Personnel, du Clausier Commun et de DatAviso AI, corbeille, agrandissement de « Dispositions réalisées », compteur de relecture, filtre par avis
-- **Listes** : recherche lancée au choix d'un filtre, roue crantée, « Nombre par page » retenu
 - **Documents** : boutons « Prépare les PDF avant import Aviso » et « Supprimer tous les documents »
 - **Zones de texte agrandies** : « Etendue mission », « Reformulation de la remarque »
 - **Titre de l'affaire** : sélectionnable, numéro copié d'un clic
@@ -195,7 +196,6 @@ Les onglets `Local_Snippets_Backup`, `Statistiques`, `Historique` et `Revue_Trai
 - **Avis et conformité** : deux choix exclusifs pour les menus d'avis et de conformité d'Aviso, « Boutons colorés » (par défaut, le menu est masqué) ou « Menu déroulant d'origine » (sans bouton)
 - **Liens réglementaires** : une grille, une ligne par trame et une colonne par source. sitesecurite.com et Légifrance pour ERP, Habitation, BUP incendie et BUP accessibilité ; Légifrance seul pour les trois parties de HAND (ERP neufs, habitation neuve, lieux de travail). Tout est coché par défaut
 - **Liens vers l'affaire** : une case par lien (SGO, SharePoint, Explorateur Windows), tous activés par défaut
-- **Liste Plans Affaires** : le filtre coché à l'ouverture de la liste et après « Effacer » (Derniers consultés, choix d'Aviso, par défaut ; Qui me concerne ; Dont je suis Chargé d'Affaire ; Où mon CB intervient ; Que mon CB gère ; Dont je suis accompagnant ; Mes favoris). Sur la liste, une roue crantée ⚙ à gauche de « Filtrer » ouvre directement cette carte. Choisir un filtre sur la liste lance aussitôt la recherche, sans cliquer « Filtrer »
 
 **Paramètres avancés**, repliés en bas de page :
 - **Saisie et actualisation** : temporisation avant expansion (ms, 500 par défaut : délai après la fin de la frappe avant remplacement, pour qu'un mot plus long contenant un déclencheur ne s'expanse pas par erreur) et intervalle d'actualisation automatique du Clausier Commun (minutes, 60 par défaut)
