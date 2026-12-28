@@ -508,7 +508,7 @@ async function actualiserBadgeAdmin() {
   const { adminCode, adminDepuis, adminInstallationsVues } = await chrome.storage.local.get(
     ['adminCode', 'adminDepuis', 'adminInstallationsVues']);
   if (!adminCode) {
-    await chrome.storage.local.remove(['adminEtat']);
+    await chrome.storage.local.remove(['adminEtat', 'statsCache']);
     await afficherBadgeAdmin(null);
     return null;
   }
