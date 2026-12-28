@@ -26,7 +26,7 @@ Depuis la version 2.22.0, l'extension compte combien de fois chacune de ses fonc
 
 ### Mode administrateur
 
-Réservé au garant du Clausier Commun et activé par un code qu'il définit dans le tableau. Il affiche des totaux tirés des statistiques ci-dessus (jamais la ligne d'un utilisateur) et permet au garant de proposer ses propres snippets à la revue du Clausier Commun. Le code est retenu dans le navigateur du garant et envoyé au seul script du tableau, à chaque demande. Hors de ce mode, l'extension n'envoie rien de plus.
+Réservé au garant du Clausier Commun et activé par un code qu'il définit dans le tableau. Il affiche des totaux tirés des statistiques ci-dessus (jamais la ligne d'un utilisateur) et permet au garant de proposer ses propres snippets à la revue du Clausier Commun. Les derniers totaux affichés sont gardés dans son navigateur, et effacés quand le mode est désactivé. Le code est retenu dans le navigateur du garant et envoyé au seul script du tableau, à chaque demande. Hors de ce mode, l'extension n'envoie rien de plus.
 
 ## Ce que l'extension ne fait pas
 

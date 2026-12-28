@@ -17,6 +17,9 @@ let periode = 30;
 let jourChoisi = '', debutChoisi = '', finChoisie = '';
 // Numéro de la dernière lecture lancée : une réponse plus ancienne, arrivée après, est ignorée.
 let lecture = 0;
+// Date de lecture des données affichées : la dernière réponse est gardée (`statsCache`) et montrée
+// dès l'ouverture, le temps que le tableau, lent quand il grossit, soit relu.
+let lueLe = '';
 
 function compterUsage(cle) {
   chrome.runtime.sendMessage({ type: 'STAT', cle }, () => void chrome.runtime.lastError);
@@ -936,7 +939,7 @@ function bornerChamps() {
 
 function charger() {
   const statut = document.getElementById('statut');
-  statut.textContent = '⏳ Lecture du tableau…';
+  statut.textContent = lueLe ? `Données lues le ${lueLe}. ⏳ Actualisation…` : '⏳ Lecture du tableau…';
   const numero = ++lecture;
   // Sur un jour ou deux dates, le script calcule aussi les postes distincts de cette période. Un
   // script resté à la version précédente ignore ces deux champs : la page s'affiche, ces tuiles en « — ».
@@ -945,15 +948,18 @@ function charger() {
   chrome.runtime.sendMessage({ type: 'ADMIN', demande: 'statistiques', params }, (rep) => {
     if (numero !== lecture) return;
     if (chrome.runtime.lastError || !rep || !rep.ok) {
-      statut.textContent = `❌ ${(rep && rep.error) || 'Pas de réponse de l\'extension'}. Le mode administrateur doit être actif (Paramètres avancés).`;
+      statut.textContent = `❌ ${(rep && rep.error) || 'Pas de réponse de l\'extension'}. Le mode administrateur doit être actif (Paramètres avancés).`
+        + (lueLe ? ` Données affichées : lues le ${lueLe}.` : '');
       // Lecture de l'intervalle échouée : « — » plutôt qu'un « … » qui semblerait encore attendre.
       if (donnees && donnees.intervalle === null) { donnees.intervalle = undefined; rendre(); }
       return;
     }
     donnees = rep;
+    lueLe = new Date().toLocaleString('fr-FR');
+    chrome.storage.local.set({ statsCache: { sansAdmin: params.sansAdmin, lueLe, rep } });
     const jours = rep.jours || [];
     statut.textContent = jours.length
-      ? `Données du ${new Date(jours[0].date + 'T12:00:00').toLocaleDateString('fr-FR')} au ${new Date(jours[jours.length - 1].date + 'T12:00:00').toLocaleDateString('fr-FR')}, conservées ${rep.conservationMois || 24} mois. Lues le ${new Date().toLocaleString('fr-FR')}.`
+      ? `Données du ${new Date(jours[0].date + 'T12:00:00').toLocaleDateString('fr-FR')} au ${new Date(jours[jours.length - 1].date + 'T12:00:00').toLocaleDateString('fr-FR')}, conservées ${rep.conservationMois || 24} mois. Lues le ${lueLe}.`
       : 'Aucune statistique reçue pour l\'instant.';
     if (sansAdmin && rep.administrateursMasques === undefined) {
       statut.textContent += ' « Masquer les administrateurs » : le script du tableau est à mettre à jour (recopier Code.gs, puis redéployer en « Nouvelle version »).';
@@ -1206,7 +1212,7 @@ document.getElementById('disposition-origine').addEventListener('click', () => {
 });
 
 // Blocs et objectifs retenus : une clé inconnue est ignorée, une clé absente garde sa valeur par défaut.
-chrome.storage.local.get(['statsTableau', 'statsSansAdmin', 'statsDisposition'], ({ statsTableau, statsSansAdmin, statsDisposition }) => {
+chrome.storage.local.get(['statsTableau', 'statsSansAdmin', 'statsDisposition', 'statsCache', 'adminCode'], ({ statsTableau, statsSansAdmin, statsDisposition, statsCache, adminCode }) => {
   const dispo = statsDisposition || {};
   disposition = {
     ordres: dispo.ordres && typeof dispo.ordres === 'object' ? dispo.ordres : {},
@@ -1217,6 +1223,10 @@ chrome.storage.local.get(['statsTableau', 'statsSansAdmin', 'statsDisposition'],
   document.querySelectorAll('.paves > [data-pave]').forEach(p => p.majLargeur());
   sansAdmin = statsSansAdmin === true;
   document.getElementById('sans-admin').checked = sansAdmin;
+  if (adminCode && statsCache && statsCache.sansAdmin === sansAdmin) {
+    ({ rep: donnees, lueLe } = statsCache);
+    bornerChamps();
+  }
   charger();
   const r = statsTableau || {};
   BLOCS.forEach(([k]) => { if (typeof (r.blocs || {})[k] === 'boolean') tableau.blocs[k] = r.blocs[k]; });

@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.60.3 — 2026-12-28
+- **Administration : la page de statistiques s'affiche tout de suite** avec les dernières données lues, datées, puis s'actualise en arrière-plan. La première ouverture attend toujours le tableau. Rien à recopier dans `Code.gs`
+
 ## v2.60.2 — 2026-12-22
 - **Correctif : agrandissement du champ « Commentaire » de la RMP dans SGO** (#224). Sur le vrai SGO, le champ restait à deux lignes : SGO le construit après le chargement de la page, et l'extension ne le cherchait qu'une fois, trop tôt. Elle l'attend maintenant, et le retrouve s'il est reconstruit. Rien à recopier dans `Code.gs`
 
