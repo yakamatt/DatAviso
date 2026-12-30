@@ -1,5 +1,8 @@
 # Changelog — DatAviso
 
+## v2.60.4 — 2026-12-30
+- **Statistiques : « Nombre par page » ne compte plus que les changements faits à la main.** L'ancien compteur montait à chaque chargement de liste où l'extension remettait le nombre retenu, ce qui ne mesurait rien. Son historique reste dans le tableau, marqué « (ancien) ». **Recopier `Code.gs` et enregistrer** (libellé du nouveau compteur)
+
 ## v2.60.3 — 2026-12-28
 - **Administration : la page de statistiques s'affiche tout de suite** avec les dernières données lues, datées, puis s'actualise en arrière-plan. La première ouverture attend toujours le tableau. Rien à recopier dans `Code.gs`
 

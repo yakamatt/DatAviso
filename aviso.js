@@ -1577,6 +1577,7 @@ function retenirParPage(e) {
   if (!MODIFS?.modifParPage || !e.isTrusted || !select.matches?.('select[name$="_per_page"]')) return;
   PAR_PAGE_AVISO = { ...PAR_PAGE_AVISO, [select.name]: select.value };
   chrome.storage.local.set({ parPageAviso: PAR_PAGE_AVISO });
+  compterUsage('aviso_par_page_choisi');
 }
 function appliquerParPage() {
   if (!MODIFS.modifParPage) return;
@@ -1586,7 +1587,6 @@ function appliquerParPage() {
     if (!voulu || select.value === voulu || fois >= 3) return;
     if (![...select.options].some(o => o.value === voulu)) return;
     parPageRemis.set(select.name, fois + 1);
-    if (!fois) compterUsage('aviso_par_page_remis');
     select.value = voulu;
     select.dispatchEvent(new Event('change', { bubbles: true }));
   });
